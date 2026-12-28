@@ -45,12 +45,25 @@ private func sample(
     for url in [
         "https://github.com/Misakago/other/releases/download/v1.2.3/update.json",
         "https://github.com/Misakago/dji-vibe-mic/releases/download/v1.2.3-beta/update.json",
+        "https://github.com/Misakago/dji-vibe-mic/releases/download/v1.2.3/update.json?other=1",
         "https://github.com.invalid/Misakago/dji-vibe-mic/releases/download/v1.2.3/update.json",
         "http://objects.githubusercontent.com/1", "https://release-assets.githubusercontent.com:8080/1",
         "https://github.com@untrusted.invalid/1", "https://api.github.com/latest",
     ] {
         #expect(!ReleaseFeed.accepts(URL(string: url)!))
     }
+}
+
+@Test func releaseAndTagMustMatchEvenWhenRevalidatingCachedMetadata() throws {
+    let cached = try Release.parse(sample())
+    #expect(throws: UpdateIssue.manifest) { try ReleaseFeed.verified(cached, tag: nil, etag: "old") }
+    #expect(throws: UpdateIssue.manifest) {
+        try ReleaseFeed.verified(cached, tag: stable("0.4.1"), etag: "old")
+    }
+    let result = try ReleaseFeed.verified(cached, tag: stable("0.4.0"), etag: "ok")
+    #expect(result.release == cached && result.etag == "ok")
+    let longTag = String(repeating: "a", count: 201)
+    #expect(try ReleaseFeed.verified(cached, tag: stable("0.4.0"), etag: longTag).etag == nil)
 }
 
 @Test func upgradesRequireOfficialOriginAndValidReceiptAndOnlyTargetOneApp() throws {
@@ -160,4 +173,28 @@ private func sample(
     #expect(BrewUpgrade.categorize("No space left on device") == .space)
     #expect(BrewUpgrade.categorize("SHA256 mismatch") == .integrity)
     #expect(BrewUpgrade.categorize("authorization cancelled") == .denied)
+}
+
+@MainActor @Test func clickingDuringAutomaticCheckJoinsItAndShowsItsOutcome() async throws {
+    let domain = "test.update." + UUID().uuidString
+    let prefs = UserDefaults(suiteName: domain)!
+    defer { prefs.removePersistentDomain(forName: domain) }
+    let counter = OSAllocatedUnfairLock(initialState: 0)
+    let update = SoftwareUpdate(defaults: prefs, version: stable("0.4.0")) { _, _ in
+        let step = counter.withLock { value in value += 1; return value }
+        if step == 2 { throw UpdateIssue.offline }
+        return ReleaseFeed.Response(release: try Release.parse(sample()), etag: nil)
+    }
+    update.start(paused: false)
+    update.check()
+    update.check()
+    #expect(update.phase == .checking)
+    try await waitFor { update.phase == .current }
+    #expect(counter.withLock { $0 } == 1)
+    prefs.removeObject(forKey: "releaseLastAttempt")
+    update.check(manual: false)
+    update.check()
+    try await waitFor { update.phase == .failed(.offline) }
+    #expect(counter.withLock { $0 } == 2)
+    update.stop()
 }

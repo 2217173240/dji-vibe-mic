@@ -8,7 +8,7 @@
 - [构建脚本](../Scripts/build.sh) 拒绝以 root 编译，核对架构、系统、SDK、应用与驱动版本，签名后检查产物。安装包只有输入驱动，没有安装钩子。安装收据的副本只含压缩的应用、驱动包、校验值、驱动版本与一次性部署工具。
 - [部署工具](../Scripts/Deploy.swift) 在应用目标目录准备新副本，核对标识和签名，通过同卷原子替换保留旧副本。驱动缺失、损坏或版本改变时才用系统授权对话框操作固定的系统目录。授权后先在受保护的临时目录复核包摘要。拒绝授权或安装失败时恢复旧应用。不会重启 Core Audio。
 - 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。
-- 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，响应限 4096 字节，超时 18 秒。缓存摘要和 ETag，自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停后不设置周期性定时任务。
+- 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，核对资源所属标签与清单版本，即使命中 ETag 缓存也重新核对。响应限 4096 字节，超时 18 秒。自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停后不设置周期性定时任务。
 - 用户点「更新」后核对应用路径、收据、Tap 远端和工作树。仅对本项目的 Tap 获取 main 并验证指定配方后快进。通过固定参数运行一次 `brew upgrade --cask misakago/tap/dji-vibe-mic`，禁用全局自动更新。CLI 和 GUI 都不设置 `auto_updates true`，从而保留标准 Homebrew 升级语义。
 - 构建前和重新打开前检查虚拟输入占用、待判定手势及系统状态。部署前再次检查实际设备使用情况。运行中的应用以进程锁标识这次更新，校验新应用与收据后由一次性工具等待旧进程退出，重新打开同一路径。系统在进程退出时释放锁。没有驻留更新服务。
 

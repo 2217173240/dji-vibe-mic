@@ -67,13 +67,24 @@ struct Focus {
     let window: AXUIElement
     let element: AXUIElement
 
-    // Counters only. No key codes or mouse coordinates are read. This also
-    // catches focus changes in editors that expose a single shared AX element.
+    // Counts and elapsed time only. No key codes or mouse coordinates.
+    // This also catches edits inside one shared accessibility element.
     private let inputStamp: [UInt32]
+    private static let interactions: [CGEventType] = [
+        .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
+    ]
     private static func activity() -> [UInt32] {
-        [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .flagsChanged, .scrollWheel].map {
+        interactions.map {
             CGEventSource.counterForEventType(.combinedSessionState, eventType: $0)
         }
+    }
+
+    // A button report may have been waiting behind a user interaction on
+    // the main queue. Reject it even if both focus snapshots would match.
+    static func quiet(since arrival: Int, now: Int, age: (CGEventType) -> TimeInterval) -> Bool {
+        guard arrival >= 0, arrival <= now + 1, now - arrival < 170 else { return false }
+        let elapsed = Double(max(0, now - arrival) + 1) / 1000
+        return interactions.allSatisfy { age($0) > elapsed }
     }
 
     static var allowed: Bool {
@@ -98,7 +109,8 @@ struct Focus {
         _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
     }
 
-    static func current() -> Focus? {
+    static func current(since arrival: Int? = nil) -> Focus? {
+        let started = uptimeMS()
         guard allowed, !IsSecureEventInputEnabled(),
             let app = NSWorkspace.shared.frontmostApplication,
             app.processIdentifier != getpid(), !app.isTerminated,
@@ -106,6 +118,11 @@ struct Focus {
                 .isEmpty
         else { return nil }
         let stamp = activity()
+        if let arrival, !quiet(since: arrival, now: uptimeMS(), age: {
+            CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
+        }) {
+            return nil
+        }
         let target = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(target, 0.04)
         var trustworthy = true
@@ -120,7 +137,9 @@ struct Focus {
         }
         let window = identity(kAXFocusedWindowAttribute)
         let element = identity(kAXFocusedUIElementAttribute)
-        guard trustworthy, let window, let element, stamp == activity() else { return nil }
+        guard trustworthy, let window, let element, stamp == activity(),
+            uptimeMS() - started < 100, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
+        else { return nil }
         return Focus(pid: app.processIdentifier, window: window, element: element, inputStamp: stamp)
     }
 
@@ -142,12 +161,14 @@ struct Focus {
     }
 
     func send(_ shortcut: Shortcut) -> Bool {
+        let started = uptimeMS()
         guard let end = Self.current(), pid == end.pid, window == end.window, element == end.element,
             inputStamp == end.inputStamp
         else { return false }
         let sequence = Self.events(for: shortcut)
         guard !sequence.isEmpty, Self.activity() == inputStamp,
-            NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+            NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+            uptimeMS() - started < 100
         else { return false }
         for event in sequence { event.post(tap: .cghidEventTap) }
         return true

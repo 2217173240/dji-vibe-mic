@@ -69,9 +69,9 @@ private struct Failure: Error, CustomStringConvertible {
 }
 
 @MainActor private func verifyIdle() throws {
-    let inputs = try AudioHardwareSystem.shared.devices.filter { (try? $0.uid) == inputUID }
-    guard inputs.count <= 1 else { throw Failure("Multiple copies of the virtual input were found.") }
-    if let input = inputs.first, try input.isRunningInAProcess {
+    guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
+    guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
+    if try input.isRunningInAProcess {
         throw Failure("INPUT_BUSY: 停止使用「听写麦克风」后再试。")
     }
 }
@@ -246,7 +246,7 @@ private struct Failure: Error, CustomStringConvertible {
         }
     }
     status("Application verified · " + version)
-    if let device = try? AudioHardwareSystem.shared.devices.first(where: { (try? $0.uid) == inputUID }) {
+    if let device = try? AudioHardwareSystem.shared.device(forUID: inputUID), (try? device.uid) == inputUID {
         var key = AudioObjectPropertyAddress(
             mSelector: 0x766d7672, mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain)

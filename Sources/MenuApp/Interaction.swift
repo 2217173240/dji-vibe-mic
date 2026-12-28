@@ -52,10 +52,10 @@ final class Interaction {
         }
     }
 
-    private func progress(_ clicks: Clicks, first: Bool) {
+    private func progress(_ clicks: Clicks, first: Bool, arrived: Int) {
         if first, clicks.isDown {
             previewOnly = lastSource == .preview || !canSend()
-            focus = previewOnly ? nil : Focus.current()
+            focus = previewOnly ? nil : Focus.current(since: arrived)
         }
         onProgress(clicks.count + (clicks.isDown ? 1 : 0))
         if clicks.deadline == nil { focus = nil }
@@ -89,7 +89,11 @@ final class Interaction {
                 return
             }
         }
-        if let result = radio.consume(event) { finish(result) } else { progress(radio.clicks, first: first) }
+        if let result = radio.consume(event) {
+            finish(result)
+        } else {
+            progress(radio.clicks, first: first, arrived: arrived)
+        }
         if radio.clicks.deadline == nil { radioStart = nil }
     }
 
@@ -115,7 +119,7 @@ final class Interaction {
         pending?.cancel()
         let first = timed.deadline == nil
         timed.update(pressed: pressed, at: time)
-        progress(timed, first: first)
+        progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
         pending = Task { [weak self] in
             // Let queued USB input stamped just before the deadline run first.

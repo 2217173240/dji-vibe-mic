@@ -15,7 +15,11 @@ extension Hub {
     var settingsSize: NSSize {
         let height: CGFloat =
             switch section {
-            case .device: 440 + (showUSB ? 84 : 0) + (showTransmitterPicker ? 42 : 0)
+            case .device:
+                // A paused connection has no status footer. USB-only replaces
+                // the Bluetooth row instead of adding a second connection.
+                (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
+                    + (showTransmitterPicker ? 42 : 0)
             case .shortcuts: 464
             case .practice: 488
             }

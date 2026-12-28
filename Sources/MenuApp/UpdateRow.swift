@@ -45,6 +45,9 @@ struct UpdateRow: View {
             }
         }
         .contextMenu {
+            if !update.installing && update.phase != .checking {
+                Button("检查更新") { update.check() }
+            }
             Button("复制诊断信息") { hub.copyDiagnostics() }
         }
     }

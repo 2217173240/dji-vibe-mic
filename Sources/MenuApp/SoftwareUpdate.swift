@@ -19,6 +19,7 @@ final class SoftwareUpdate {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var checkTask: Task<Void, Never>?
+    @ObservationIgnored private var reportCheck = false
     @ObservationIgnored private var schedule: Task<Void, Never>?
     @ObservationIgnored private var job: Task<Void, Never>?
     @ObservationIgnored private var running = false
@@ -81,8 +82,15 @@ final class SoftwareUpdate {
     }
 
     func check(manual: Bool = true) {
-        guard checkTask == nil, job == nil, !installing else { return }
+        guard job == nil, !installing else { return }
+        if checkTask != nil {
+            // A click during the quiet launch check should show its result.
+            // Join that request without issuing another one.
+            if manual { reportCheck = true; phase = .checking }
+            return
+        }
         if !manual, nextCheck > 0 { planNextCheck(); return }
+        reportCheck = manual
         schedule?.cancel()
         defaults.set(Date(), forKey: "releaseLastAttempt")
         if manual { phase = .checking }
@@ -99,20 +107,24 @@ final class SoftwareUpdate {
                 defaults.set(response.etag, forKey: "releaseETag")
                 defaults.set(0, forKey: "releaseFailures")
                 candidate = response.release.version > current ? response.release : nil
-                phase = candidate == nil ? (manual ? .current : .idle) : .found
+                phase = candidate == nil ? (reportCheck ? .current : .idle) : .found
             } catch {
                 guard !Task.isCancelled else { return }
                 defaults.set(min(4, defaults.integer(forKey: "releaseFailures") + 1), forKey: "releaseFailures")
-                if manual { phase = .failed(error as? UpdateIssue ?? .offline) }
+                if reportCheck { phase = .failed(error as? UpdateIssue ?? .offline) }
             }
         }
     }
 
     private func idle() -> Bool {
-        guard safeToReplace(), let devices = try? AudioHardwareSystem.shared.devices else { return false }
-        // Re-read even when monitoring is paused and normal observers are off.
-        return devices.allSatisfy { device in
-            (try? device.uid) != VM_DEVICE_UID || (try? device.isRunningInAProcess) == false
+        guard safeToReplace() else { return false }
+        // Query only our input, including while monitoring is paused. A
+        // failed query is not evidence that the device is idle.
+        do {
+            guard let device = try AudioHardwareSystem.shared.device(forUID: VM_DEVICE_UID) else { return true }
+            return try device.uid == VM_DEVICE_UID && !device.isRunningInAProcess
+        } catch {
+            return false
         }
     }
 

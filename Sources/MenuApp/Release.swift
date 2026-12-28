@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Releases use the stable subset of SemVer. No prerelease, build suffix,
 /// leading zero, path separator or other free-form text reaches a process.
@@ -92,17 +93,26 @@ nonisolated struct CheckSchedule {
 }
 
 private nonisolated final class ReleaseRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    // Pin the semantic version in GitHub's tagged asset URL. A release
+    // containing an old copy of update.json must not trigger an installation.
+    private let resolved = OSAllocatedUnfairLock<StableVersion?>(initialState: nil)
+    var version: StableVersion? { resolved.withLock { $0 } }
+
+    static func taggedVersion(_ url: URL) -> StableVersion? {
+        guard url.host?.lowercased() == "github.com", url.query == nil else { return nil }
+        let path = url.path.split(separator: "/")
+        guard path.count == 6, path[0].lowercased() == "misakago", path[1] == "dji-vibe-mic",
+            path[2] == "releases", path[3] == "download", path[4].first == "v", path[5] == "update.json"
+        else { return nil }
+        return StableVersion(String(path[4].dropFirst()))
+    }
+
     static func allows(_ url: URL, from host: String?) -> Bool {
         guard url.scheme == "https", url.port == nil, url.user == nil, url.password == nil,
             url.fragment == nil, let target = url.host?.lowercased()
         else { return false }
         if target == "github.com" {
-            let path = url.path.split(separator: "/")
-            guard path.count == 6, path[0].lowercased() == "misakago", path[1] == "dji-vibe-mic",
-                path[2] == "releases", path[3] == "download", path[4].first == "v",
-                StableVersion(String(path[4].dropFirst())) != nil, path[5] == "update.json"
-            else { return false }
-            return host == "github.com"
+            return host == "github.com" && taggedVersion(url) != nil
         }
         return host == "github.com"
             && ["release-assets.githubusercontent.com", "objects.githubusercontent.com"].contains(target)
@@ -117,6 +127,9 @@ private nonisolated final class ReleaseRedirects: NSObject, URLSessionTaskDelega
             completionHandler(nil)
             return
         }
+        if let tag = Self.taggedVersion(url) {
+            resolved.withLock { $0 = tag }
+        }
         completionHandler(request)
     }
 }
@@ -125,6 +138,10 @@ nonisolated enum ReleaseFeed {
     struct Response: Sendable { let release: Release; let etag: String? }
     static func accepts(_ redirect: URL, from: String = "github.com") -> Bool {
         ReleaseRedirects.allows(redirect, from: from)
+    }
+    static func verified(_ release: Release, tag: StableVersion?, etag: String?) throws -> Response {
+        guard tag == release.version else { throw UpdateIssue.manifest }
+        return Response(release: release, etag: (etag?.utf8.count ?? 0) <= 200 ? etag : nil)
     }
     static func fetch(cached: Release?, etag: String?) async throws -> Response {
         let config = URLSessionConfiguration.ephemeral
@@ -135,7 +152,8 @@ nonisolated enum ReleaseFeed {
         config.httpCookieStorage = nil
         config.urlCredentialStorage = nil
         config.urlCache = nil
-        let session = URLSession(configuration: config, delegate: ReleaseRedirects(), delegateQueue: nil)
+        let redirects = ReleaseRedirects()
+        let session = URLSession(configuration: config, delegate: redirects, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let endpoint = URL(string: ProjectLinks.repository + "/releases/latest/download/update.json")!
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData)
@@ -147,7 +165,9 @@ nonisolated enum ReleaseFeed {
         }
         let (stream, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw UpdateIssue.offline }
-        if http.statusCode == 304, let cached { return Response(release: cached, etag: etag) }
+        if http.statusCode == 304, let cached {
+            return try verified(cached, tag: redirects.version, etag: etag)
+        }
         guard http.statusCode == 200 else { throw UpdateIssue.offline }
         guard http.expectedContentLength <= 4096 else { throw UpdateIssue.manifest }
         var data = Data()
@@ -155,7 +175,7 @@ nonisolated enum ReleaseFeed {
             guard data.count < 4096 else { throw UpdateIssue.manifest }
             data.append(byte)
         }
-        let tag = http.value(forHTTPHeaderField: "ETag")
-        return Response(release: try Release.parse(data), etag: (tag?.utf8.count ?? 0) <= 200 ? tag : nil)
+        return try verified(
+            Release.parse(data), tag: redirects.version, etag: http.value(forHTTPHeaderField: "ETag"))
     }
 }

@@ -33,3 +33,16 @@ import RemoteCore
     #expect(Shortcut(61).spoken == "右 Option")
     #expect(Shortcut(49, Shortcut.mask).spoken == "Control，Option，Shift，Command，空格")
 }
+
+@MainActor @Test func inputBetweenHardwareArrivalAndFocusSnapshotCancels() {
+    for kind: CGEventType in [
+        .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
+    ] {
+        #expect(!Focus.quiet(since: 100, now: 185) { $0 == kind ? 0.030 : 5 })
+    }
+    #expect(!Focus.quiet(since: 100, now: 185) { _ in 0.086 })
+    #expect(Focus.quiet(since: 100, now: 185) { _ in 0.120 })
+    #expect(!Focus.quiet(since: 100, now: 270) { _ in 5 })
+    #expect(!Focus.quiet(since: 200, now: 185) { _ in 5 })
+    #expect(!Focus.quiet(since: 100, now: 185) { _ in .nan })
+}
