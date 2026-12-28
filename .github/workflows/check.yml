@@ -27,4 +27,4 @@ jobs:
           SANITIZE=address ./Scripts/test-driver.sh
           SANITIZE=thread ./Scripts/test-driver.sh
       - name: Application tests under Thread Sanitizer
-        run: swift test --disable-keychain --scratch-path .build/ThreadSanitizer --sanitize thread
+        run: swift test --disable-keychain --no-parallel --scratch-path .build/ThreadSanitizer --sanitize thread
