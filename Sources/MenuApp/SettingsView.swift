@@ -2,6 +2,12 @@ import SwiftUI
 import RemoteCore
 
 extension Hub {
+    // Use a writable key path. Swift 6.3 can fail in IR generation while
+    // converting a main-actor method to Binding's isolated Bool setter.
+    var openAtLogin: Bool {
+        get { loginEnabled }
+        set { setLogin(newValue) }
+    }
     var showUSB: Bool { preference == .usb || (preference == .automatic && usbAttached) }
     var showTransmitterPicker: Bool {
         preference != .usb && (transmitters.count > 1 || !transmitter.isEmpty || radioState == .ambiguous)
@@ -153,7 +159,7 @@ private struct Devices: View {
                         }
                     }
                 }
-                Toggle("登录时打开", isOn: Binding(get: { hub.loginEnabled }, set: hub.setLogin))
+                Toggle("登录时打开", isOn: $hub.openAtLogin)
                 UpdateRow(hub: hub)
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {
