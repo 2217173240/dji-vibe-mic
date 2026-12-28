@@ -52,7 +52,7 @@ struct SettingsView: View {
         }
         .frame(width: hub.settingsSize.width, height: hub.settingsSize.height)
         .onChange(of: hub.settingsSize, initial: true) { _, size in
-            updateWindow(hub.section.rawValue, size)
+            updateWindow(hub.section.title, size)
         }
         .alert(item: $hub.notice) { issue in
             Alert(title: Text(issue.title), message: Text(issue.detail), dismissButton: .default(Text("好")))
@@ -127,7 +127,8 @@ private struct Devices: View {
                         } else if hub.usbState == .busy {
                             Button("重试连接") { hub.reconnect() }
                         } else {
-                            Text(hub.link == .usb ? "已连接" : "已接入").foregroundStyle(.secondary)
+                            Text(hub.link == .usb ? String(localized: "已连接") : String(localized: "已接入"))
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -145,7 +146,7 @@ private struct Devices: View {
                 }
             }
             Section {
-                LabeledContent(hub.audioName) {
+                LabeledContent("听写麦克风") {
                     Text(hub.streamLabel).foregroundStyle(.secondary)
                     if !hub.audio.inputReady {
                         Button("重新检查") { hub.refresh(force: true) }
@@ -154,6 +155,7 @@ private struct Devices: View {
                         }
                     }
                 }
+                .help(hub.deviceNameHint)
                 if hub.showUSB {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
@@ -210,8 +212,11 @@ private struct Shortcuts: View {
                                 Keycaps(shortcut: hub.bindings[gesture]).padding(.vertical, 4)
                             }
                         }
-                        .accessibilityLabel("更改\(gesture.label)\(gesture.name)快捷键")
-                        .accessibilityValue(hub.editing == gesture ? "请按下快捷键，按 Esc 取消" : hub.bindings[gesture].spoken)
+                        .accessibilityLabel(String(localized: "更改\(gesture.label)\(gesture.name)快捷键"))
+                        .accessibilityValue(
+                            hub.editing == gesture
+                                ? String(localized: "请按下快捷键，按 Esc 取消") : hub.bindings[gesture].spoken
+                        )
                         .help("点击录入，Esc 取消")
                         .buttonStyle(.plain)
                     }
@@ -225,8 +230,12 @@ private struct Shortcuts: View {
                 } else if hub.editing != nil {
                     Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
                 } else {
-                    Text("点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        String(
+                            localized:
+                                "点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Section {
@@ -293,7 +302,7 @@ private struct Practice: View {
         .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
-                AccessibilityNotification.Announcement("识别为\(result.label)，\(result.name)").post()
+                AccessibilityNotification.Announcement(String(localized: "识别为\(result.label)，\(result.name)")).post()
             }
         }
     }

@@ -10,11 +10,26 @@ pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 grep -Fqx "#define VM_DRIVER_VERSION \"$driver\"" Sources/MicAudio/include/MicAudio.h || exit 1
 # GitHub renders a bare attachment URL on its own line as a video player.
 # Keep the four guides in sync with the Cask and the app's repair link.
-film="$(grep -E '^https://github\.com/user-attachments/assets/[0-9a-f-]{36}$' README.md)" || {
-    echo 'Expected the inline video in README.md.' >&2; exit 1
+film_url() {
+    local pattern='^https://github\.com/user-attachments/assets/[0-9a-f-]{36}$'
+    [[ "$(grep -Ec "$pattern" "$1")" == 1 ]] || { echo "Expected one inline video in $1" >&2; return 1; }
+    grep -E "$pattern" "$1"
 }
+chinese="$(film_url README.md)"
+english="$(film_url README.en.md)"
+[[ "$chinese" != "$english" ]] || { echo 'Expected both the Chinese and English films.' >&2; exit 1; }
 for guide in README{,.en,.ja,.ko}.md; do
-    for line in "$film" '<a id="install"></a>' '<a id="repair"></a>' 'brew install --cask misakago/tap/dji-vibe-mic' \
+    if [[ "$guide" == README.md ]]; then
+        folder=Docs/Screenshots
+    else
+        folder="Docs/Screenshots/${guide:7:2}"
+        [[ "$(film_url "$guide")" == "$english" ]] || { echo "Stale video in $guide" >&2; exit 1; }
+    fi
+    for image in "$folder"/{Menu,Device,Shortcuts,Practice}{,-dark}.png; do
+        test -s "$image" && grep -Fq "\"$image\"" "$guide" || { echo "Missing $image in $guide" >&2; exit 1; }
+    done
+    for line in '<a id="install"></a>' '<a id="setup"></a>' '<a id="update"></a>' '<a id="repair"></a>' \
+        'brew install --cask misakago/tap/dji-vibe-mic' \
         'brew upgrade --cask dji-vibe-mic' 'brew uninstall --cask dji-vibe-mic'; do
         grep -Fqx "$line" "$guide" || { echo "Missing or stale entry in $guide: $line" >&2; exit 1; }
     done

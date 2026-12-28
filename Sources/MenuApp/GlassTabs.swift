@@ -10,7 +10,8 @@ struct GlassTabs: View {
         tabs
             .labelsHidden()
             .controlSize(.extraLarge)
-            .frame(width: 240)
+            .frame(minWidth: 240)
+            .fixedSize(horizontal: true, vertical: false)
             .background {
                 // Keep labels out of the material pass, including when the
                 // app is inactive. The system tab thumb supplies interaction.
@@ -39,7 +40,7 @@ struct GlassTabs: View {
     private var picker: some View {
         Picker("设置页", selection: $selection) {
             ForEach(Hub.Section.allCases, id: \.self) { item in
-                Text(item.rawValue).tag(item)
+                Text(item.title).tag(item)
             }
         }
     }

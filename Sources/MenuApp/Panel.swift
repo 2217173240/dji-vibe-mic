@@ -26,7 +26,7 @@ struct Panel: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(HoverStyle())
-                .help("更改\(gesture.label)快捷键")
+                .help(String(localized: "更改\(gesture.label)快捷键"))
             }
             Divider().padding(.horizontal, 6).padding(.vertical, 5)
             HStack(spacing: 4) {
@@ -37,8 +37,8 @@ struct Panel: View {
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 28, height: 28)
                 }
-                .help(hub.paused ? "启动监听" : "暂停监听")
-                .accessibilityLabel(hub.paused ? "启动监听" : "暂停监听")
+                .help(hub.paused ? String(localized: "启动监听") : String(localized: "暂停监听"))
+                .accessibilityLabel(hub.paused ? String(localized: "启动监听") : String(localized: "暂停监听"))
                 Button {
                     show(.device)
                 } label: {
@@ -49,7 +49,7 @@ struct Panel: View {
                 }
                 .accessibilityLabel("设备设置")
                 .accessibilityValue(hub.status)
-                .help(hub.hint ?? "设备设置")
+                .help(hub.hint ?? String(localized: "设备设置"))
                 Spacer(minLength: 8)
                 Button {
                     show(hub.section)

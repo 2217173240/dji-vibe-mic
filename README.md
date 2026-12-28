@@ -1,6 +1,6 @@
 # dji-vibe-mic
 
-<img align="right" width="10%" src="Docs/Icon.png" alt="黑色发射器，白光提示符和绿色光标">
+<img align="right" width="10%" src="Docs/Icon.png" alt="黑色发射器、银色 DJI 铭牌和蓝色指示灯">
 
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -10,7 +10,7 @@
 
 **独立第三方开源项目**，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。
 
-https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
+https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
 
 [安装](#install) · [首次设置](#setup) · [更新与卸载](#update)
 
@@ -45,6 +45,8 @@ brew install --cask misakago/tap/dji-vibe-mic
 <a id="setup"></a>
 ## 第一次使用
 
+界面跟随 macOS 的语言偏好，支持简体中文、英语、日语和韩语。四种语言下，系统中的虚拟输入都叫「听写麦克风」。
+
 1. 打开应用，在「设备」启动监听。先取出一枚发射器，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
 2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。没有设备时也可点按三维麦克风，观察侧键和下方卡片的反馈。
 3. 等「听写麦克风」显示「待机」，**只在提供全局听写的桌面客户端里选择「听写麦克风」**。例如，在 ChatGPT 的听写设置里单独指定输入，将全局听写快捷键设为 ⌃⌥D，按一次开始、再按一次结束。若使用支持上述设置的 Codex 客户端，请只在一处绑定这个快捷键。保持 macOS 默认输入和输出不变。
@@ -62,7 +64,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="点按三维发射器后高亮三击撤销"></picture></td>
 </tr></table>
 
-截图取自原生界面，随 GitHub 外观切换。设备页为授权前状态，菜单为暂停状态，试按来自屏幕点按。短片中的硬件动作和 Codex 编辑过程是演示，使用示例文稿。
+截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、授权前的设备页和屏幕试按。短片中的连接状态、实体按键动作和 Codex 文稿仅用于演示。
 
 ## 音频和隐私
 
@@ -116,7 +118,8 @@ brew uninstall --cask dji-vibe-mic
 
 ## 许可与参考
 
-原创代码按 [MIT](LICENSE) 发布。编解码使用 [Google liblc3](Vendor/liblc3/UPSTREAM.txt)，随应用附带 [Apache 2.0 许可](Vendor/liblc3/LICENSE)。应用图标中的终端符号为原创设计，模型上的铭牌仅用于辨认实物。商标归各自权利人所有。
+原创代码按 [MIT](LICENSE) 发布。编解码使用 [Google liblc3](Vendor/liblc3/UPSTREAM.txt)，随应用附带 [Apache 2.0 许可](Vendor/liblc3/LICENSE)。图标和三维模型上的 DJI 铭牌用于辨认所支持的硬件。商标归各自权利人所有，不在本项目 MIT 许可范围内。
 
 - 协议与接收器参考 [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey)。
 - 短片中的拇指取自 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)（[MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md)），重新摆姿并渲染。演示窗口参考 [codex-web](https://github.com/0xcaff/codex-web) 重新绘制。
+- 片尾星空改编自 Vercel 的 [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy)（[MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE)），参考 [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/)。星点按发射器的三维轮廓聚合。

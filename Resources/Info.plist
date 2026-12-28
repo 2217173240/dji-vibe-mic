@@ -9,8 +9,8 @@
     <key>CFBundleExecutable</key><string>dji-vibe-mic</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
-    <key>CFBundleLocalizations</key><array><string>zh-Hans</string></array>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>ja</string><string>ko</string></array>
     <key>CFBundleShortVersionString</key><string>0.3.1</string>
     <key>CFBundleVersion</key><string>4</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
@@ -18,9 +18,9 @@
     <key>LSUIElement</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSBluetoothAlwaysUsageDescription</key><string>监听 DJI Mic Mini 配对键，仅在听写麦克风被使用时解码声音。</string>
-    <key>NSMicrophoneUsageDescription</key><string>仅在听写麦克风被使用且需要 USB 音频时读取已连接的 DJI 接收器，不使用内置麦克风。</string>
-    <key>NSAccessibilityUsageDescription</key><string>向当前应用发送你选择的快捷键，并在焦点发生变化时取消操作。</string>
-    <key>NSInputMonitoringUsageDescription</key><string>仅在 USB 模式下读取 DJI 接收器的配对键。</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Listen for the DJI Mic Mini pairing button. Audio is decoded only when the dictation mic is in use.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Receive USB audio from the connected DJI receiver only when the dictation mic is in use. The built-in microphone is never used.</string>
+    <key>NSAccessibilityUsageDescription</key><string>Send your shortcuts to the active app and cancel if focus changes.</string>
+    <key>NSInputMonitoringUsageDescription</key><string>Read the pairing button on the DJI receiver only in USB mode.</string>
 </dict>
 </plist>

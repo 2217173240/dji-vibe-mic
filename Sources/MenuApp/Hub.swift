@@ -9,16 +9,16 @@ import RemoteCore
 extension TapAction {
     var name: String {
         switch self {
-        case .dictate: "听写"
-        case .send: "发送"
-        case .undo: "撤销"
+        case .dictate: String(localized: "听写")
+        case .send: String(localized: "发送")
+        case .undo: String(localized: "撤销")
         }
     }
     var label: String {
         switch self {
-        case .dictate: "单击"
-        case .send: "双击"
-        case .undo: "三击"
+        case .dictate: String(localized: "单击")
+        case .send: String(localized: "双击")
+        case .undo: String(localized: "三击")
         }
     }
 
@@ -123,7 +123,11 @@ final class Hub {
             practicing = section == .practice
         }
     }
-    enum Section: String, CaseIterable { case device = "设备", shortcuts = "快捷键", practice = "试按" }
+    // These raw values are also stored by earlier releases. Only translate the title.
+    enum Section: String, CaseIterable {
+        case device = "设备", shortcuts = "快捷键", practice = "试按"
+        var title: String { NSLocalizedString(rawValue, comment: "Settings tab") }
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -156,92 +160,94 @@ final class Hub {
 
     /// Connection status stays separate from permissions and audio readiness.
     var bluetoothStatus: String {
-        if paused { return "已暂停" }
-        if !bluetoothAccess { return "未授权" }
-        if audio.hfpRunning { return "音频占用中" }
+        if paused { return String(localized: "已暂停") }
+        if !bluetoothAccess { return String(localized: "未授权") }
+        if audio.hfpRunning { return String(localized: "音频占用中") }
         switch radioState {
-        case .needsAccess: return "未授权"
-        case .poweredOff: return "蓝牙已关闭"
-        case .ambiguous: return "请选择发射器"
-        case .connecting: return "连接中…"
-        case .retrying: return "重连中…"
-        case .busy: return "音频占用中"
-        case .unsupported: return "不支持此通道"
-        case .live: return "已连接"
-        default: return "未连接"
+        case .needsAccess: return String(localized: "未授权")
+        case .poweredOff: return String(localized: "蓝牙已关闭")
+        case .ambiguous: return String(localized: "请选择发射器")
+        case .connecting: return String(localized: "连接中…")
+        case .retrying: return String(localized: "重连中…")
+        case .busy: return String(localized: "音频占用中")
+        case .unsupported: return String(localized: "不支持此通道")
+        case .live: return String(localized: "已连接")
+        default: return String(localized: "未连接")
         }
     }
 
     var status: String {
-        if paused { return "已暂停" }
-        if let link { return link == .usb ? "USB 已连接" : "蓝牙已连接" }
+        if paused { return String(localized: "已暂停") }
+        if let link { return link == .usb ? String(localized: "USB 已连接") : String(localized: "蓝牙已连接") }
         if preference == .usb || (usbAttached && preference != .bluetooth) {
-            if usbState == .busy { return "USB 被占用" }
-            if usbState == .needsAccess { return "USB 未授权" }
-            if usbAttached { return "USB 连接中" }
-            return "USB 未连接"
+            if usbState == .busy { return String(localized: "USB 被占用") }
+            if usbState == .needsAccess { return String(localized: "USB 未授权") }
+            if usbAttached { return String(localized: "USB 连接中") }
+            return String(localized: "USB 未连接")
         }
-        if !bluetoothAccess { return "蓝牙未授权" }
+        if !bluetoothAccess { return String(localized: "蓝牙未授权") }
         return bluetoothStatus
     }
 
-    var audioName: String { VM_DEVICE_NAME }
+    // The HAL device has one system-wide name, independent of app language.
+    var deviceNameHint: String { String(localized: "系统设备名称：\(VM_DEVICE_NAME)") }
 
     var streamLabel: String {
-        if !audio.inputReady { return audio.component.rawValue }
-        guard audio.virtualRunning else { return "待机" }
+        if !audio.inputReady { return NSLocalizedString(audio.component.rawValue, comment: "Audio component status") }
+        guard audio.virtualRunning else { return String(localized: "待机") }
         switch stream?.source {
-        case .bluetooth: return "蓝牙输入中"
-        case .usb: return "USB 输入中"
-        case nil: return "静音"
+        case .bluetooth: return String(localized: "蓝牙输入中")
+        case .usb: return String(localized: "USB 输入中")
+        case nil: return String(localized: "静音")
         }
     }
 
     var hint: String? {
         if paused { return nil }
-        if let audioError { return "音频传输暂时中断（\(audioError)），将自动重试。" }
-        if link == .usb, audio.receiver == nil { return "请检查接收器与 USB 数据线。" }
+        if let audioError { return String(localized: "音频传输暂时中断（\(String(audioError))），将自动重试。") }
+        if link == .usb, audio.receiver == nil { return String(localized: "请检查接收器与 USB 数据线。") }
         if link != nil {
-            if !accessibility { return "允许向当前输入框发送快捷键。" }
+            if !accessibility { return String(localized: "允许向当前输入框发送快捷键。") }
             return nil
         }
-        if usbState == .needsAccess { return "允许输入监控以读取接收器的配对键。" }
-        if usbState == .busy { return "其他程序正在使用接收器的配对键，稍后自动重试。" }
-        if preference == .usb { return "用数据线将接收器接入这台 Mac。" }
-        if audio.hfpRunning { return "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。" }
-        if !bluetoothAccess { return "允许蓝牙访问，以连接 DJI Mic Mini。" }
+        if usbState == .needsAccess { return String(localized: "允许输入监控以读取接收器的配对键。") }
+        if usbState == .busy { return String(localized: "其他程序正在使用接收器的配对键，稍后自动重试。") }
+        if preference == .usb { return String(localized: "用数据线将接收器接入这台 Mac。") }
+        if audio.hfpRunning { return String(localized: "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
+        if !bluetoothAccess { return String(localized: "允许蓝牙访问，以连接 DJI Mic Mini。") }
         switch radioState {
-        case .ambiguous: return "选择一枚发射器，或只保留一枚连接后重新启动监听。"
-        case .poweredOff: return "打开系统蓝牙后会自动重连。"
-        case .connecting: return "正在确认发射器的配对键数据。"
-        case .retrying: return "请保持发射器开机，稍后会自动重连。"
-        case .unsupported: return "只支持一代 DJI Mic Mini 的标准串口。"
-        default: return "长按配对键约 2 秒，在系统蓝牙设置中连接发射器。"
+        case .ambiguous: return String(localized: "选择一枚发射器，或只保留一枚连接后重新启动监听。")
+        case .poweredOff: return String(localized: "打开系统蓝牙后会自动重连。")
+        case .connecting: return String(localized: "正在确认发射器的配对键数据。")
+        case .retrying: return String(localized: "请保持发射器开机，稍后会自动重连。")
+        case .unsupported: return String(localized: "只支持一代 DJI Mic Mini 的标准串口。")
+        default: return String(localized: "长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
         }
     }
 
     var audioHint: String {
         switch audio.component {
         case .missing, .damaged, .mismatch:
-            return "请按修复说明重新安装与当前版本配套的音频组件。"
+            return String(localized: "请按修复说明重新安装与当前版本配套的音频组件。")
         case .unloaded:
-            return "组件已安装，系统尚未加载。请在方便时重新启动 Mac。"
+            return String(localized: "组件已安装，系统尚未加载。请在方便时重新启动 Mac。")
         case .stale:
-            return "系统仍在使用旧版组件。请在方便时重新启动 Mac。"
+            return String(localized: "系统仍在使用旧版组件。请在方便时重新启动 Mac。")
         case .unavailable:
-            return "当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。"
+            return String(localized: "当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。")
         case .ready: break
         }
         if paused && audio.inputReady {
-            return "暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「听写麦克风」。"
+            return String(localized: "暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
         }
         if preference != .bluetooth, usbAttached, !microphoneAllowed {
-            return "USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。"
+            return String(localized: "USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。")
         }
         if audio.virtualRunning && stream == nil {
-            return "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。"
+            return String(localized: "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
         }
-        return "在听写应用中选择「\(audioName)」。仅在读取时传输声音，不改系统输入和输出。"
+        if !ready { return String(localized: "只在听写应用中选择「\(VM_DEVICE_NAME)」，保持系统默认设备不变。") }
+        return String(localized: "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
     }
 
     func prepareControls() {
@@ -531,14 +537,17 @@ final class Hub {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } catch {
-            notice = Notice(title: "无法更新登录项", detail: "请将应用移到“应用程序”文件夹，再到系统设置中允许登录时打开。")
+            notice = Notice(
+                title: String(localized: "无法更新登录项"), detail: String(localized: "请将应用移到“应用程序”文件夹，再到系统设置中允许登录时打开。"))
         }
         loginEnabled = SMAppService.mainApp.status == .enabled
     }
 
     func save(_ shortcut: Shortcut, for gesture: TapAction) {
-        guard shortcut.valid else { shortcutIssue = "字母或数字请配合修饰键使用。"; return }
-        guard bindings.assign(shortcut, to: gesture) else { shortcutIssue = "另一个动作已使用此快捷键。"; return }
+        guard shortcut.valid else { shortcutIssue = String(localized: "字母或数字请配合修饰键使用。"); return }
+        guard bindings.assign(shortcut, to: gesture) else {
+            shortcutIssue = String(localized: "另一个动作已使用此快捷键。"); return
+        }
         defaults.set(try? JSONEncoder().encode(bindings.stored), forKey: "shortcuts")
         editing = nil
         shortcutIssue = nil

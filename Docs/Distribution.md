@@ -36,9 +36,9 @@ SANITIZE=thread ./Scripts/test-driver.sh
 
 ## 设计文件
 
-[Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)，使用原创的发光终端符号。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
+[Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)。铭牌使用[三维模型的毫米轮廓](../Artwork/Inlay.json)和拉丝金属材质。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
 
-维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑的工程和两套渲染。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出项目自身界面。
+维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和与短片同视角的透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。README 使用 GitHub 内嵌视频，中文页播放中文片，其他三个页面播放英文片。
 
 ## 发布顺序
 

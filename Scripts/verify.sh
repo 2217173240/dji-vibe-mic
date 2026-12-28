@@ -49,6 +49,12 @@ if grep -Eq 'dji-vibe-mic' Sources/MenuApp/{Panel,SettingsView,GlassTabs,Compone
 fi
 cmp "$app/Contents/MacOS/dji-vibe-mic" build/Products.noindex/dji-vibe-mic.app/Contents/MacOS/dji-vibe-mic
 cmp "$resources/LICENSE.txt" LICENSE
+cmp "$stage/AppIcon.iconset/icon_512x512.png" Docs/Icon.png
+for locale in en zh-Hans ja ko; do
+    for table in Localizable InfoPlist; do
+        cmp "Resources/$locale.lproj/$table.strings" "$resources/$locale.lproj/$table.strings"
+    done
+done
 for asset in Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png}; do
     cmp "$asset" "$resources/Practice/${asset##*/}"
 done

@@ -1,6 +1,6 @@
 # dji-vibe-mic
 
-<img align="right" width="10%" src="Docs/Icon.png" alt="흰색 터미널 기호와 녹색 커서가 빛나는 검은 송신기">
+<img align="right" width="10%" src="Docs/Icon.png" alt="은색 DJI 명판과 파란색 표시등이 달린 검은색 송신기">
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
 
@@ -10,7 +10,7 @@
 
 **독립 오픈 소스 프로젝트입니다.** DJI, OpenAI, Apple과 제휴 관계가 없으며 세 회사의 공식 제품이나 인증 제품이 아닙니다.
 
-https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
+https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 [설치](#install) · [처음 설정하기](#setup) · [업데이트 및 제거](#update)
 
@@ -38,33 +38,33 @@ brew install --cask misakago/tap/dji-vibe-mic
 - `/Applications/dji-vibe-mic.app` — Finder나 Spotlight에서 `dji-vibe-mic`을 검색해 실행합니다.
 - `/Library/Audio/Plug-Ins/HAL/DictationInput.driver` — 전용 가상 입력 장치인 **听写麦克风**을 추가합니다.
 
-오디오 플러그인을 기록할 때 macOS에서 관리자 승인을 요청합니다. 로컬 임시 서명을 사용하며 **Apple 공증을 받지 않았습니다**. Gatekeeper는 켜 둔 채 일반 사용자로 Homebrew를 실행하세요. 설치 프로그램은 오디오 서비스를 재시작하지 않습니다. ‘待加载’가 표시되면 편할 때 Mac을 재시동하세요.
+오디오 플러그인을 기록할 때 macOS에서 관리자 승인을 요청합니다. 로컬 임시 서명을 사용하며 **Apple 공증을 받지 않았습니다**. Gatekeeper는 켜 둔 채 일반 사용자로 Homebrew를 실행하세요. 설치 프로그램은 오디오 서비스를 재시작하지 않습니다. ‘로드 대기 중’이 표시되면 편할 때 Mac을 재시동하세요.
 
 기존 로컬 설치본에서 이전할 때도 받아쓰기를 끝내고 같은 명령을 사용합니다. `~/Applications`에 있는 같은 이름의 앱을 확인해 이전하며 설정은 유지됩니다. 직접 복사한 앱이 있다면 응용 프로그램 폴더의 한 개만 남기세요. 서명이 바뀌면 macOS가 권한을 다시 요청할 수 있습니다.
 
 <a id="setup"></a>
 ## 처음 설정하기
 
-앱 화면은 중국어 간체입니다. 아래 설명에는 실제 버튼 이름을 함께 적었습니다.
+앱은 macOS 언어 설정에 따라 한국어, 중국어 간체, 영어, 일본어로 표시됩니다. 언어와 관계없이 오디오 입력 장치 목록에는 **听写麦克风**으로 표시됩니다.
 
-1. ‘设备’(기기)에서 ‘启动监听’을 누릅니다. 수신기는 케이스 안에 두고 송신기 한 대만 꺼냅니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
-2. ‘试按’(연습)에서 버튼을 완전히 놓았다가 약 0.3초 간격으로 누릅니다. 기기가 없어도 화면의 3D 마이크를 클릭해 측면 버튼과 아래 카드의 반응을 확인할 수 있습니다. 연습 중에는 단축키를 보내지 않습니다.
-3. ‘待机’(대기)가 표시되면 **받아쓰기 클라이언트에서만 ‘听写麦克风’을 선택**합니다. 예를 들어 ChatGPT 데스크톱 앱의 받아쓰기 설정에서 이 마이크를 지정하고 전역 단축키 ⌃⌥D를 한 번 눌러 시작하고 다시 눌러 끝내도록 설정합니다. 두 설정을 모두 지원하는 Codex를 사용한다면 한 앱에만 단축키를 지정하세요. macOS 기본 입출력은 그대로 둡니다.
-4. ‘辅助功能’(손쉬운 사용)을 허용하고 연습을 종료한 뒤 메뉴를 닫습니다. 빈 문서에서 먼저 키보드로 단축키를 시험한 다음 실제 버튼을 사용하세요. ‘快捷键’(단축키)에서 세 동작 모두 변경할 수 있습니다. Esc를 누르면 입력이 취소됩니다. 한 번 누르기는 전역 받아쓰기 단축키와 같아야 합니다.
+1. ‘기기’에서 ‘버튼 감지 시작’을 누릅니다. 수신기는 케이스 안에 두고 송신기 한 대만 꺼냅니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
+2. ‘연습’에서 버튼을 완전히 놓았다가 약 0.3초 간격으로 누릅니다. 기기가 없어도 화면의 3D 마이크를 클릭해 측면 버튼과 아래 카드의 반응을 확인할 수 있습니다. 연습 중에는 단축키를 보내지 않습니다.
+3. ‘대기 중’이 표시되면 **받아쓰기 클라이언트에서만 ‘听写麦克风’을 선택**합니다. 예를 들어 ChatGPT 데스크톱 앱의 받아쓰기 설정에서 이 마이크를 지정하고 전역 단축키 ⌃⌥D를 한 번 눌러 시작하고 다시 눌러 끝내도록 설정합니다. 두 설정을 모두 지원하는 Codex를 사용한다면 한 앱에만 단축키를 지정하세요. macOS 기본 입출력은 그대로 둡니다.
+4. ‘손쉬운 사용’을 허용하고 연습을 종료한 뒤 메뉴를 닫습니다. 빈 문서에서 먼저 키보드로 단축키를 시험한 다음 실제 버튼을 사용하세요. ‘단축키’에서 세 동작 모두 변경할 수 있습니다. Esc를 누르면 입력이 취소됩니다. 한 번 누르기는 전역 받아쓰기 단축키와 같아야 합니다.
 
 입력란에 커서를 놓고 한 번 누른 다음 말하고 다시 한 번 누르세요. 글이 나타나면 같은 방법으로 다음 문단을 덧붙입니다. 세 번 누르면 실행이 취소됩니다. 전체 내용을 확인한 뒤 두 번 눌러 전송하세요. 편집기가 취소 범위를 결정합니다. 이 도구는 글을 읽지 않으므로 입력이 끝난 시점을 알 수 없습니다.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="메뉴 막대의 단축키와 하단 제어 버튼"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Menu-dark.png"><img src="Docs/Screenshots/ko/Menu.png" width="236" alt="메뉴 막대의 단축키와 하단 제어 버튼"></picture>
 </p>
 
 <table><tr>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Device-dark.png"><img src="Docs/Screenshots/Device.png" width="320" alt="기기, 권한, 받아쓰기 마이크, 소프트웨어 업데이트"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="세 가지 단축키와 연속 누르기 간격"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="3D 송신기를 세 번 누르면 실행 취소 카드가 강조됩니다"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Device-dark.png"><img src="Docs/Screenshots/ko/Device.png" width="320" alt="기기, 권한, 받아쓰기 마이크, 소프트웨어 업데이트"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Shortcuts-dark.png"><img src="Docs/Screenshots/ko/Shortcuts.png" width="320" alt="세 가지 단축키와 연속 누르기 간격"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Practice-dark.png"><img src="Docs/Screenshots/ko/Practice.png" width="320" alt="3D 송신기를 세 번 누르면 실행 취소 카드가 강조됩니다"></picture></td>
 </tr></table>
 
-실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 권한 허용 전 상태이며 연습 결과는 화면을 클릭해 얻었습니다. 영상 속 하드웨어 동작은 애니메이션이고 Codex 창은 예시 문서로 재현했습니다.
+실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 권한 허용 전 상태이며 연습 결과는 화면을 클릭해 얻었습니다. 영상의 연결 상태와 송신기 동작, Codex 대화는 사용 예시입니다.
 
 ## 오디오 및 개인정보 보호
 
@@ -72,14 +72,14 @@ brew install --cask misakago/tap/dji-vibe-mic
 - Bluetooth 연결이 끊기면 권한이 있는 호환 DJI USB 수신기로 전환할 수 있습니다. 연결이 복구되면 Bluetooth로 돌아갑니다. 둘 다 없으면 무음입니다. 송신기와 수신기는 미리 페어링해야 합니다. 앱은 하드웨어의 페어링을 바꿀 수 없습니다.
 - 직접 연결에는 Bluetooth, 단축키 전송에는 손쉬운 사용 권한이 필요합니다. 이 앱에서 입력 모니터링은 USB 버튼에만, 마이크 권한은 USB 오디오 전달에만 사용합니다. 받아쓰기 앱의 권한은 별도입니다.
 - 시스템 기본 입력, 출력, 사운드 효과 장치를 바꾸지 않으며 내장 마이크로 전환하지 않습니다. 접근이 허용된 다른 앱도 가상 마이크를 읽을 수 있습니다. 사용 상태는 전체 클라이언트를 합산하므로 어느 앱이 받아쓰기 중인지 알 수 없습니다.
-- 오디오를 저장하거나 업로드하지 않습니다. 입력란과 클립보드를 읽거나 시스템 키 입력을 기록하지 않습니다. 음성 인식은 선택한 클라이언트가 처리합니다. 네트워크는 업데이트 확인과 설치에만 사용합니다. ‘软件更新’을 보조 클릭하면 익명 진단 요약을 복사할 수 있습니다. 자동으로 전송되는 정보는 없습니다.
+- 오디오를 저장하거나 업로드하지 않습니다. 입력란과 클립보드를 읽거나 시스템 키 입력을 기록하지 않습니다. 음성 인식은 선택한 클라이언트가 처리합니다. 네트워크는 업데이트 확인과 설치에만 사용합니다. ‘소프트웨어 업데이트’를 보조 클릭하면 익명 진단 요약을 복사할 수 있습니다. 자동으로 전송되는 정보는 없습니다.
 
 패킷 손실, 포커스 변경, 다른 키보드나 마우스 조작, 기기 전환이 감지되면 판정 중인 동작을 취소합니다. USB HID 보고서로 여러 송신기를 구분하지 못할 수 있으므로 수신기 한 대에 송신기 한 대를 권장합니다. [프로토콜](Docs/Protocol.md)과 [인터페이스 검토](Docs/Interface.md)를 참고하세요.
 
 <a id="update"></a>
 ## 업데이트 및 제거
 
-‘设备 → 软件更新’(소프트웨어 업데이트)에서 버전 번호를 누르면 릴리스 노트가 열립니다. 정식 버전은 하루에 최대 한 번 자동으로 확인하고 실패하면 확인 간격을 늘립니다. 수동 확인은 언제든지 할 수 있습니다. ‘更新’(업데이트)을 누르면 사용이 끝나기를 기다렸다가 Homebrew로 업데이트한 후 기존 설정으로 다시 열립니다. 정상인 동일 버전 드라이버는 유지하며 변경이 필요한 경우 미리 안내합니다. 로컬 설치본은 [Homebrew로 이전](#install)할 수 있습니다.
+‘기기 → 소프트웨어 업데이트’에서 버전 번호를 누르면 릴리스 노트가 열립니다. 정식 버전은 하루에 최대 한 번 자동으로 확인하고 실패하면 확인 간격을 늘립니다. 수동 확인은 언제든지 할 수 있습니다. ‘업데이트’를 누르면 사용이 끝나기를 기다렸다가 Homebrew로 업데이트한 후 기존 설정으로 다시 열립니다. 정상인 동일 버전 드라이버는 유지하며 변경이 필요한 경우 미리 안내합니다. 로컬 설치본은 [Homebrew로 이전](#install)할 수 있습니다.
 
 터미널에서도 업데이트할 수 있습니다.
 
@@ -98,13 +98,13 @@ brew uninstall --cask dji-vibe-mic
 <a id="repair"></a>
 ## 가상 마이크 복구
 
-| ‘设备’ 상태 | 조치 |
+| ‘기기’ 상태 | 조치 |
 | --- | --- |
-| 待机 | 로드되었습니다. 클라이언트에서 ‘听写麦克风’을 선택했는지 확인하세요. |
-| 静音 | 일시 정지 상태, 송신기 연결 및 USB 권한을 확인하세요. |
-| 待加载 또는 待重新加载 | 설치된 상태입니다. 편할 때 Mac을 재시동하세요. 재설치는 필요하지 않습니다. |
-| 组件缺失, 组件损坏 또는 版本不匹配 | 받아쓰기를 종료하고 `brew reinstall --cask misakago/tap/dji-vibe-mic`을 실행한 뒤 ‘重新检查’를 누르세요. |
-| 不可用 | ‘重新检查’로 다시 확인하세요. 해결되지 않으면 [문제 해결 절차](Docs/Hardware.md)를 참고하세요. |
+| 대기 중 | 로드되었습니다. 클라이언트에서 ‘听写麦克风’을 선택했는지 확인하세요. |
+| 무음 | 일시 정지 상태, 송신기 연결 및 USB 권한을 확인하세요. |
+| 로드 대기 중 또는 다시 로드 대기 중 | 설치된 상태입니다. 편할 때 Mac을 재시동하세요. 재설치는 필요하지 않습니다. |
+| 구성 요소 없음, 구성 요소 손상 또는 버전 불일치 | 받아쓰기를 종료하고 `brew reinstall --cask misakago/tap/dji-vibe-mic`을 실행한 뒤 ‘다시 확인’을 누르세요. |
+| 사용할 수 없음 | ‘다시 확인’으로 다시 확인하세요. 해결되지 않으면 [문제 해결 절차](Docs/Hardware.md)를 참고하세요. |
 
 ## 소스에서 빌드
 
@@ -118,7 +118,8 @@ brew uninstall --cask dji-vibe-mic
 
 ## 라이선스 및 참고 자료
 
-직접 작성한 코드는 [MIT](LICENSE)로 배포합니다. [Google liblc3](Vendor/liblc3/UPSTREAM.txt)와 [Apache 2.0 라이선스](Vendor/liblc3/LICENSE)를 포함합니다. 앱 아이콘의 터미널 기호는 독자적인 디자인이며 모델의 명판은 기기 식별용입니다. 상표는 각 권리자에게 귀속됩니다.
+직접 작성한 코드는 [MIT](LICENSE)로 배포합니다. [Google liblc3](Vendor/liblc3/UPSTREAM.txt)와 [Apache 2.0 라이선스](Vendor/liblc3/LICENSE)를 포함합니다. 아이콘과 3D 모델의 DJI 명판은 지원 기기를 식별하기 위한 것입니다. 상표는 각 권리자에게 귀속되며 프로젝트의 MIT 라이선스에 포함되지 않습니다.
 
 - 프로토콜과 수신기는 [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey)를 참고했습니다.
 - 영상의 엄지손가락은 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)([MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md))의 모델을 가져와 자세를 조정하고 렌더링했습니다. 데모 창은 [codex-web](https://github.com/0xcaff/codex-web)를 참고해 다시 그렸습니다.
+- 영상의 밤하늘은 [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/)를 참고해 Vercel의 [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy)([MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE))를 수정했습니다. 별들이 모여 송신기의 입체적인 윤곽을 만듭니다.

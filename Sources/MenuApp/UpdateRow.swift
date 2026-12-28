@@ -10,7 +10,7 @@ struct UpdateRow: View {
                 if !update.installing {
                     Link(update.releaseVersion.description, destination: ProjectLinks.notes(update.releaseVersion))
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel("版本 \(update.releaseVersion.description)，查看发行说明")
+                        .accessibilityLabel(String(localized: "版本 \(update.releaseVersion.description)，查看发行说明"))
                         .help("查看发行说明")
                 }
                 switch update.phase {
@@ -33,7 +33,7 @@ struct UpdateRow: View {
                 case .finishing: progress("等待空闲后重新打开")
                 case .restarting: progress("正在重新打开")
                 case .failed(let error):
-                    Text(error.rawValue).foregroundStyle(.secondary)
+                    Text(NSLocalizedString(error.rawValue, comment: "Update error")).foregroundStyle(.secondary)
                     Button("重试") {
                         if update.candidate == nil || [.pending, .manifest, .offline].contains(error) {
                             update.check()
@@ -52,7 +52,7 @@ struct UpdateRow: View {
         }
     }
 
-    private func progress(_ text: String) -> some View {
+    private func progress(_ text: LocalizedStringKey) -> some View {
         HStack(spacing: 6) {
             ProgressView().controlSize(.small).accessibilityHidden(true)
             Text(text).foregroundStyle(.secondary)

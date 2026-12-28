@@ -65,6 +65,12 @@ xcrun swiftc -O Scripts/Icon.swift -o "$staging/Draw"
 "$staging/Draw" "$staging/AppIcon.iconset" Resources/Transmitter.png Resources/Transmitter-small.png
 iconutil -c icns -o "$bundle/Contents/Resources/AppIcon.icns" "$staging/AppIcon.iconset"
 cp LICENSE "$bundle/Contents/Resources/LICENSE.txt"
+for locale in en zh-Hans ja ko; do
+    folder="$locale.lproj"
+    plutil -lint "Resources/$folder/"*.strings >/dev/null
+    mkdir "$bundle/Contents/Resources/$folder"
+    cp "Resources/$folder/"{Localizable,InfoPlist}.strings "$bundle/Contents/Resources/$folder/"
+done
 mkdir "$bundle/Contents/Resources/Practice"
 cp Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png} "$bundle/Contents/Resources/Practice/"
 

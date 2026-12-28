@@ -12,7 +12,8 @@
 | [旁白](https://developer.apple.com/design/human-interface-guidelines/voiceover) | 图标按钮有功能标签，装饰圆点不参与朗读。组合键使用 Control、Option、Command、Return 等可读名称。试按完成与快捷键冲突会发出辅助功能通知。已检查原生辅助功能树中的标签角色、名称和值。 |
 | [键盘](https://developer.apple.com/design/human-interface-guidelines/keyboards) | 保留设置、退出与系统关闭窗口的标准操作。录入只在设置窗口获得焦点且选中录入项时生效，Esc 取消。切换页面、失去焦点或关闭时中止录入。自定义组合键按 Control、Option、Shift、Command 排列。 |
 | [隐私](https://developer.apple.com/design/human-interface-guidelines/privacy)与[提醒](https://developer.apple.com/design/human-interface-guidelines/alerts) | 按功能提供授权入口，首次打开不会批量请求权限。安装、修复或移除音频组件由系统请求管理员授权。仅在组件状态异常时显示修复或重启说明。 |
-| [应用图标](https://developer.apple.com/design/human-interface-guidelines/app-icons)与名称 | Finder 显示 `dji-vibe-mic.app`。图标用 Blender 绘制黑色发射器和发光的终端符号，不使用第三方标识。独立小尺寸渲染搭配 macOS 多分辨率 ICNS，设置窗口和菜单不显示应用名或应用图标。试按模型的金属铭牌用于辨认硬件。 |
+| 界面语言 | 简体中文、英语、日语、韩语随 macOS 偏好切换。标签按各语言的固有宽度布局。保留原来的设置键和标签标识。权限说明、旁白、更新状态和修复链接使用同一种界面语言。系统设备名「听写麦克风」与 UID 保持不变。 |
+| [应用图标](https://developer.apple.com/design/human-interface-guidelines/app-icons)与名称 | Finder 显示 `dji-vibe-mic.app`。图标、短片和试按模型共用带金属铭牌的发射器模型。多分辨率 ICNS 在小尺寸时调整裁切，设置窗口和菜单不显示应用名或应用图标。 |
 | [动效](https://developer.apple.com/design/human-interface-guidelines/motion)与试按 | 打开试按，模型从正面转到能看见配对键的位置后停住。屏幕点按和设备按键共用同一路反馈，键帽下沉，动作卡片高亮。开启「减少动态效果」后直接显示侧键并保留高亮。关闭或换页后销毁视图。 |
 | 软件更新 | 「设备」最后一行提供版本链接、检查、确认更新和进度。检查失败不打断用户。没有单独窗口、通知、红点或更新页。右键此行可复制诊断摘要。 |
 

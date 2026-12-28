@@ -22,7 +22,7 @@ struct MenuApplication: App {
         } label: {
             Image(systemName: app.hub.paused ? "mic.slash" : "mic")
                 .symbolRenderingMode(.monochrome)
-                .accessibilityLabel("配对键，" + app.hub.status)
+                .accessibilityLabel(String(localized: "配对键，\(app.hub.status)"))
         }
         .menuBarExtraStyle(.window)
         .commands {
@@ -110,7 +110,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window = panel
         }
         guard let window else { return }
-        window.title = section.rawValue
+        window.title = section.title
         // MenuBarExtra surrenders activation as it dismisses. Bring this
         // particular window forward even if the previous app is still active.
         // Never keep a floating level above the user's editor.

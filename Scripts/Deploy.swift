@@ -17,6 +17,31 @@ private let resources = URL(fileURLWithPath: CommandLine.arguments[0]).standardi
 private let home = files.homeDirectoryForCurrentUser
 private let localApp = home.appendingPathComponent("Applications/" + name)
 
+// Deploy runs outside the bundle. Keep text in its native authorization
+// sheet local to the signed executable, separate from the fixed command.
+private enum InputMessage {
+    case busy, install, remove
+
+    var text: String {
+        let languages = ["en", "zh-Hans", "ja", "ko"]
+        return switch (self, Bundle.preferredLocalizations(from: languages).first) {
+        case (.busy, "zh-Hans"): "停止使用「听写麦克风」后再试。"
+        case (.busy, "ja"): "「听写麦克风」の使用を終了してから、もう一度お試しください。"
+        case (.busy, "ko"): "‘听写麦克风’ 사용을 중지한 후 다시 시도하세요."
+        case (.busy, _): "Stop using “听写麦克风” and try again."
+        case (.install, "zh-Hans"): "安装或更新「听写麦克风」。不会重启音频服务，系统可能需要稍后重启 Mac。"
+        case (.install, "ja"): "「听写麦克风」をインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
+        case (.install, "ko"): "‘听写麦克风’을 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
+        case (.install, _):
+            "Install or update “听写麦克风” without restarting audio services. You may need to restart your Mac later."
+        case (.remove, "zh-Hans"): "移除「听写麦克风」和安装收据。不会重启音频服务。"
+        case (.remove, "ja"): "「听写麦克风」とインストール記録を削除します。オーディオサービスは再起動しません。"
+        case (.remove, "ko"): "‘听写麦克风’ 및 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
+        case (.remove, _): "Remove “听写麦克风” and its installation receipt without restarting audio services."
+        }
+    }
+}
+
 private struct Failure: Error, CustomStringConvertible {
     let description: String
     init(_ message: String) { description = message }
@@ -72,7 +97,7 @@ private struct Failure: Error, CustomStringConvertible {
     guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
     guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
     if try input.isRunningInAProcess {
-        throw Failure("INPUT_BUSY: 停止使用「听写麦克风」后再试。")
+        throw Failure("INPUT_BUSY: " + InputMessage.busy.text)
     }
 }
 
@@ -129,7 +154,7 @@ private struct Failure: Error, CustomStringConvertible {
     try verifyIdle()
     status("Installing audio component · " + expected)
     try permission(
-        "安装或更新「听写麦克风」。不会重启音频服务，系统可能需要稍后重启 Mac。",
+        InputMessage.install.text,
         command: """
             set -eu
             export PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -149,7 +174,7 @@ private struct Failure: Error, CustomStringConvertible {
     if !present(driver) && !receipt { return }
     try verifyIdle()
     try permission(
-        "移除「听写麦克风」和安装收据。不会重启音频服务。",
+        InputMessage.remove.text,
         command: """
             set -eu
             target=/Library/Audio/Plug-Ins/HAL/DictationInput.driver

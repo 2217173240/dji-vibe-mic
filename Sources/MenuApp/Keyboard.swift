@@ -8,8 +8,10 @@ extension Shortcut {
         if standalone != nil {
             return [
                 [
-                    54: "右 ⌘", 55: "左 ⌘", 56: "左 ⇧", 58: "左 ⌥", 59: "左 ⌃",
-                    60: "右 ⇧", 61: "右 ⌥", 62: "右 ⌃", 63: "fn",
+                    54: String(localized: "右 ⌘"), 55: String(localized: "左 ⌘"), 56: String(localized: "左 ⇧"),
+                    58: String(localized: "左 ⌥"), 59: String(localized: "左 ⌃"),
+                    60: String(localized: "右 ⇧"), 61: String(localized: "右 ⌥"), 62: String(localized: "右 ⌃"),
+                    63: "fn",
                 ][key] ?? "fn"
             ]
         }
@@ -19,7 +21,8 @@ extension Shortcut {
         if flags.contains(.maskShift) { caps.append("⇧") }
         if flags.contains(.maskCommand) { caps.append("⌘") }
         let symbols: [UInt16: String] = [
-            36: "↩", 48: "⇥", 49: "空格", 51: "⌫", 53: "Esc", 64: "F17", 71: "Clear", 76: "⌤", 79: "F18", 80: "F19",
+            36: "↩", 48: "⇥", 49: String(localized: "空格"), 51: "⌫", 53: "Esc", 64: "F17", 71: "Clear", 76: "⌤",
+            79: "F18", 80: "F19",
             90: "F20",
             96: "F5", 97: "F6", 98: "F7", 99: "F3", 100: "F8", 101: "F9", 103: "F11", 105: "F13", 106: "F16",
             107: "F14", 109: "F10", 111: "F12", 113: "F15", 114: "Help", 115: "↖", 116: "⇞", 117: "⌦",
@@ -33,16 +36,18 @@ extension Shortcut {
     var spoken: String {
         let names: [Character: String] = [
             "⌃": "Control", "⌥": "Option", "⇧": "Shift", "⌘": "Command", "↩": "Return", "⌤": "Enter",
-            "⇥": "Tab", "⌫": "Delete", "⌦": "向前删除", "↖": "Home", "↘": "End", "⇞": "上一页", "⇟": "下一页",
-            "←": "向左", "→": "向右", "↓": "向下", "↑": "向上",
+            "⇥": "Tab", "⌫": "Delete", "⌦": String(localized: "向前删除"), "↖": "Home", "↘": "End",
+            "⇞": String(localized: "上一页"), "⇟": String(localized: "下一页"),
+            "←": String(localized: "向左"), "→": String(localized: "向右"), "↓": String(localized: "向下"),
+            "↑": String(localized: "向上"),
         ]
         return keycaps.map { cap in
             cap.map { names[$0] ?? String($0) }.joined()
-        }.joined(separator: "，")
+        }.joined(separator: String(localized: "，", comment: "Separator between spoken shortcut keys"))
     }
 
     private func translatedKey() -> String {
-        let fallback = "键 \(key)"
+        let fallback = String(localized: "键 \(String(key))")
         guard let input = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
             let raw = TISGetInputSourceProperty(input, kTISPropertyUnicodeKeyLayoutData)
         else { return fallback }
@@ -118,9 +123,13 @@ struct Focus {
                 .isEmpty
         else { return nil }
         let stamp = activity()
-        if let arrival, !quiet(since: arrival, now: uptimeMS(), age: {
-            CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
-        }) {
+        if let arrival,
+            !quiet(
+                since: arrival, now: uptimeMS(),
+                age: {
+                    CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
+                })
+        {
             return nil
         }
         let target = AXUIElementCreateApplication(app.processIdentifier)
@@ -138,7 +147,8 @@ struct Focus {
         let window = identity(kAXFocusedWindowAttribute)
         let element = identity(kAXFocusedUIElementAttribute)
         guard trustworthy, let window, let element, stamp == activity(),
-            uptimeMS() - started < 100, NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
+            uptimeMS() - started < 100,
+            NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
         else { return nil }
         return Focus(pid: app.processIdentifier, window: window, element: element, inputStamp: stamp)
     }

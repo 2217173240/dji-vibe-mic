@@ -1,10 +1,9 @@
-"""Model and light the application icon. Run in Blender's factory background mode.
-
-The front of the transmitter faces -Y. One mesh unit is one millimetre.
-Everything, including the keys, grille and terminal prompt, is geometry.
-No images, fonts, add-ons, plug-ins, downloaded scenes or HDRIs are required.
+"""Blender 5.3 source for the icon and the on-screen transmitter.
+Model units are millimetres. Inlay.json contains the closed contours on
+the front plate, in the same local coordinate system as the housing.
 """
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -15,34 +14,21 @@ from mathutils import Vector
 
 pi = math.pi
 sin, cos = math.sin, math.cos
+root=Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument("--output", default="build/Art/Transmitter")
-parser.add_argument("--size", type=int, default=2048)
-parser.add_argument("--samples", type=int, default=160)
-parser.add_argument("--cpu", action="store_true")
-parser.add_argument("--small", action="store_true")
-parser.add_argument("--save", action="store_true")
-args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-prefix = Path(args.output).resolve()
-prefix.parent.mkdir(parents=True, exist_ok=True)
+parser.add_argument("--output",type=Path,default=root/"build"/"Art")
+parser.add_argument("--scene-only",action="store_true")
+args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+args.output.mkdir(parents=True,exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.name = "Terminal · product studio"
+scene.name = "Mic Mini · studio"
 scene.unit_settings.system = "METRIC"
 scene.unit_settings.scale_length = .001
 scene.unit_settings.length_unit = "MILLIMETERS"
 scene.render.engine = "CYCLES"
-if not args.cpu:
-    devices = bpy.context.preferences.addons["cycles"].preferences
-    metal = devices.get_devices_for_type("METAL")
-    if any(d.type == "METAL" for d in metal):
-        devices.compute_device_type = "METAL"
-        for dev in devices.devices:
-            dev.use = dev.type == "METAL"
-        scene.cycles.device = "GPU"
-
-scene.cycles.samples = args.samples
+scene.cycles.samples = 12
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.adaptive_threshold = .006
 scene.cycles.use_denoising = True
@@ -50,14 +36,14 @@ scene.cycles.max_bounces = 7
 scene.cycles.diffuse_bounces = 3
 scene.cycles.glossy_bounces = 5
 scene.cycles.sample_clamp_indirect = 6
-scene.render.resolution_x = scene.render.resolution_y = args.size
+scene.render.resolution_x = scene.render.resolution_y = 1600
 scene.render.resolution_percentage = 100
 scene.render.film_transparent = True
 scene.render.use_stamp = False
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.image_settings.color_depth = "16"
-scene.render.filepath = str(prefix) + ".png"
+scene.render.filepath = "//frames/"
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0
@@ -91,7 +77,7 @@ def shader(name, color, rough, metal=0, *, grain=0, strength=.12, coat=0,
     if light:
         surface.inputs["Emission Color"].default_value = (*color, 1)
         surface.inputs["Emission Strength"].default_value = light
-    if grain and not args.small:
+    if grain:
         coord = graph.nodes.new("ShaderNodeTexCoord")
         coord.location = (-1030, 20)
         noise = graph.nodes.new("ShaderNodeTexNoise")
@@ -124,10 +110,8 @@ anodized = shader("Anodized black aluminium", (.052, .054, .063), .3, .75, grain
 grille = shader("Acoustic screen · gunmetal", (.108, .112, .126), .37, .7, grain=15, strength=.1)
 foam = shader("Acoustic foam", (.003, .003, .004), .91, grain=11, strength=.58)
 clip = shader("Spring clip · satin titanium", (.265, .277, .303), .315, .92, grain=13)
-silver = shader("Prompt · milled silver", (.686, .756, .845), .16, .99, anisotropy=.33, coat=.09)
-white = shader("Chevron · opal LED", (.88, .942, 1.), .255, coat=.25, light=1.65)
-mint = shader("Cursor · mint enamel", (.002, .41, .152), .22, .06, coat=.55, light=1.45)
-led = shader("Status light · green diffuser", (.001, .602, .016), .24, coat=.52, light=1.82)
+silver = shader("Milled silver", (.686, .756, .845), .16, .99, anisotropy=.33, coat=.09)
+led = shader("Bluetooth · blue diffuser", (.002, .088, .748), .24, coat=.52, light=1.82)
 
 
 def mesh(name, verts, faces, mat, smooth=True):
@@ -226,39 +210,12 @@ def cut(target, tool):
     bpy.data.objects.remove(tool, do_unlink=True)
 
 
-def diffuser(material, strength):
-    # Physical emission, strongest through the centre of a frosted light pipe.
-    graph = material.node_tree
-    surface = graph.nodes["Principled BSDF"]
-    n = graph.nodes.new
-    info = n("ShaderNodeTexCoord")
-    info.location = (-1370, 460)
-    split = n("ShaderNodeSeparateXYZ")
-    split.location = (-1150, 460)
-    graph.links.new(info.outputs["Generated"], split.inputs[0])
-    ramp = n("ShaderNodeValToRGB")
-    ramp.location = (-760, 460)
-    graph.links.new(split.outputs["Z"], ramp.inputs[0])
-    r = ramp.color_ramp
-    r.interpolation = "EASE"
-    r.elements[0].color = (0, .13, .025, 1.)
-    r.elements[1].color = (0, .16, .058, 1.)
-    for pos, shade in [(.18, (0.,.53,.136,1.)), (.5,(.001,1.,.281,1.)), (.83,(0.,.54,.172,1.))]:
-        r.elements.new(pos).color = shade
-    graph.links.new(ramp.outputs[0], surface.inputs["Emission Color"])
-    surface.inputs["Emission Strength"].default_value = strength
-
-
-diffuser(mint, 2.75)
-
-
-
 def smooth_peak(x, y, r=.161):
     return max(x, y) + max(0., r - abs(x-y))**2 / (4*r)
 
 
 def face_depth(x, z):
-    # The two broad asymmetric facets meet just above the prompt. Unlike a
+    # The two broad asymmetric facets meet just above the plate. Unlike a
     # normal map, these faces change both the profile and reflected light.
     brow = (z-6.05) * .237
     flank = (-x-4.6 + .44*(z-6.05)) * .172
@@ -365,71 +322,7 @@ for j in range(-4,5):
                 faces.append((a,b,b+count,a+count))
 mesh("Perforated steel grille", verts, faces, grille, False)
 
-collection = group("05  ·  Terminal")
-# A rounded chevron built from a single continuous milled outline.
-def prompt_outline(radius):
-    z = 3.55
-    px = -1.21
-    tx = px-z
-    d = radius / math.sqrt(2)
-    points = [(px-2*d, 0), (tx-d,z-d)]
-    for i in range(1,41):
-        a = 5*pi/4-i*pi/40
-        points.append((tx+radius*cos(a), z+radius*sin(a)))
-    for i in range(25):
-        a = pi/4-i*pi/48
-        points.append((px+radius*cos(a), radius*sin(a)))
-    for i in range(41):
-        a = -pi/4-i*pi/40
-        points.append((tx+radius*cos(a), -z+radius*sin(a)))
-    return points[::-1]
-
-
-def emblem(name, profile, mat):
-    scale = 1.22 if args.small else 1
-    layers = []
-    for i in range(17):
-        a = (i-8)*pi/16
-        r = (1.22 if args.small else .985) - .17*(1-cos(a))
-        height = .145+.17*sin(a)
-        coords = []
-        for x,z in profile(r):
-            x, z = x*scale, z*scale-.27
-            coords.append(front(x, z, 5.69 + height))
-        layers.append(coords)
-    ob = rings(name, layers, mat)
-    # Keep the polished face optically flat right up to its edge.
-    for p in ob.data.polygons[-2:]:
-        p.use_smooth = False
-    if mat == silver:
-        # A metal surround supports the opal diffuser. Only the inset face
-        # emits white light. The thin curved edge reflects the softboxes.
-        ob.data.materials.append(white)
-        count = len(layers[0])
-        for index in range(14*count, 16*count):
-            ob.data.polygons[index].material_index = 1
-        ob.data.polygons[-1].material_index = 1
-        # Cut real cross sections before crowning the metal. The slight
-        # curvature sweeps the studio strips across the polished face.
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        for i in range(-67, 68):
-            bmesh.ops.bisect_plane(bm, geom=list(bm.edges)+list(bm.faces), dist=.00001,
-                                   plane_co=(0., 0., i*.0875), plane_no=(.23, 0., 1.))
-        for vertex in bm.verts:
-            p = vertex.co
-            p.y += .0054 * (p.z+.23*p.x+.72)**2 - .019
-        for face in bm.faces:
-            face.smooth = True
-        bm.normal_update()
-        bm.to_mesh(ob.data)
-        bm.free()
-    return ob
-
-
-emblem("Chevron · white LED in silver bezel", prompt_outline, silver)
-emblem("Underscore · green LED", lambda r: [(x+3.48,z-3.55) for x,z in outline(4.3+2*r, 2*r, r, 22)], mint)
-
+holder = group("05  ·  Inlaid plate")
 collection = group("06  ·  Studio")
 
 
@@ -459,10 +352,6 @@ area("Face softbox", (38,-59,22), (27, 40), 12500, (.915,.964,1.))
 area("Silver strip", (34, -54, -19), (42, 3.5), 1690, (1.,.96,.91), roll=-14)
 area("Lower reflection strip", (39,-57,-35), (55,6), 1840, (.84,.91,1.), roll=-14)
 area("Low bounce", (-15,-30,-48), (66,42), 4250, (.787,.886,1.))
-# A narrow green source under the diffuser spills onto the housing.
-cursor_light = area("LED · spill", (3.48, -6.88, -3.82), (4.75, 1.12), 32,
-                    (.004, 1., .22), (3.48, -5.69, -3.82))
-cursor_light.visible_glossy = False
 cam = bpy.data.cameras.new("Studio lens")
 camera = bpy.data.objects.new("Camera · installation icon", cam)
 collection.objects.link(camera)
@@ -472,7 +361,7 @@ cam.lens = 148
 cam.clip_start = .1
 cam.clip_end = 600
 target = Vector((-.35, .77, -.24))
-camera.location = target + Vector((-.67, -1., .475)).normalized() * (170 if args.small else 194)
+camera.location = target + Vector((-.67, -1., .475)).normalized() * (194)
 point(camera, target)
 # Lens diffusion uses only the real emission pass. Highlights on the metal
 # stay crisp. The point spread scales with the output resolution.
@@ -487,8 +376,9 @@ source.location = (-700, 250)
 image = source.outputs["Image"]
 for index, (spread, weight) in enumerate([(.027, .19), (.069, .165)]):
     blur = comp.nodes.new("CompositorNodeBlur")
+    blur.inputs["Type"].default_value="Fast Gaussian"
     blur.location = (-320, -160-index*270)
-    blur.inputs["Size"].default_value = (args.size*spread, args.size*spread)
+    blur.inputs["Size"].default_value = (1030*spread, 1030*spread)
     comp.links.new(source.outputs["Emission"], blur.inputs["Image"])
     mix = comp.nodes.new("ShaderNodeMix")
     mix.location = (-72+index*230, 300)
@@ -504,9 +394,202 @@ alpha.location = (435, 300)
 comp.links.new(image, alpha.inputs["Image"])
 comp.links.new(source.outputs["Alpha"], alpha.inputs["Alpha"])
 comp.links.new(alpha.outputs["Image"], result.inputs["Image"])
-if args.save:
-    bpy.context.preferences.filepaths.save_version = 0
-    scene.render.filepath = "//" + prefix.name + ".png"
-    bpy.ops.wm.save_as_mainfile(filepath=str(prefix) + ".blend", compress=True)
-    scene.render.filepath = str(prefix) + ".png"
-bpy.ops.render.render(write_still=True)
+
+from math import radians
+S = bpy.context.scene
+S.name = "A single button · product plates"
+S.render.fps = 30
+S.render.resolution_x = 1600
+S.render.resolution_y = int(1600 * 9 / 16)
+S.render.resolution_percentage = 100
+S.render.use_persistent_data = True
+S.render.image_settings.color_depth = "8"
+S.render.image_settings.compression = 20
+S.render.film_transparent = True
+S.render.use_motion_blur = True
+S.render.motion_blur_shutter = .44
+S.render.use_stamp = False
+S.frame_start = 1
+S.frame_end = 1
+S.cycles.samples = 12
+S.cycles.preview_samples = 16
+S.cycles.use_adaptive_sampling = False
+S.cycles.adaptive_threshold = .035
+S.cycles.seed = 19
+S.cycles.use_animated_seed = False
+S.cycles.max_bounces = 3
+S.cycles.diffuse_bounces = 2
+S.cycles.glossy_bounces = 2
+S.cycles.use_denoising = True
+S.cycles.denoiser = "OPENIMAGEDENOISE"
+S.cycles.denoising_quality = "FAST"
+S.cycles.denoising_prefilter = "NONE"
+S.cycles.device = "GPU"
+if not args.scene_only:
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    import os
+    supported=[]
+    for backend in (["CUDA"] if os.environ.get("CYCLES_CUDA_ONLY") else ["OPTIX","CUDA","METAL"]):
+        try:
+            supported = [d.name for d in prefs.get_devices_for_type(backend) if d.type==backend]
+        except (TypeError,RuntimeError):
+            continue
+        if not supported: continue
+        prefs.compute_device_type=backend
+        for d in prefs.devices:
+            d.use = d.type==backend
+        print("ACCELERATOR",backend,supported,flush=True)
+        break
+    else:
+        raise RuntimeError("No GPU Cycles backend available")
+S.cycles.use_auto_tile=False
+S.cycles.tile_size=4096
+S.cycles.denoising_use_gpu=True
+S.render.compositor_device="CPU"
+S.render.threads_mode="FIXED"
+S.render.threads=2
+
+obs = bpy.data.objects
+cam = S.camera
+cam.data.lens = 102
+cam.data.clip_start = .05
+cam.data.clip_end = 800
+cam.data.dof.use_dof = True
+cam.data.dof.aperture_blades = 9
+cam.data.dof.aperture_ratio = 1.12
+cam.rotation_mode = "QUATERNION"
+loops = json.loads((root / "Artwork" / "Inlay.json").read_text())
+surface = bpy.data.curves.new("Pressed insignia","CURVE")
+surface.dimensions = "2D"
+surface.fill_mode = "BOTH"
+surface.resolution_u = 3
+surface.extrude = .105
+surface.bevel_depth = .014
+surface.bevel_resolution = 3
+surface.twist_smooth = 4
+for ring in loops:
+    s=surface.splines.new("POLY")
+    s.points.add(len(ring)-1)
+    s.use_cyclic_u=True
+    for p,(x,y) in zip(s.points,ring):
+        p.co=(x,y,0,1)
+plate=bpy.data.objects.new("Original face plate",surface)
+holder.objects.link(plate)
+plate.rotation_euler.x=pi/2
+plate.location=(0.,-5.776,.12)
+mat = bpy.data.materials["Milled silver"]
+mat.name = "Brushed stainless steel"
+bs = mat.node_tree.nodes["Principled BSDF"]
+bs.inputs["Base Color"].default_value=(.67,.666,.656,1)
+bs.inputs["Roughness"].default_value=.26
+bs.inputs["Anisotropic"].default_value=.305
+bs.inputs["Metallic"].default_value=.88
+surface.materials.append(mat)
+for m in list(bpy.data.materials):
+    if not m.users:bpy.data.materials.remove(m)
+button=[o for o in obs if o.name in ["Pair boundary","Pair key"] or o.name.startswith("Link") or
+        (o.name.startswith("Rounded ink end") and int(o.name.split(".")[-1] if "." in o.name else "0")>=4)]
+# Satin anisotropic grain running across the machined plate.
+nodes=mat.node_tree.nodes
+links=mat.node_tree.links
+tc=nodes.new("ShaderNodeTexCoord")
+mp=nodes.new("ShaderNodeVectorMath")
+mp.operation="MULTIPLY"
+mp.inputs[1].default_value=(.22,18.,1.)
+grain=nodes.new("ShaderNodeTexNoise")
+grain.inputs["Scale"].default_value=3.
+grain.inputs["Detail"].default_value=2.1
+bump=nodes.new("ShaderNodeBump")
+bump.inputs["Strength"].default_value=.1
+bump.inputs["Distance"].default_value=.0018
+rough=nodes.new("ShaderNodeMapRange")
+rough.inputs["To Min"].default_value=.13
+rough.inputs["To Max"].default_value=.29
+for item,x,y in [(tc,-1110,100),(mp,-910,100),(grain,-730,100),(bump,-440,0),(rough,-440,260)]:
+    item.location=(x,y)
+links.new(tc.outputs["Object"],mp.inputs[0])
+links.new(mp.outputs[0],grain.inputs["Vector"])
+links.new(grain.outputs["Fac"],bump.inputs["Height"])
+links.new(bump.outputs["Normal"],bs.inputs["Normal"])
+links.new(grain.outputs["Fac"],rough.inputs[0])
+links.new(rough.outputs[0],bs.inputs["Roughness"])
+# The long strip gives a reflected band of light, even in close-up.
+st=bpy.data.lights.new("Moving strip","AREA")
+st.shape="RECTANGLE"
+st.size=4.6
+st.size_y=38
+st.color=(.965,.984,1.)
+st.energy=1120.
+st.diffuse_factor=0.
+sb=bpy.data.objects.new("Moving strip",st)
+holder.objects.link(sb)
+sb.location=(-22,-42,-4)
+sb.visible_diffuse=False
+# Printed ink sits flush to the key. Scale across the key's normal only.
+for o in obs:
+    if o.name.startswith(("Link","Standby","Switch","Rounded ink end")):
+        o.scale.x=.105
+        o.location.x=-13.721+13.683*o.scale.x
+base_button=[(o,o.location.x) for o in button]
+lamps = {o.name:o for o in obs if o.type=="LIGHT"}
+base_light={k:(v.location.copy(),v.data.energy) for k,v in lamps.items()}
+power_node=led.node_tree.nodes["Principled BSDF"]
+power_node.inputs["Base Color"].default_value=(.002,.088,.748,1.)
+power_node.inputs["Emission Color"].default_value=(.0018,.18,1.,1.)
+status=power_node.inputs["Emission Strength"]
+world=S.world.node_tree.nodes["Background"].inputs["Strength"]
+for o in obs:
+    if o.type=="LIGHT":o.rotation_mode="QUATERNION"
+
+def at(obj, target):
+    obj.rotation_quaternion = (Vector(target)-obj.location).to_track_quat("-Z","Y")
+S.render.resolution_x=1600
+S.render.resolution_y=1280
+S.render.fps=30
+S.render.image_settings.compression=15
+S.render.use_motion_blur=False
+S.render.filepath="//hero/"
+S.name="The pairing button"
+S.cycles.samples=12
+S.cycles.seed=3
+cam.data.dof.use_dof=True
+cam.data.dof.aperture_fstop=1.3
+cam.data.lens=103.
+cam.data.shift_x=-.026
+cam.data.shift_y=.006
+obs["Pair recess"].location.x=.08
+TARGET = -32.20576
+
+
+def resting_pose():
+    ang, press, t = TARGET, 0., 1.
+    angle=radians(ang);pitch=radians(15.4*t)
+    cam.data.shift_x=-.026*t
+    cam.data.shift_y=.006*t
+    span=48.
+    focus=(0.,.28,.57*t)
+    distance=span*cam.data.lens/36.
+    cam.location=Vector(focus)+distance*Vector((sin(angle)*cos(pitch),-cos(angle)*cos(pitch),sin(pitch)))
+    at(cam,focus)
+    cam.data.dof.focus_distance=distance-8.4
+    for ob,anchor in base_button:
+        ob.location.x=anchor-.144+.512*press
+    status.default_value=1.82
+    world.default_value=.165
+    for name,lamp in lamps.items():
+        pos,power=base_light[name]
+        lamp.location=pos.copy()
+        lamp.data.energy=power*{"Softbox · key":.95,"Large overhead silk":.86,"Fine right rim":1.75,"Rear kicker · left":1.16,"Face softbox":1.24,"Silver strip":1.44,"Lower reflection strip":1.46,"Low bounce":.52}.get(name,1.)
+        if name=="Moving strip":
+            lamp.location=(-37*sin(angle)*cos(pitch)+4,-5.8-37*cos(angle)*cos(pitch),-37*sin(pitch))
+        if name=="Softbox · key":lamp.location.x+=7.
+        at(lamp,(0,0,0))
+
+
+resting_pose()
+bpy.context.view_layer.update()
+bpy.context.preferences.filepaths.save_version = 0
+S.render.filepath = "//Transmitter.png"
+bpy.ops.wm.save_as_mainfile(filepath=str(args.output.resolve() / "Transmitter.blend"))
+if not args.scene_only:
+    bpy.ops.render.render(write_still=True)
