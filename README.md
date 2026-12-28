@@ -1,7 +1,5 @@
-<img align="right" width="116" src="Docs/Icon.png" alt="黑色发射器，白光提示符和绿色光标">
-
 # dji-vibe-mic
-
+<img align="right" width="116" src="Docs/Icon.png" alt="黑色发射器，白光提示符和绿色光标">
 一颗配对键，三个动作。用一代 DJI Mic Mini 控制 Mac 上的 ChatGPT 全局听写，分段口述到 Codex 或当前输入框。
 
 **独立第三方开源工具。** 本项目由社区维护，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。图标为原创三维渲染。
