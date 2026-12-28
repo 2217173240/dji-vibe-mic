@@ -1,0 +1,30 @@
+name: macOS
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests, synthetic audio, HAL host, archive and installer checks
+        run: ./Scripts/verify.sh
+      - name: Release version, checksums and cask
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          fi
+          ./Scripts/release.sh --check
+      - name: HAL address and thread sanitizers
+        run: |
+          SANITIZE=address ./Scripts/test-driver.sh
+          SANITIZE=thread ./Scripts/test-driver.sh
+      - name: Application tests under Thread Sanitizer
+        run: swift test --disable-keychain --scratch-path .build/ThreadSanitizer --sanitize thread

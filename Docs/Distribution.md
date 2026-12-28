@@ -1,0 +1,44 @@
+# 构建、更新与发布
+
+## 分发选择
+
+同一份源代码经 [Homebrew Cask](https://docs.brew.sh/Cask-Cookbook) 编译，终端和应用内都由 Homebrew 管理安装收据。这里需要实际写入「应用程序」和系统 HAL 目录、保留旧版本直至构建通过，并区分显式移除和升级。普通 Formula 的版本目录不适合作为这两处固定路径的所有者。
+
+- [Cask 模板](../Distribution/dji-vibe-mic.rb.in) 校验 GitHub 标签归档的 SHA256。结构化预处理步骤在 Homebrew 的沙箱内运行本机构建。SwiftPM 在该步骤关闭嵌套沙箱，编解码库已随源代码提供。不访问网络下载脚本，不更改 Gatekeeper。
+- [构建脚本](../Scripts/build.sh) 拒绝以 root 编译，核对架构、系统、SDK、应用与驱动版本，签名后检查产物。安装包只有输入驱动，没有安装钩子。安装收据的副本只含压缩的应用、驱动包、校验值、驱动版本与一次性部署工具。
+- [部署工具](../Scripts/Deploy.swift) 在应用目标目录准备新副本，核对标识和签名，通过同卷原子替换保留旧副本。驱动缺失、损坏或版本改变时才用系统授权对话框操作固定的系统目录。授权后先在受保护的临时目录复核包摘要。拒绝授权或安装失败时恢复旧应用。不会重启 Core Audio。
+- 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。
+- 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，响应限 4096 字节，超时 18 秒。缓存摘要和 ETag，自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停后不设置周期性定时任务。
+- 用户点「更新」后核对应用路径、收据、Tap 远端和工作树。仅对本项目的 Tap 获取 main 并验证指定配方后快进。通过固定参数运行一次 `brew upgrade --cask misakago/tap/dji-vibe-mic`，禁用全局自动更新。CLI 和 GUI 都不设置 `auto_updates true`，从而保留标准 Homebrew 升级语义。
+- 构建前和重新打开前检查虚拟输入占用、待判定手势及系统状态。部署前再次检查实际设备使用情况。运行中的应用以进程锁标识这次更新，校验新应用与收据后由一次性工具等待旧进程退出，重新打开同一路径。系统在进程退出时释放锁。没有驻留更新服务。
+
+对比了 [Sparkle 的发布方式](https://sparkle-project.org/documentation/publishing/)。双轨分发需要额外维护二进制包、签名密钥、更新源和 Cask 版本归属。当前选择源码构建，正式应用不含 Sparkle 或独立下载执行器。信任边界是指定的两个 GitHub 仓库、Homebrew 与本机工具链。摘要能发现不同步或损坏，无法抵御两个发布源同时失陷。本地签名不证明开发者身份。
+
+## 回归检查
+
+```sh
+./Scripts/verify.sh
+swift test -c release --disable-keychain
+swift test --disable-keychain --scratch-path .build/Sanitized --sanitize address
+swift test --disable-keychain --scratch-path .build/ThreadSanitizer --sanitize thread
+SANITIZE=address ./Scripts/test-driver.sh
+SANITIZE=thread ./Scripts/test-driver.sh
+./Scripts/release.sh --check
+```
+
+在空闲时运行。验证脚本核对打包后的应用、十个图标尺寸、驱动接口、依赖、权限隔离与安装事务。安装测试在临时目录操作独立签名的应用副本，以测试函数代替系统授权、驱动写入和登录项修改。实机验证方法见[测试记录](Verification.md)。
+
+## 设计文件
+
+[Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)，使用原创的发光终端符号。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
+
+维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑的工程和两套渲染。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出项目自身界面。
+
+## 发布顺序
+
+1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交并检查 CI。
+2. 在同一提交创建 `vX.Y.Z` 标签并推送。工作树保持干净，运行 `./Scripts/release.sh`。脚本下载该标签的真实归档，与本地 Git 提交逐文件比较，生成 `dist/vX.Y.Z` 下的 Cask、`update.json` 和 `SHA256SUMS`。用 `--check` 可离线演练生成与校验。
+3. 将生成的 `dji-vibe-mic.rb` 原样放入 Tap 的 `Casks`，核对版本与 SHA256，提交并推送同名标签，创建对应的 Tap Release。不要手改已发布版本的配方。
+4. 在主仓库为该标签发布正式 Release，附上生成的 `update.json`、`SHA256SUMS` 和配方。GitHub 自动提供标签源码。以匿名 HTTPS 下载并重新验证三份摘要。最后检查安装、应用内更新、CLI 状态和保留的配置。
+
+出现版本不同步时先保持原版本可用，确认两个仓库的标签、配方和更新文件完全一致后再重试。已发布的标签保持不变，修复使用新版本号。
