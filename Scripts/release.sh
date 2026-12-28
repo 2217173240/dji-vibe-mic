@@ -8,6 +8,17 @@ driver="$(plutil -extract CFBundleShortVersionString raw Driver/Info.plist)"
 pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ "$version" =~ $pattern && "$driver" =~ $pattern ]] || { echo 'Expected a stable x.y.z version.' >&2; exit 1; }
 grep -Fqx "#define VM_DRIVER_VERSION \"$driver\"" Sources/MicAudio/include/MicAudio.h || exit 1
+# GitHub renders a bare attachment URL on its own line as a video player.
+# Keep the four guides in sync with the Cask and the app's repair link.
+film="$(grep -E '^https://github\.com/user-attachments/assets/[0-9a-f-]{36}$' README.md)" || {
+    echo 'Expected the inline video in README.md.' >&2; exit 1
+}
+for guide in README{,.en,.ja,.ko}.md; do
+    for line in "$film" '<a id="install"></a>' '<a id="repair"></a>' 'brew install --cask misakago/tap/dji-vibe-mic' \
+        'brew upgrade --cask dji-vibe-mic' 'brew uninstall --cask dji-vibe-mic'; do
+        grep -Fqx "$line" "$guide" || { echo "Missing or stale entry in $guide: $line" >&2; exit 1; }
+    done
+done
 tag="v$version"
 source="dji-vibe-mic-$version.tar.gz"
 recipe=dji-vibe-mic.rb

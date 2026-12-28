@@ -1,6 +1,6 @@
 # dji-vibe-mic
 
-<img align="right" width="92" src="Docs/Icon.png" alt="白く光るプロンプトと緑のカーソルをあしらった黒い送信機">
+<img align="right" width="10%" src="Docs/Icon.png" alt="白く光るプロンプトと緑のカーソルをあしらった黒い送信機">
 
 [简体中文](README.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md)
 
@@ -12,15 +12,17 @@
 
 https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
 
-[インストール](#install) · [初期設定](#setup) · [更新と削除](#update) · [Mac での検証結果](Docs/Verification.md) · [実機チェックリスト](Docs/Hardware.md) · [MIT](LICENSE)
+[インストール](#install) · [初期設定](#setup) · [更新と削除](#update)
 
-| ペアリングボタン | 初期設定 | 操作 |
+| ボタン | 初期設定 | 操作 |
 | --- | --- | --- |
 | 1 回 | ⌃⌥D | 音声入力を開始。もう一度押すと終了 |
 | 2 回 | Return ↩ | アプリに応じて送信、改行、または確定 |
 | 3 回 | ⌘Z | エディタで直前の操作を取り消す |
 
 **初代送信機と USB レシーバーでの動作確認はこれからです。** まず「試し押し」で、次に空のローカル文書で間隔を確かめてください。3 回目の信号が丸ごと届かなかった場合、2 回押しとして認識されることがあります。
+
+[Mac での検証結果](Docs/Verification.md) · [実機チェックリスト](Docs/Hardware.md)
 
 <a id="install"></a>
 ## Homebrew でインストール

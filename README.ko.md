@@ -1,6 +1,6 @@
 # dji-vibe-mic
 
-<img align="right" width="92" src="Docs/Icon.png" alt="흰색 터미널 기호와 녹색 커서가 빛나는 검은 송신기">
+<img align="right" width="10%" src="Docs/Icon.png" alt="흰색 터미널 기호와 녹색 커서가 빛나는 검은 송신기">
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
 
@@ -12,15 +12,17 @@
 
 https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
 
-[설치](#install) · [처음 설정하기](#setup) · [업데이트 및 제거](#update) · [Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md) · [MIT](LICENSE)
+[설치](#install) · [처음 설정하기](#setup) · [업데이트 및 제거](#update)
 
-| 페어링 버튼 | 기본 단축키 | 동작 |
+| 버튼 | 단축키 | 동작 |
 | --- | --- | --- |
 | 한 번 | ⌃⌥D | 받아쓰기를 시작하고 한 번 더 눌러 종료 |
 | 두 번 | Return ↩ | 현재 앱에 따라 전송, 줄바꿈 또는 확인 |
 | 세 번 | ⌘Z | 편집기에서 마지막 동작 실행 취소 |
 
-**1세대 송신기와 USB 수신기의 실기기 검증은 아직 진행 전입니다.** 먼저 연습 화면에서 누르는 간격을 익힌 뒤 빈 로컬 문서에서 시험하세요. 세 번째 누름 신호가 통째로 누락되면 두 번 누른 것으로 인식할 수 있습니다.
+**1세대 송신기와 USB 수신기의 실기기 검증은 아직 끝나지 않았습니다.** 먼저 연습 화면에서 누르는 간격을 익힌 뒤 빈 로컬 문서에서 시험하세요. 세 번째 누름 신호가 통째로 누락되면 두 번 누른 것으로 인식할 수 있습니다.
+
+[Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md)
 
 <a id="install"></a>
 ## Homebrew로 설치

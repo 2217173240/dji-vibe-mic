@@ -1,6 +1,6 @@
 # dji-vibe-mic
 
-<img align="right" width="92" src="Docs/Icon.png" alt="A black transmitter with a white terminal prompt and a green cursor">
+<img align="right" width="10%" src="Docs/Icon.png" alt="A black transmitter with a white terminal prompt and a green cursor">
 
 [简体中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -12,15 +12,17 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
 
-[Install](#install) · [Set up](#setup) · [Update or uninstall](#update) · [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md) · [MIT](LICENSE)
+[Install](#install) · [Set up](#setup) · [Update or uninstall](#update)
 
-| Pairing button | Default shortcut | Action |
+| Button | Shortcut | Action |
 | --- | --- | --- |
 | Single press | ⌃⌥D | Start dictation. Press again to stop. |
 | Double press | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 | Triple press | ⌘Z | Undo the editor’s last operation. |
 
 **The first-generation transmitter and USB receiver still need hardware testing.** Try the timing in Practice, then in a blank local document. If the entire third press goes unreported, the app may interpret the first two as a double press.
+
+[Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
 <a id="install"></a>
 ## Install with Homebrew

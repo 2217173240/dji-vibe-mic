@@ -38,8 +38,8 @@ cask "dji-vibe-mic" do
   ]
 
   caveats <<~EOS
-    Open dji-vibe-mic in Applications. Select 听写麦克风 in ChatGPT only.
+    Open dji-vibe-mic in Applications. Select 听写麦克风 only in your dictation app.
     If the input is pending, restart your Mac when convenient.
-    本机构建。仅在 ChatGPT 中选择「听写麦克风」。如显示待加载，请在方便时重启 Mac。
+    本机构建。只在听写客户端中选择「听写麦克风」。如显示待加载，请在方便时重启 Mac。
   EOS
 end
