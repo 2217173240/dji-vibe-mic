@@ -14,6 +14,12 @@
 
 对比了 [Sparkle 的发布方式](https://sparkle-project.org/documentation/publishing/)。双轨分发需要额外维护二进制包、签名密钥、更新源和 Cask 版本归属。当前选择源码构建，正式应用不含 Sparkle 或独立下载执行器。信任边界是指定的两个 GitHub 仓库、Homebrew 与本机工具链。摘要能发现不同步或损坏，无法抵御两个发布源同时失陷。本地签名不证明开发者身份。
 
+## 试按模型
+
+[PracticeMic.swift](../Sources/MenuApp/PracticeMic.swift) 用系统 MetalKit 绘制 [随包资源](../Resources/Practice)。模型含 8,120 个三角形。每个顶点按小端序存 4 个 Int16，前三项是归一化到 24 毫米的坐标，最后一项标记是否随配对键移动。各镜位的烘焙贴图在相邻角度间插值。按压动画使用独立的侧键位移，画面上的行程只服务交互演示。
+
+进入试按时才创建视图。视图使用 [按需绘制](https://developer.apple.com/documentation/metalkit/mtkview/enablesetneedsdisplay)，空闲不刷新。无法创建 Metal 设备时显示静态图，屏幕试按仍可用。构建不需要 Blender、另装 Metal 编译工具或联网取材。发布检查逐个比对随包模型与贴图。
+
 ## 回归检查
 
 ```sh

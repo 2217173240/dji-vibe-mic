@@ -62,6 +62,7 @@
                     window.setFrame(rect, display: true)
                     window.orderBack(nil)
                     if index == 2 {
+                        try await Task.sleep(for: .milliseconds(900))
                         for _ in 0..<3 { hub.tap(); try await Task.sleep(for: .milliseconds(166)) }
                     }
                     try await Task.sleep(for: .milliseconds(370))

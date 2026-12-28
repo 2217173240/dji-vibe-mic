@@ -21,7 +21,7 @@ extension Hub {
                 (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
                     + (showTransmitterPicker ? 42 : 0)
             case .shortcuts: 464
-            case .practice: 488
+            case .practice: 424
             }
         return NSSize(width: 480, height: height)
     }
@@ -225,7 +225,7 @@ private struct Shortcuts: View {
                 } else if hub.editing != nil {
                     Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
                 } else {
-                    Text("点击右侧按键更改。请将 ChatGPT 的全局听写也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
+                    Text("点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -259,26 +259,10 @@ private struct Practice: View {
     let hub: Hub
     @Environment(\.accessibilityReduceMotion) private var reduced
     var body: some View {
-        VStack(spacing: 16) {
-            Text("试按配对键").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-            Text(hub.link == nil ? "点击下方按钮，试试单击、双击和三击。" : "按下发射器的配对键，或点击下方按钮。")
-                .foregroundStyle(.secondary)
-            Button {
-                hub.tap()
-            } label: {
-                ZStack {
-                    Circle().fill(Color.accentColor.opacity(hub.taps > 0 ? 0.10 : 0.035))
-                    Image(systemName: "link").font(.system(size: 36, weight: .medium))
-                        .foregroundStyle(Color.accentColor)
-                        .rotationEffect(.degrees(-42))
-                }
-                .frame(width: 96, height: 96)
-                .contentShape(.circle)
+        VStack(spacing: 12) {
+            if hub.practicing {
+                PracticeMic(count: hub.taps) { hub.tap() }
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel("模拟按下配对键")
-            .padding(.vertical, 4)
 
             HStack(spacing: 16) {
                 ForEach(TapAction.allCases, id: \.self) { gesture in
@@ -298,28 +282,15 @@ private struct Practice: View {
             }
             .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
             .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
-            HStack(spacing: 7) {
-                if hub.taps > 0 {
-                    Text("已按 \(hub.taps) 次…").monospacedDigit()
-                } else if let result = hub.result {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    Text("识别为\(result.label) · \(result.name)").contentTransition(.opacity)
-                } else {
-                    Text("等待按键").foregroundStyle(.secondary)
-                }
-            }
-            .frame(height: 18)
             if hub.stream != nil {
                 ProgressView(value: Double(hub.previewLevel))
                     .frame(width: 130).tint(.green)
                     .accessibilityLabel("听写麦克风电平")
             }
-            Text("试按期间只显示结果，不会发出快捷键。")
-                .font(.callout).foregroundStyle(.secondary)
             Button("结束试按") { hub.section = .shortcuts }
                 .controlSize(.large)
         }
-        .padding(.top, 14)
+        .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
                 AccessibilityNotification.Announcement("识别为\(result.label)，\(result.name)").post()

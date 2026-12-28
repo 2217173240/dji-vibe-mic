@@ -65,6 +65,8 @@ xcrun swiftc -O Scripts/Icon.swift -o "$staging/Draw"
 "$staging/Draw" "$staging/AppIcon.iconset" Resources/Transmitter.png Resources/Transmitter-small.png
 iconutil -c icns -o "$bundle/Contents/Resources/AppIcon.icns" "$staging/AppIcon.iconset"
 cp LICENSE "$bundle/Contents/Resources/LICENSE.txt"
+mkdir "$bundle/Contents/Resources/Practice"
+cp Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png} "$bundle/Contents/Resources/Practice/"
 
 cp Vendor/liblc3/LICENSE "$bundle/Contents/Resources/liblc3-LICENSE.txt"
 cp Vendor/liblc3/UPSTREAM.txt "$bundle/Contents/Resources/liblc3.txt"

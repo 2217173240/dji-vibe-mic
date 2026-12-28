@@ -49,6 +49,9 @@ if grep -Eq 'dji-vibe-mic' Sources/MenuApp/{Panel,SettingsView,GlassTabs,Compone
 fi
 cmp "$app/Contents/MacOS/dji-vibe-mic" build/Products.noindex/dji-vibe-mic.app/Contents/MacOS/dji-vibe-mic
 cmp "$resources/LICENSE.txt" LICENSE
+for asset in Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png}; do
+    cmp "$asset" "$resources/Practice/${asset##*/}"
+done
 cmp "$resources/liblc3-LICENSE.txt" Vendor/liblc3/LICENSE
 test ! -e "$resources/DictationInput.pkg"
 cmp "$delivery/DictationInput.pkg" build/DictationInput.pkg

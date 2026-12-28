@@ -233,7 +233,7 @@ final class Hub {
         case .ready: break
         }
         if paused && audio.inputReady {
-            return "暂停期间听写麦克风保持静音。启动监听后，在 ChatGPT 中选择「听写麦克风」。"
+            return "暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「听写麦克风」。"
         }
         if preference != .bluetooth, usbAttached, !microphoneAllowed {
             return "USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。"
@@ -241,7 +241,7 @@ final class Hub {
         if audio.virtualRunning && stream == nil {
             return "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。"
         }
-        return "在 ChatGPT 的听写设置中选择「\(audioName)」。仅在读取时传输声音，不改系统输入和输出。"
+        return "在听写应用中选择「\(audioName)」。仅在读取时传输声音，不改系统输入和输出。"
     }
 
     func prepareControls() {
