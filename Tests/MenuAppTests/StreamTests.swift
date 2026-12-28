@@ -5,12 +5,14 @@ import RemoteCore
 import os
 @testable import MenuApp
 
-@MainActor private func awaitDelivery(_ ready: () -> Bool) async throws {
+@MainActor private func awaitDelivery(_ ready: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation)
+    async throws
+{
     let deadline = ContinuousClock.now + .seconds(2)
     while !ready(), ContinuousClock.now < deadline {
         try await Task.sleep(for: .milliseconds(3))
     }
-    try #require(ready())
+    try #require(ready(), sourceLocation: sourceLocation)
 }
 
 // Encoding several seconds of synthetic audio must never block MainActor
@@ -111,9 +113,8 @@ private func prepare(_ bits: String) async -> Data {
         return 0
     }
     var events = 0
-    // Bursts represent 1.65 seconds in a single call. Measure button
-    // continuity in the radio time domain. Host deadlines are exercised by
-    // streamingWhileClicking and the explicit stale-arrival tests.
+    // Measure button continuity in radio time. Host deadlines are exercised
+    // by streamingWhileClicking and the explicit stale-arrival tests.
     var clicks = RadioClicks()
     var results = [TapAction]()
     let worker = StreamWorker(makeDecoder: {
@@ -132,35 +133,60 @@ private func prepare(_ bits: String) async -> Data {
     // Preserve sequence numbers while only the consumer changes.
     let source = await prepare(String(repeating: bits, count: 4))
     let width = source.count / 4
-    func feed(_ index: Int) {
-        worker.receive(source[(index * width)..<((index + 1) * width)], at: uptimeMS())
+    func feed(_ index: Int) async throws {
+        // Keep the five-frame wire packets intact. Sending all 1.65 seconds
+        // at once can age the very first sample past the writer's 120 ms
+        // cutoff before the decoder finishes on an instrumented runner.
+        let packetSize = 5 * 125 + 7
+        var start = index * width
+        for report in 1...bits.count {
+            let packets = (report * 22 + 4) / 5
+            let end = index * width + packets * packetSize
+            worker.receive(source[start..<end], at: uptimeMS())
+            try await awaitDelivery { events == index * bits.count + report }
+            start = end
+        }
+        #expect(start == (index + 1) * width)
     }
     // A meter request, including opening the practice view, cannot arm audio.
     writer.showMeter(true)
-    feed(0)
-    try await awaitDelivery { events == bits.count }
+    try await feed(0)
     #expect(events == bits.count)
     #expect(results == [.undo])
     #expect(creations.withLock { $0 } == 0)
     #expect(submitted.withLock { $0 } == 0)
     worker.configure(writer.open(7))
-    feed(1)
-    try await awaitDelivery { events == bits.count * 2 && submitted.withLock { $0 > 0 } }
+    try await feed(1)
+    try await awaitDelivery { submitted.withLock { $0 > 0 } }
     #expect(creations.withLock { $0 } == 1)
     worker.configure(writer.open(nil))
     try await awaitDelivery { flushed.withLock { $0 } }
     let active = submitted.withLock { $0 }
-    feed(2)
-    try await awaitDelivery { events == bits.count * 3 }
+    try await feed(2)
     #expect(creations.withLock { $0 } == 1)
     #expect(submitted.withLock { $0 } == active)
     #expect(events == 3 * bits.count)
     worker.configure(writer.open(7))
-    feed(3)
-    try await awaitDelivery { events == bits.count * 4 && submitted.withLock { $0 > active } }
+    try await feed(3)
+    try await awaitDelivery { submitted.withLock { $0 > active } }
     #expect(results == [.undo, .undo, .undo, .undo])
     #expect(creations.withLock { $0 } == 2)
     #expect(submitted.withLock { $0 } > active)
+}
+
+@MainActor @Test func staleSamplesAreDiscardedWithinTheSameSession() async throws {
+    let writes = OSAllocatedUnfairLock(initialState: [Float]())
+    let writer = AudioWriter { _, _, samples in
+        writes.withLock { $0.append(contentsOf: samples) }
+        return 0
+    }
+    let feed = try #require(writer.open(71))
+    let expired = mach_absolute_time()
+    try await Task.sleep(for: .milliseconds(150))
+    feed([0.1], expired)
+    feed([0.2], mach_absolute_time())
+    try await awaitDelivery { writes.withLock { $0.last == 0.2 } }
+    #expect(writes.withLock { $0 } == [0.2])
 }
 
 @MainActor @Test func lateAudioCannotCrossHandover() async throws {
