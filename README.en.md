@@ -2,7 +2,7 @@
 
 <img align="right" width="10%" src="Docs/Icon.png" alt="Black transmitter with a brushed silver DJI plate and a blue status light">
 
-[简体中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
+**English** · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 **One button. Three actions. Any app.**
 
@@ -115,6 +115,8 @@ Run `./Scripts/build.sh` from the repository root. This builds both components w
 ```
 
 Remove a source build with `./build/Delivery.noindex/Deploy remove-source /Applications`. Manage Homebrew installations through Homebrew. Building requires neither Blender nor a separate codec download. See [testing and distribution](Docs/Distribution.md).
+
+Run `./Scripts/verify.sh --full` in a Git checkout on your Mac to test the app, driver and installer locally.
 
 ## License and credits
 

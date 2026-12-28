@@ -53,8 +53,7 @@ private let practiceFolder = URL(fileURLWithPath: #filePath)
 }
 
 @Test @MainActor func practiceCompilesTheMetalProgramAndDoesNotPoll() throws {
-    // Virtual CI hosts may have no Metal device. The mesh, maps and camera
-    // sequence above are still checked in that environment.
+    // The tests above still check the mesh, maps and camera without Metal.
     guard MTLCreateSystemDefaultDevice() != nil else { return }
     let view = try MicView(resources: practiceFolder)
     #expect(view.isPaused && view.enableSetNeedsDisplay)

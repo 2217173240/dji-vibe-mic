@@ -2,7 +2,7 @@
 
 <img align="right" width="10%" src="Docs/Icon.png" alt="은색 DJI 명판과 파란색 표시등이 달린 검은색 송신기">
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
+[English](README.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · **한국어**
 
 **버튼 하나. 세 가지 동작. 어떤 앱에서나.**
 
@@ -115,6 +115,8 @@ brew uninstall --cask dji-vibe-mic
 ```
 
 소스 설치본은 `./build/Delivery.noindex/Deploy remove-source /Applications`로 제거합니다. Homebrew 설치본은 Homebrew로 관리하세요. 별도 코덱이나 Blender를 설치할 필요가 없습니다. [테스트 및 배포](Docs/Distribution.md)를 참고하세요.
+
+Mac에 복제한 Git 저장소에서 `./Scripts/verify.sh --full`을 실행하면 앱, 드라이버, 설치 과정을 로컬에서 테스트할 수 있습니다.
 
 ## 라이선스 및 참고 자료
 

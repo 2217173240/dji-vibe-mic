@@ -5,10 +5,10 @@ nonisolated enum ProjectLinks {
     static func guide(_ language: String?) -> URL {
         let page =
             switch language {
-            case "zh-Hans": ""
+            case "zh-Hans": "/blob/main/README.zh-Hans.md"
             case "ja": "/blob/main/README.ja.md"
             case "ko": "/blob/main/README.ko.md"
-            default: "/blob/main/README.en.md"
+            default: ""
             }
         return URL(string: repository + page)!
     }

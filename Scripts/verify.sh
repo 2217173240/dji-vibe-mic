@@ -3,6 +3,10 @@
 # or running audio devices are required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ $# -gt 1 || ( $# -eq 1 && "${1:-}" != --full ) ]]; then
+    echo "Usage: $0 [--full]" >&2
+    exit 2
+fi
 export SANITIZE=0
 # The only property writer in the shipped code targets our virtual PCM
 # property. The read-only audit tool in Tests is intentionally separate.
@@ -93,3 +97,15 @@ for binary in "$delivery/Deploy" "$app/Contents/MacOS/dji-vibe-mic" "$driver/Con
 done
 ./build/Host "$driver"
 echo 'PASS: archived application, driver, package layout and dependencies'
+
+# Keep Mac builds and sanitizers local. Run each suite in sequence so the
+# timing fixtures do not contend with another test process.
+if [[ "${1:-}" == --full ]]; then
+    ./Scripts/release.sh --check
+    SANITIZE=address ./Scripts/test-driver.sh
+    SANITIZE=thread ./Scripts/test-driver.sh
+    swift test --disable-keychain --no-parallel -c release
+    swift test --disable-keychain --no-parallel --scratch-path .build/Sanitized --sanitize address
+    swift test --disable-keychain --no-parallel --scratch-path .build/ThreadSanitizer --sanitize thread
+    echo 'PASS: local release, driver and application checks'
+fi

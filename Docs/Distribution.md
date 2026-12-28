@@ -20,29 +20,27 @@
 
 进入试按时才创建视图。视图使用 [按需绘制](https://developer.apple.com/documentation/metalkit/mtkview/enablesetneedsdisplay)，空闲不刷新。无法创建 Metal 设备时显示静态图，屏幕试按仍可用。构建不需要 Blender、另装 Metal 编译工具或联网取材。发布检查逐个比对随包模型与贴图。
 
-## 回归检查
+## 本地回归检查
+
+macOS 应用和音频驱动都在本机测试。主仓库没有 GitHub Actions 的 Mac 任务，推送分支、标签和提交拉取请求都不会排队申请 Mac。Tap 仅用 Linux 检查标签源码、版本、SHA256 和配方。
+
+在 Mac 上的 Git 工作副本中，提交本次改动后运行完整检查。
 
 ```sh
-./Scripts/verify.sh
-swift test -c release --disable-keychain
-swift test --disable-keychain --scratch-path .build/Sanitized --sanitize address
-swift test --disable-keychain --scratch-path .build/ThreadSanitizer --sanitize thread
-SANITIZE=address ./Scripts/test-driver.sh
-SANITIZE=thread ./Scripts/test-driver.sh
-./Scripts/release.sh --check
+./Scripts/verify.sh --full
 ```
 
-在空闲时运行。验证脚本核对打包后的应用、十个图标尺寸、驱动接口、依赖、权限隔离与安装事务。安装测试在临时目录操作独立签名的应用副本，以测试函数代替系统授权、驱动写入和登录项修改。实机验证方法见[测试记录](Verification.md)。
+默认的 `./Scripts/verify.sh` 会运行单元测试、独立 HAL 宿主、打包和安装回退测试。加上 `--full` 会依次检查四语文档、离线发布归档、优化构建以及应用和驱动的地址与线程安全。发布归档取自当前 Git 提交。检查使用合成音频和临时应用副本，不申请管理员权限，不启动真实音频流，不写入系统音频目录。实机验证方法见[测试记录](Verification.md)。
 
 ## 设计文件
 
 [Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)。铭牌使用[三维模型的毫米轮廓](../Artwork/Inlay.json)和拉丝金属材质。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
 
-维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和与短片同视角的透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。README 使用 GitHub 内嵌视频，中文页播放中文片，其他三个页面播放英文片。
+维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和与短片同视角的透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。中文页播放中文片，其他页面播放英文片。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
 
 ## 发布顺序
 
-1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交并检查 CI。
+1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交后在本机运行 `./Scripts/verify.sh --full`。
 2. 在同一提交创建 `vX.Y.Z` 标签并推送。工作树保持干净，运行 `./Scripts/release.sh`。脚本下载该标签的真实归档，与本地 Git 提交逐文件比较，生成 `dist/vX.Y.Z` 下的 Cask、`update.json` 和 `SHA256SUMS`。用 `--check` 可离线演练生成与校验。
 3. 将生成的 `dji-vibe-mic.rb` 原样放入 Tap 的 `Casks`，核对版本与 SHA256，提交并推送同名标签，创建对应的 Tap Release。不要手改已发布版本的配方。
 4. 在主仓库为该标签发布正式 Release，附上生成的 `update.json`、`SHA256SUMS` 和配方。GitHub 自动提供标签源码。以匿名 HTTPS 下载并重新验证三份摘要。最后检查安装、应用内更新、CLI 状态和保留的配置。

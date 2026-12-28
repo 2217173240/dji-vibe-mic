@@ -15,18 +15,32 @@ film_url() {
     [[ "$(grep -Ec "$pattern" "$1")" == 1 ]] || { echo "Expected one inline video in $1" >&2; return 1; }
     grep -E "$pattern" "$1"
 }
-chinese="$(film_url README.md)"
-english="$(film_url README.en.md)"
+# Older English installations open README.en.md directly for setup and repair.
+cmp -s README.md README.en.md || { echo 'Sync the legacy English guide with cp README.md README.en.md' >&2; exit 1; }
+english="$(film_url README.md)"
+chinese="$(film_url README.zh-Hans.md)"
 [[ "$chinese" != "$english" ]] || { echo 'Expected both the Chinese and English films.' >&2; exit 1; }
-for guide in README{,.en,.ja,.ko}.md; do
-    if [[ "$guide" == README.md ]]; then
-        folder=Docs/Screenshots
-    else
-        folder="Docs/Screenshots/${guide:7:2}"
+guides=(README.md README.zh-Hans.md README.ja.md README.ko.md)
+for guide in "${guides[@]}"; do
+    for other in "${guides[@]}"; do
+        if [[ "$guide" != "$other" ]] && ! grep -Fq "]($other)" "$guide"; then
+            echo "Missing link to $other in $guide" >&2
+            exit 1
+        fi
+    done
+    case "$guide" in
+        README.md) folder=Docs/Screenshots/en ;;
+        README.zh-Hans.md) folder=Docs/Screenshots ;;
+        *) folder="Docs/Screenshots/${guide:7:2}" ;;
+    esac
+    if [[ "$guide" != README.zh-Hans.md ]]; then
         [[ "$(film_url "$guide")" == "$english" ]] || { echo "Stale video in $guide" >&2; exit 1; }
     fi
     for image in "$folder"/{Menu,Device,Shortcuts,Practice}{,-dark}.png; do
-        test -s "$image" && grep -Fq "\"$image\"" "$guide" || { echo "Missing $image in $guide" >&2; exit 1; }
+        if [[ ! -s "$image" ]] || ! grep -Fq "\"$image\"" "$guide"; then
+            echo "Missing $image in $guide" >&2
+            exit 1
+        fi
     done
     for line in '<a id="install"></a>' '<a id="setup"></a>' '<a id="update"></a>' '<a id="repair"></a>' \
         'brew install --cask misakago/tap/dji-vibe-mic' \
@@ -42,7 +56,7 @@ mkdir -p build "$folder"
 stage="$(mktemp -d "$PWD/build/release.XXXXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 if [[ "${1:-}" == --check ]]; then
-    # Exercise exactly the same generator and checks in CI before a tag exists.
+    # Exercise the release generator locally without publishing a tag.
     git archive --format=tar.gz --prefix="dji-vibe-mic-$version/" HEAD > "$stage/$source"
     folder="$stage/fixture"
     mkdir "$folder"

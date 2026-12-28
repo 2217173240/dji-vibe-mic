@@ -7,7 +7,7 @@ private let resources = URL(fileURLWithPath: #filePath)
     .appendingPathComponent("Resources", isDirectory: true)
 
 private let guides = [
-    "zh-Hans": "", "en": "/blob/main/README.en.md", "ja": "/blob/main/README.ja.md", "ko": "/blob/main/README.ko.md",
+    "en": "", "zh-Hans": "/blob/main/README.zh-Hans.md", "ja": "/blob/main/README.ja.md", "ko": "/blob/main/README.ko.md",
 ]
 
 private func table(_ language: String, name: String = "Localizable") throws -> [String: String] {
