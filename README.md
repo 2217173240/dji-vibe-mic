@@ -1,10 +1,18 @@
 # dji-vibe-mic
-<img align="right" width="116" src="Docs/Icon.png" alt="黑色发射器，白光提示符和绿色光标">
-一颗配对键，三个动作。用一代 DJI Mic Mini 控制 Mac 上的 ChatGPT 全局听写，分段口述到 Codex 或当前输入框。
 
-**独立第三方开源工具。** 本项目由社区维护，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。图标为原创三维渲染。
+<img align="right" width="92" src="Docs/Icon.png" alt="黑色发射器，白光提示符和绿色光标">
 
-[安装](#install) · [使用](#setup) · [更新与卸载](#update) · [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [MIT](LICENSE)
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+**一个按钮。三个动作。任意软件。**
+
+用一代 DJI Mic Mini 的配对键，在 Codex 或当前输入框分段口述、撤销和发送。DJI 收音，桌面端的全局听写负责转写，编辑交给当前应用。这个菜单栏工具只做连接。
+
+**独立第三方开源项目**，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。
+
+https://github.com/user-attachments/assets/f3b2d592-d40e-4134-9ace-d2b3f686f45a
+
+[安装](#install) · [首次设置](#setup) · [更新与卸载](#update) · [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [MIT](LICENSE)
 
 | 配对键 | 默认快捷键 | 操作 |
 | --- | --- | --- |
@@ -36,23 +44,23 @@ brew install --cask misakago/tap/dji-vibe-mic
 ## 第一次使用
 
 1. 打开应用，在「设备」启动监听。先取出一枚发射器，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
-2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。设备没在手边时也可点击屏幕按钮练习。
-3. 等「听写麦克风」显示「待机」，**只在 ChatGPT 桌面端的听写设置中选择「听写麦克风」**。系统默认输入和输出保持原样。把 ChatGPT 的全局听写快捷键设为 ⌃⌥D，选择按一次开始、再按一次结束的模式。
-4. 允许辅助功能，离开「试按」并收起菜单。先在空白文稿用键盘试一次，再用实体键操作。「快捷键」中三组映射均可修改，Esc 取消。单击映射须与 ChatGPT 设置一致。
+2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。没有设备时也可点按三维麦克风，观察侧键和下方卡片的反馈。
+3. 等「听写麦克风」显示「待机」，**只在提供全局听写的桌面客户端里选择「听写麦克风」**。例如，在 ChatGPT 的听写设置里单独指定输入，将全局听写快捷键设为 ⌃⌥D，按一次开始、再按一次结束。若使用支持上述设置的 Codex 客户端，请只在一处绑定这个快捷键。保持 macOS 默认输入和输出不变。
+4. 允许辅助功能，离开「试按」并收起菜单。先在空白文稿用键盘试一次，再用实体键操作。「快捷键」中三组映射均可修改，Esc 取消。单击映射须与听写快捷键一致。
 
 将光标放进输入框，单击、口述、再单击。等文字出现后重复这一过程即可追加下一段。三击撤销，确认全部内容后再双击发送。撤销粒度由编辑器决定。工具不会检查文字，也无法判断听写服务是否已经完成插入。
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏，三组快捷键和底栏控制"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏的快捷键与底栏控制"></picture>
 </p>
 
 <table><tr>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Device-dark.png"><img src="Docs/Screenshots/Device.png" width="320" alt="设备、权限、听写麦克风和软件更新"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="自定义三个动作与连击间隔"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="屏幕试按显示三击撤销"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="三组快捷键与连击间隔"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="点按三维发射器后高亮三击撤销"></picture></td>
 </tr></table>
 
-截图取自本项目的原生界面，随 GitHub 外观切换。设备页为初次授权前状态，菜单为暂停状态，试按结果来自屏幕按钮。
+截图取自原生界面，随 GitHub 外观切换。设备页为授权前状态，菜单为暂停状态，试按来自屏幕点按。短片中的硬件动作和 Codex 编辑过程是演示，使用示例文稿。
 
 ## 音频和隐私
 
@@ -60,7 +68,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 - 蓝牙中断时，若可用且已获授权，自动回退到匹配的 DJI USB 接收器，恢复后优先用蓝牙。两者都不可用时保持静音。发射器和接收器需要已经对频，软件不能替硬件切换配对。
 - 蓝牙直连需要蓝牙权限，发送快捷键需要辅助功能。只有 USB 按键需要输入监控，只有 USB 音频转接需要本应用的麦克风权限。ChatGPT 自己的麦克风权限由 macOS 管理。
 - 不主动切换系统默认输入、输出或提示音设备，不启用内置麦克风兜底。虚拟输入可被任何获得权限的音频客户端读取。设备运行状态无法区分具体客户端或听写意图。
-- 本应用不保存或上传音频，不读输入框、剪贴板内容或系统键盘输入。语音识别由 ChatGPT 负责。除检查和安装更新外，本应用不主动联网。右键「软件更新」可将匿名诊断摘要复制到本机剪贴板，不会自动发送。
+- 本应用不保存或上传音频，不读输入框、剪贴板内容或系统键盘输入。听写客户端自行处理音频，识别结果由它写入当前应用。除检查和安装更新外，本应用不主动联网。右键「软件更新」可将匿名诊断摘要复制到本机剪贴板，不会自动发送。
 
 检测到丢包、焦点变化、其他键鼠操作或设备切换时会取消未完成的动作。一个接收器下的多枚发射器可能无法通过 HID 区分，建议只配一枚。更多信息见[协议与实现](Docs/Protocol.md)和[界面检查](Docs/Interface.md)。
 
@@ -75,7 +83,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 brew upgrade --cask dji-vibe-mic
 ```
 
-卸载前先结束听写，在 ChatGPT 中选择其他输入。以下命令移除应用、登录项和虚拟麦克风，并保留个人偏好以便重装。
+卸载前先结束听写，在听写客户端中选择其他输入。以下命令移除应用、登录项和虚拟麦克风，并保留个人偏好以便重装。
 
 ```sh
 brew uninstall --cask dji-vibe-mic
@@ -88,7 +96,7 @@ brew uninstall --cask dji-vibe-mic
 
 | 设备页状态 | 建议 |
 | --- | --- |
-| 待机 | 已加载。确认在 ChatGPT 中选择了「听写麦克风」。 |
+| 待机 | 已加载。确认在听写客户端中选择了「听写麦克风」。 |
 | 静音 | 检查监听是否暂停、发射器连接或 USB 权限。 |
 | 待加载、待重新加载 | 组件已在磁盘上，请在方便时重启 Mac。无需重复安装。 |
 | 组件缺失、损坏、版本不匹配 | 结束听写，执行 `brew reinstall --cask misakago/tap/dji-vibe-mic`，再点「重新检查」。 |
@@ -106,4 +114,7 @@ brew uninstall --cask dji-vibe-mic
 
 ## 许可与参考
 
-原创代码按 [MIT](LICENSE) 发布。编解码使用 [Google liblc3](Vendor/liblc3/UPSTREAM.txt)，随应用附带 [Apache 2.0 许可](Vendor/liblc3/LICENSE)。硬件协议与接收器行为参考 [MicFlow](https://github.com/Lucas-learner/MicFlow)、[dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) 和 [mickey](https://github.com/shaanguan/mickey)。相关商标归各自权利人所有。
+原创代码按 [MIT](LICENSE) 发布。编解码使用 [Google liblc3](Vendor/liblc3/UPSTREAM.txt)，随应用附带 [Apache 2.0 许可](Vendor/liblc3/LICENSE)。应用图标中的终端符号为原创设计，模型上的铭牌仅用于辨认实物。商标归各自权利人所有。
+
+- 协议与接收器参考 [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey)。
+- 短片中的拇指取自 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)（[MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md)），重新摆姿并渲染。演示窗口参考 [codex-web](https://github.com/0xcaff/codex-web) 重新绘制。
