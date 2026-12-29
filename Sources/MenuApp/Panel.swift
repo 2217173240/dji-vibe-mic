@@ -12,12 +12,12 @@ struct Panel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(hub.order.actions, id: \.self) { gesture in
+            ForEach(hub.visibleActions, id: \.self) { gesture in
                 Button {
                     show(.shortcuts)
                 } label: {
                     HStack(spacing: 8) {
-                        ActionLabel(gesture: gesture, order: hub.order)
+                        ActionLabel(gesture: gesture, order: hub.dictationOnly ? nil : hub.order)
                         Spacer(minLength: 4)
                         Keycaps(shortcut: hub.bindings[gesture])
                     }
@@ -26,7 +26,7 @@ struct Panel: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(HoverStyle())
-                .help(localized("更改\(hub.order.label(gesture))快捷键"))
+                .help(localized("更改\(hub.dictationOnly ? gesture.name : hub.order.label(gesture))快捷键"))
             }
             Divider().padding(.horizontal, 6).padding(.vertical, 5)
             HStack(spacing: 4) {

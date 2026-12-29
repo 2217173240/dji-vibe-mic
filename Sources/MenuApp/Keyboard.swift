@@ -92,8 +92,13 @@ struct Focus {
         return interactions.allSatisfy { age($0) > elapsed }
     }
 
-    // Posting and inspecting a target are separate macOS decisions. Never
-    // request either permission or rely on a cached grant from another app.
+    // Always check live access on the delivery path, including scoped grants.
+    static var authorized: Bool { canPost && AXIsProcessTrusted() }
+
+    static func requestAccessibility() {
+        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+    }
     static var canPost: Bool { CGPreflightPostEventAccess() }
 
     private static func canInspect(_ app: NSRunningApplication) -> Bool {
@@ -165,7 +170,7 @@ struct Focus {
 
     /// Only the settings window can initiate this test. Never target an editor.
     static func postTest(_ shortcut: Shortcut, in window: NSWindow?) -> Bool {
-        guard DictationCheck.canAutomate(shortcut), canPost else { return false }
+        guard DictationCheck.canAutomate(shortcut), authorized else { return false }
         let sequence = events(for: shortcut)
         guard !sequence.isEmpty, NSApp.isActive, window?.isKeyWindow == true,
               NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid(),

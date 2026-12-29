@@ -37,6 +37,14 @@ final class Interaction {
     var practicing = false {
         didSet { reset(pace) }
     }
+    // Capture the choice at the first edge. A change of state can cancel
+    // a direct press, never reinterpret it as a menu confirmation.
+    enum DirectPress: Equatable {
+        case toggle
+        case start(client: pid_t, device: UInt32)
+    }
+    var directDictation: () -> DirectPress? = { nil }
+    private var direct: DirectPress?
     var canSend: () -> Bool = { false }
     var captureFocus: (Int) -> Focus? = { Focus.current(since: $0) }
     var selectorVisible: () -> Bool = { true }
@@ -72,6 +80,7 @@ final class Interaction {
         }
         self.pace = pace
         pending?.cancel()
+        direct = nil
         focus = nil
         radioStart = nil
         lastSource = nil
@@ -85,6 +94,7 @@ final class Interaction {
         // Closing settings can also rebuild the recognizers. A later reset
         // cannot infer the quiet period from an already cancelled gesture.
         if isPending { quarantine(at: now(), pace: pace) }
+        direct = nil
         radioStart = nil
         if timed.deadline != nil { timed.interrupt(at: now()) }
         if radio.clicks.deadline != nil { radio.interrupt() }
@@ -112,6 +122,11 @@ final class Interaction {
             beat = nil
             return
         }
+        if clicks.direct {
+            onProgress(1)
+            beat = nil
+            return
+        }
         onProgress(clicks.selection == nil ? 1 : 2)
         // Visibility is independent of keyboard access. A missing initial
         // snapshot stays nil through confirmation, even if access changes.
@@ -122,7 +137,14 @@ final class Interaction {
     private func finish(_ gesture: TapAction) {
         // A confirmation is provisional through release and the idle guard.
         // Don't deliver it if the selector vanished during that interval.
-        guard selectorVisible() else { cancel(); return }
+        if let expected = direct {
+            direct = nil
+            let check = now()
+            guard gesture == .dictate, directDictation() == expected, now() - check < 100 else {
+                cancel()
+                return
+            }
+        } else if !selectorVisible() { cancel(); return }
         beat = nil
         onProgress(0)
         onResult(gesture, previewOnly || !canSend() ? nil : focus)
@@ -151,8 +173,12 @@ final class Interaction {
             warmup = nil
         }
         let first = radio.clicks.deadline == nil
+        if first { direct = nil }
         if case .button(let pressed, let device) = event {
-            if first && pressed { radioStart = (arrived, device) }
+            if first && pressed {
+                radioStart = (arrived, device)
+                if radio.ready && !radio.clicks.isBlocked(at: device) { direct = directDictation() }
+            }
             // Require the same choice on the display clock and the device
             // clock. A late packet near a boundary must never become Send.
             if pressed, !first, let start = radioStart {
@@ -171,7 +197,7 @@ final class Interaction {
                 return
             }
         }
-        if let result = radio.consume(event) {
+        if let result = radio.consume(event, directDictation: direct != nil) {
             finish(result)
         } else {
             progress(radio.clicks, first: first, arrived: arrived)
@@ -216,7 +242,8 @@ final class Interaction {
             cancel()
             return
         }
-        timed.update(pressed: pressed, at: time)
+        if first { direct = pressed && !timed.isBlocked(at: time) ? directDictation() : nil }
+        timed.update(pressed: pressed, at: time, directDictation: direct != nil)
         progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
         pending = Task { [weak self, now] in

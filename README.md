@@ -29,6 +29,11 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts → Beat order**. Upgrading keeps your current order. Shortcuts stay with their actions.
 
+**Shortcuts** also offers two optional switches. Both are off by default.
+
+- **Start Dictation with One Press** starts dictation when Codex is running and appears idle. During dictation, shortly after a toggle, or if the state is unclear, press once to open the usual menu. Choose Dictate to stop.
+- **Dictation Only** sends just the dictation shortcut. Press once to start and once to stop. This takes priority over quick start and hides the menu, Send and Undo. No beat calibration is needed. Avoid rapid double presses in every mode.
+
 **Why drop rapid clicks?** The first-generation DJI Mic Mini firmware can interpret two quick presses of the pairing button as a command to switch to receiver mode. [DJI documents this with a blinking blue LED](https://repair.dji.com/help/content?customId=01700007737&spaceId=17&re=CN&lang=zh-CN&documentType=&paperDocType=ARTICLE). We also saw a Mac with a steady blue connection disconnect and the LED blink green. The Mac cannot intercept this firmware action. Press once, wait for the highlight, then press again. If the LED blinks green, stop and [reconnect](#setup).
 
 **Why calibrate?** You might press during Dictate but the Bluetooth report can reach your Mac on the next beat. Timing varies with the transmitter and the way you press. Calibration estimates that offset from your own selections and applies it in both Practice and everyday use. It cannot change the firmware’s behavior.
@@ -64,8 +69,10 @@ To migrate a previous local build, stop dictation and use the same install comma
 
 Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. Select **dji-vibe-mic (Virtual)** in your dictation client. Driver 2.1.2 changes the display name and keeps the same device UID. If the previous name is still listed, restart your Mac when convenient and reopen the client.
 
+**Required for shortcuts** · Choose **Device → Accessibility → Allow…** and approve dji-vibe-mic in macOS. Return to Device and check for **Allowed**. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
+
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
-2. **Calibrate before using Bluetooth shortcuts.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
+2. **Calibrate for the Bluetooth menu.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
 3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
 4. Leave **Practice** and focus a text field. When idle, **Virtual Mic** displays the device name **dji-vibe-mic**. If the name is missing, see [Repair](#repair).
 
@@ -108,7 +115,7 @@ In dji-vibe-mic, check that **Shortcuts → Dictate** also shows **⌃⌥D**. If
 
 The test leaves an existing session alone. With permission to post keys, it can send ⌃⌥D or another Control–Option–letter binding. Otherwise, follow the keyboard prompt. It only attempts to stop an automatically started session while the same bar and capture remain active without intervening input. If dictation is still running, press the shortcut once to stop it.
 
-The selector works without shortcut permission. If macOS blocks keystrokes or the original focus cannot be verified, confirmation sends nothing. Check **Diagnostics…** and, if needed, **System Settings → Privacy & Security → Accessibility**. The app never prompts for this access.
+The app asks for Accessibility only when you click **Allow…**. If a shortcut is blocked, check **Device → Diagnostics… → Last confirmation**, then **System Settings → Privacy & Security → Accessibility**. Keep the intended text field in front from the first press until confirmation. Blocked actions are never replayed.
 
 <details>
 <summary>See the single-tap shortcut in the Chinese interface</summary>

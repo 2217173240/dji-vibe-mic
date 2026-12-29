@@ -307,3 +307,22 @@
 "当前未使用" = "Not in use";
 "正在重新加载…" = "Reloading…";
 "音频空闲时可重启音频以加载虚拟麦克风，或稍后重启 Mac。" = "Restart audio when no apps are playing or recording to load the virtual mic, or restart your Mac later.";
+
+/* Pairing button and shortcut access */
+"辅助功能" = "Accessibility";
+"发送快捷键必需" = "Required for shortcuts";
+"授权…" = "Allow…";
+"授权辅助功能" = "Allow Accessibility access";
+"无需校准" = "Not required";
+"仅使用听写" = "Dictation Only";
+"单击开始听写" = "Start Dictation with One Press";
+"短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。" = "Press once to start, again to stop. No menu, Send or Undo. Avoid rapid double presses.";
+"Codex 空闲时，短按一次开始听写。正在听写或状态不明时，短按唤醒菜单。" = "Press once to start when Codex is idle. During dictation or if the state is unclear, a press opens the menu.";
+"试按 · 听写中" = "Practice · Dictating";
+"试按 · 未听写" = "Practice · Idle";
+"需要授权" = "Allow access";
+"请切回输入框" = "Focus editor";
+"音频未就绪" = "Audio not ready";
+"焦点未确认" = "Check focus";
+"打开设置…" = "Open Settings…";
+"恢复听写快捷键" = "Reset Dictation Shortcut";

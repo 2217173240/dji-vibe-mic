@@ -216,6 +216,17 @@ private struct Devices: View {
                         }
                     }
                 }
+                LabeledContent("辅助功能") {
+                    if hub.shortcutAccess {
+                        Granted()
+                    } else {
+                        HStack(spacing: 9) {
+                            Text("发送快捷键必需").foregroundStyle(.secondary)
+                            Button(hub.requestedAccess ? "打开设置…" : "授权…") { hub.grantShortcutAccess() }
+                                .accessibilityLabel("授权辅助功能")
+                        }
+                    }
+                }
                 if hub.audio.inputReady {
                     LabeledContent("全局听写") {
                         HStack(spacing: 9) {
@@ -277,7 +288,13 @@ private struct Devices: View {
             }
         }
         .toggleStyle(.switch)
-        .onAppear { hub.refreshCodex(onAppearance: true) }
+        .onAppear {
+            hub.refreshCodex(onAppearance: true)
+            hub.checkShortcutAccess()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            hub.checkShortcutAccess()
+        }
     }
 }
 
@@ -335,9 +352,24 @@ private struct Shortcuts: View {
     var body: some View {
         SettingsGroups {
             Section {
-                ForEach(hub.order.actions, id: \.self) { gesture in
+                Toggle("仅使用听写", isOn: $hub.dictationOnly)
+                if !hub.dictationOnly {
+                    Toggle("单击开始听写", isOn: $hub.quickStart)
+                }
+            } footer: {
+                if hub.dictationOnly {
+                    Text("短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。")
+                } else if hub.quickStart {
+                    Text("Codex 空闲时，短按一次开始听写。正在听写或状态不明时，短按唤醒菜单。")
+                }
+            }
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .disabled(hub.editing != nil)
+            Section {
+                ForEach(hub.visibleActions, id: \.self) { gesture in
                     HStack {
-                        ActionLabel(gesture: gesture, order: hub.order)
+                        ActionLabel(gesture: gesture, order: hub.dictationOnly ? nil : hub.order)
                         Spacer()
                         Button {
                             hub.shortcutIssue = nil
@@ -351,7 +383,7 @@ private struct Shortcuts: View {
                                 Keycaps(shortcut: hub.bindings[gesture]).padding(.vertical, 4)
                             }
                         }
-                        .accessibilityLabel(localized("更改\(hub.order.label(gesture))\(gesture.name)快捷键"))
+                        .accessibilityLabel(localized("更改\(hub.dictationOnly ? "" : hub.order.label(gesture))\(gesture.name)快捷键"))
                         .accessibilityValue(
                             hub.editing == gesture
                                 ? localized("请按下快捷键，按 Esc 取消") : hub.bindings[gesture].spoken
@@ -360,6 +392,10 @@ private struct Shortcuts: View {
                         .buttonStyle(.plain)
                     }
                     .frame(minHeight: 54)
+                }
+                if hub.dictationOnly, hub.bindings[.dictate] != Shortcut.standard(.dictate) {
+                    Button("恢复听写快捷键") { hub.save(.standard(.dictate), for: .dictate) }
+                        .disabled(hub.editing != nil)
                 }
             } header: {
                 Text("配对键")
@@ -380,34 +416,36 @@ private struct Shortcuts: View {
                     }
                 }
             }
-            Section {
-                Picker("节拍顺序", selection: $hub.order) {
-                    ForEach(BeatOrder.choices, id: \.self) { order in
-                        Text(order.title).tag(order)
+            if !hub.dictationOnly {
+                Section {
+                    Picker("节拍顺序", selection: $hub.order) {
+                        ForEach(BeatOrder.choices, id: \.self) { order in
+                            Text(order.title).tag(order)
+                        }
                     }
-                }
-                .buttonStyle(.borderless)
-                .disabled(hub.editing != nil)
-                LabeledContent("高亮颜色") {
-                    BeatPalette(selection: $hub.beatTint)
-                }
-                Picker("每拍时长", selection: $hub.pace) {
-                    if hub.usesBluetoothTiming {
-                        Text("快 · 750 ms").tag(Pace.fast)
-                        Text("标准 · 850 ms").tag(Pace.normal)
-                        Text("慢 · 1000 ms").tag(Pace.relaxed)
-                    } else {
-                        Text("快 · 400 ms").tag(Pace.fast)
-                        Text("标准 · 500 ms").tag(Pace.normal)
-                        Text("慢 · 650 ms").tag(Pace.relaxed)
+                    .buttonStyle(.borderless)
+                    .disabled(hub.editing != nil)
+                    LabeledContent("高亮颜色") {
+                        BeatPalette(selection: $hub.beatTint)
                     }
+                    Picker("每拍时长", selection: $hub.pace) {
+                        if hub.usesBluetoothTiming {
+                            Text("快 · 750 ms").tag(Pace.fast)
+                            Text("标准 · 850 ms").tag(Pace.normal)
+                            Text("慢 · 1000 ms").tag(Pace.relaxed)
+                        } else {
+                            Text("快 · 400 ms").tag(Pace.fast)
+                            Text("标准 · 500 ms").tag(Pace.normal)
+                            Text("慢 · 650 ms").tag(Pace.relaxed)
+                        }
+                    }
+                    .buttonStyle(.borderless)
+                    if hub.bindings != Bindings() {
+                        Button("恢复默认快捷键") { hub.resetBindings() }.disabled(hub.editing != nil)
+                    }
+                } footer: {
+                    Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
                 }
-                .buttonStyle(.borderless)
-                if hub.bindings != Bindings() {
-                    Button("恢复默认快捷键") { hub.resetBindings() }.disabled(hub.editing != nil)
-                }
-            } footer: {
-                Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
             }
         }
         .background(KeyRecorder(hub: hub, recording: hub.editing))
@@ -429,6 +467,10 @@ private struct Practice: View {
             PracticeCards(hub: hub, result: hub.result)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
+            if hub.dictationOnly || hub.quickStart {
+                Text(hub.practiceListening ? "试按 · 听写中" : "试按 · 未听写")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             if hub.stream != nil {
                 ProgressView(value: Double(hub.meter.level ?? 0))
                     .frame(width: 130).tint(.green)
@@ -446,7 +488,7 @@ private struct Practice: View {
         .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
-                AccessibilityNotification.Announcement(localized("识别为\(hub.order.label(result))，\(result.name)")).post()
+                AccessibilityNotification.Announcement(hub.dictationOnly ? result.name : localized("识别为\(hub.order.label(result))，\(result.name)")).post()
             }
         }
     }
@@ -458,11 +500,11 @@ private struct PracticeCards: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            ForEach(hub.order.actions, id: \.self) { gesture in
+            ForEach(hub.visibleActions, id: \.self) { gesture in
                 let selected = result == gesture
                 VStack(spacing: 8) {
                     Image(systemName: gesture.symbol).foregroundStyle(selected ? Color.accentColor : .secondary).accessibilityHidden(true)
-                    Text(hub.order.label(gesture) + " · " + gesture.name).fontWeight(.medium)
+                    Text(hub.dictationOnly ? gesture.name : hub.order.label(gesture) + " · " + gesture.name).fontWeight(.medium)
                     Keycaps(shortcut: hub.bindings[gesture])
                 }
                 .padding(.vertical, 12)

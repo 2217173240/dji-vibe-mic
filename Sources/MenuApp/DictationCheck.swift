@@ -5,13 +5,25 @@ import Observation
 import RemoteCore
 import SwiftUI
 
-/// Sample only while the user is testing. Window titles and pixels are never requested.
+/// Sample during an explicit test or at the edges of an opt-in quick start. Window titles and pixels are never requested.
 struct DictationSample {
     let bar: CGWindowID?
     let input: CodexInput
     let running: Bool
 
     var busy: Bool { bar != nil || input != .idle || running }
+    // One-shot evidence only. Missing evidence, a client holding the mic,
+    // or an on-screen dictation bar always falls back to the selector.
+    static func idleClient(_ audio: AudioRoutes.Snapshot) -> pid_t? {
+        guard audio.inputReady, audio.runningKnown, !audio.virtualRunning,
+              let device = audio.virtualID else { return nil }
+        let clients = NSRunningApplication.runningApplications(withBundleIdentifier: CodexSetup.bundleID)
+            .filter { !$0.isTerminated }
+        guard clients.count == 1, let client = clients.first,
+              let sample = read(app: client, device: device), !sample.busy else { return nil }
+        return client.processIdentifier
+    }
+
     var matched: Bool { bar != nil && input == .virtual && running }
 
     static func read(app: NSRunningApplication, device: AudioDeviceID) -> Self? {
@@ -209,7 +221,7 @@ struct DictationEvidence {
             return localized("请先连接 DJI 发射器或 USB 接收器。")
         case .paused: return localized("请先启动监听，再测试听写。")
         case .waiting: return localized("已发送 \(keys)，正在等待听写条…")
-        case .manual: return Focus.canPost && !Self.canAutomate(hub.bindings[.dictate])
+        case .manual: return Focus.authorized && !Self.canAutomate(hub.bindings[.dictate])
             ? localized("此组合键仅手动测试。请按 \(keys) 开始听写。")
             : localized("无法自动发键。请用键盘按 \(keys) 开始听写。")
         case .listening: return automatic ? localized("已唤醒。可轻触麦克风检查电平，请保持窗口在前。")

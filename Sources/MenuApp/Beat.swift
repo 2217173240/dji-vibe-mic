@@ -201,10 +201,15 @@ final class BeatPanel: NSPanel {
 
     // Reuse the same non-activating capsule after a withheld confirmation.
     // No new focus snapshot or delayed retry is allowed.
-    func showBlocked() {
+    func showBlocked(_ message: String) {
         expiry?.cancel()
         placement?.cancel()
-        let label = Label(localized("未发送"), systemImage: "lock.fill")
+        if let screen = NSScreen.main {
+            setFrameOrigin(BeatPlacement.origin(visible: screen.visibleFrame, screen: screen.frame,
+                top: NSScreen.screens.first?.frame.maxY ?? screen.frame.maxY, windows: []))
+        }
+        let label = Label(message, systemImage: "lock.fill")
+            .lineLimit(1).minimumScaleFactor(0.8)
             .font(.callout.weight(.medium))
             .frame(width: 112, height: 30)
             .background(.regularMaterial, in: .capsule)

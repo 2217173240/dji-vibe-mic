@@ -85,13 +85,14 @@ public struct BeatTiming: Equatable, Sendable {
     }
 }
 
-/// The first down edge establishes time zero. Only a second press inside a
-/// slot can select an action. Neither inactivity nor the first release can.
+/// A direct press may select Dictate only. All other actions require a
+/// second press in a visible slot. Both paths require release and an idle guard.
 public struct Clicks: Sendable {
     public static let reportMS = Int(VM_REPORT_MS)
     public static let minimumSpacing = 550
     private static let holdLimit = 700
     public private(set) var start: Int?
+    public private(set) var direct = false
     public private(set) var selection: TapAction?
     public private(set) var isDown = false
     public private(set) var deadline: Int?
@@ -115,6 +116,7 @@ public struct Clicks: Sendable {
 
     private mutating func clear() {
         start = nil
+        direct = false
         selection = nil
         deadline = nil
         isDown = false
@@ -126,7 +128,7 @@ public struct Clicks: Sendable {
         blockedUntil = max(blockedUntil, lastTime + timing.quiet)
     }
 
-    public mutating func update(pressed: Bool, at now: Int) {
+    public mutating func update(pressed: Bool, at now: Int, directDictation: Bool = false) {
         guard now >= lastTime else { interrupt(at: lastTime); return }
         lastTime = now
         if isBlocked(at: now) {
@@ -143,6 +145,8 @@ public struct Clicks: Sendable {
                 selection = action
             } else {
                 start = now
+                direct = directDictation
+                if direct { selection = .dictate }
             }
             isDown = true
             deadline = now + Self.holdLimit
@@ -162,9 +166,10 @@ public struct Clicks: Sendable {
         }
         lastTime = now
         let result = selection
+        if direct, let start { blockedUntil = start + Self.minimumSpacing - 1 }
         clear()
         // Suppress an immediate follow-up without making expiry an action.
-        if result != nil { blockedUntil = now + Self.reportMS }
+        if result != nil { blockedUntil = max(blockedUntil, now + Self.reportMS) }
         return result
     }
 }
@@ -215,7 +220,7 @@ public struct RadioClicks: Sendable {
         ready = false
     }
 
-    public mutating func consume(_ signal: Radio.Signal) -> TapAction? {
+    public mutating func consume(_ signal: Radio.Signal, directDictation: Bool = false) -> TapAction? {
         switch signal {
         case .discontinuity(let time):
             lastTime = time
@@ -232,7 +237,7 @@ public struct RadioClicks: Sendable {
             // Adjacent positive samples could mean a hold or two taps.
             // Never turn an ambiguous hold into a confirmation.
             if pressed && clicks.isDown { interrupt(); return nil }
-            clicks.update(pressed: pressed, at: time)
+            clicks.update(pressed: pressed, at: time, directDictation: directDictation)
             return clicks.resolve(at: time)
         }
         return nil

@@ -61,7 +61,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hub.update.showAfterRestart = { [weak self] in self?.window?.isVisible == true }
         hub.update.willRestart = { NSApp.terminate(nil) }
         hub.selectorVisible = { [weak self] in self?.beat.isVisible == true }
-        hub.displayBlocked = { [weak self] in self?.beat.showBlocked() }
+        hub.displayBlocked = { [weak self] in
+            guard let self else { return }
+            self.beat.showBlocked(self.hub.lastDelivery.message)
+        }
         hub.displayBeat = { [weak self] state in
             guard let self else { return }
             self.beat.present(state, tint: self.hub.beatTint)

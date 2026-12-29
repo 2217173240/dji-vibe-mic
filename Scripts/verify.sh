@@ -17,7 +17,9 @@ fi
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c
 grep -q 'const AudioObjectPropertyAddress address = {VM_PCM,' Sources/MicAudio/MicAudio.c
-if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface|kAXTrustedCheckOptionPrompt|CGRequestPostEventAccess|Privacy_Accessibility' Sources ||
+if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface|CGRequestPostEventAccess' Sources ||
+    grep -REn --exclude=Keyboard.swift 'kAXTrustedCheckOptionPrompt' Sources ||
+    grep -REn --exclude=Hub.swift 'Privacy_Accessibility|Focus\.requestAccessibility' Sources ||
     grep -En 'AXUIElement|AXIsProcessTrusted|Focus\.|ApplicationServices' Sources/MenuApp/CodexSetup.swift; then
     echo 'Setup must use the public Settings link and local illustrations only.' >&2
     exit 1

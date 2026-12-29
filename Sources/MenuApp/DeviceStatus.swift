@@ -11,6 +11,16 @@ enum DeliveryStatus: String {
     case settings = "设置窗口在前台"
     case audio = "音频链路不可用"
     case focus = "无法确认原焦点"
+
+    var message: String {
+        switch self {
+        case .denied: localized("需要授权")
+        case .settings: localized("请切回输入框")
+        case .audio: localized("音频未就绪")
+        case .focus: localized("焦点未确认")
+        case .none, .posted: localized("未发送")
+        }
+    }
 }
 
 enum CodexStatus: String {
@@ -173,7 +183,8 @@ struct Diagnostics: View {
 
     private func refresh() {
         hub.refresh(force: true)
-        allowed = Focus.canPost
+        hub.checkShortcutAccess()
+        allowed = hub.shortcutAccess
         copied = false
     }
 }

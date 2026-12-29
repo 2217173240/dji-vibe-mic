@@ -41,7 +41,7 @@ final class Hub {
     @ObservationIgnored private var lifecycleActive = false
     private var guide: CodexSetup?
     var showingGuide: Bool { guide != nil }
-    var requiresCalibration: Bool { link == .bluetooth && calibratedDelay == nil }
+    var requiresCalibration: Bool { !dictationOnly && link == .bluetooth && calibratedDelay == nil }
     var controlsEnabled: Bool { link != nil && !paused && !suspended && !requiresCalibration }
     let update: SoftwareUpdate
     private(set) var reconnects = 0
@@ -80,6 +80,30 @@ final class Hub {
     var beatTint: BeatTint {
         didSet { defaults.set(beatTint.rgb, forKey: "beatTint") }
     }
+    var quickStart: Bool {
+        didSet {
+            guard oldValue != quickStart else { return }
+            defaults.set(quickStart, forKey: "quickStart")
+            modeChanged()
+        }
+    }
+    var dictationOnly: Bool {
+        didSet {
+            guard oldValue != dictationOnly else { return }
+            defaults.set(dictationOnly, forKey: "dictationOnly")
+            modeChanged()
+            if requiresCalibration { guideCalibration() }
+        }
+    }
+    var visibleActions: [TapAction] { dictationOnly ? [.dictate] : order.actions }
+    private(set) var practiceListening = false
+    private func modeChanged() {
+        cancelCalibration()
+        practiceListening = false
+        result = nil
+        input.reset(pace)
+    }
+
     var order: BeatOrder {
         didSet {
             guard order != oldValue else { return }
@@ -133,7 +157,7 @@ final class Hub {
     private(set) var calibratedDelay: Int?
     @ObservationIgnored private var profile: CalibrationProfile?
     @ObservationIgnored private var profileDevice: String?
-    var canCalibrate: Bool { practicing && link == .bluetooth && !paused && !suspended && !update.installing }
+    var canCalibrate: Bool { !dictationOnly && practicing && link == .bluetooth && !paused && !suspended && !update.installing }
 
     // A background connection alone must never take focus. The first clean
     // wake can open settings, but cannot also count as a calibration sample.
@@ -206,6 +230,7 @@ final class Hub {
     var practicing = false {
         didSet {
             cancelCalibration()
+            practiceListening = false
             input.practicing = practicing
             result = nil
             updateMeter()
@@ -316,6 +341,8 @@ final class Hub {
         let existing = ["beatCalibrationSalt", "lastPane", "pace", "paused", "link", "shortcuts", "releaseLastAttempt"]
             .contains { defaults.object(forKey: $0) != nil }
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
+        quickStart = defaults.bool(forKey: "quickStart")
+        dictationOnly = defaults.bool(forKey: "dictationOnly")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")
         input.setOrder(initial)
@@ -345,7 +372,7 @@ final class Hub {
         }
     }
 
-    var ready: Bool { controlsEnabled && hasAudioPath }
+    var ready: Bool { controlsEnabled && hasAudioPath && Focus.authorized }
     var canPresentSelector: Bool {
         !suspended && !menuVisible && !showingGuide && !reloadingAudio && !dictation.active && editing == nil && calibration == nil
             && (practicing || controlsEnabled)
@@ -400,6 +427,7 @@ final class Hub {
     }
 
     var calibrationLabel: String {
+        if dictationOnly { return localized("无需校准") }
         if calibration != nil { return localized("校准中") }
         if link != .bluetooth { return "—" }
         guard let calibratedDelay else { return localized("需要校准") }
@@ -488,6 +516,15 @@ final class Hub {
 
     func prepareControls() {
         input.reset(pace)
+        input.directDictation = { [weak self] in
+            guard let self else { return nil }
+            if self.dictationOnly { return .toggle }
+            guard self.quickStart, self.canPresentSelector else { return nil }
+            if self.practicing { return self.practiceListening ? nil : .toggle }
+            guard self.ready, uptimeMS() >= self.quickStartAfter, let device = self.audio.virtualID,
+                  let client = DictationSample.idleClient(self.audio) else { return nil }
+            return .start(client: client, device: device)
+        }
         input.canSend = { [weak self] in
             guard let self else { return false }
             return !self.reloadingAudio && !self.dictation.active && self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
@@ -505,7 +542,9 @@ final class Hub {
         }
         input.onResult = { [weak self] gesture, focus in
             guard let self else { return }
+            guard !self.dictationOnly || gesture == .dictate else { return }
             if self.practicing {
+                if gesture == .dictate { self.practiceListening.toggle() }
                 self.result = gesture
                 self.resultIndex += 1
             } else if self.canPresentSelector {
@@ -513,9 +552,12 @@ final class Hub {
                     self.lastDelivery = .audio
                 } else if NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() {
                     self.lastDelivery = .settings
-                } else if !Focus.canPost {
+                } else if !Focus.authorized {
                     self.lastDelivery = .denied
                 } else if let focus, focus.send(self.bindings[gesture]) {
+                    // A toggle can take time to surface. Repeated presses
+                    // during that transition must use the normal menu.
+                    if gesture == .dictate { self.quickStartAfter = uptimeMS() + 2500 }
                     self.lastDelivery = .posted
                     return
                 } else {
@@ -864,6 +906,31 @@ final class Hub {
         input.reset(pace)
     }
 
+    @ObservationIgnored private var quickStartAfter = 0
+    private(set) var shortcutAccess = false
+    private(set) var requestedAccess = false
+
+    func checkShortcutAccess() {
+        #if DEBUG
+            // Show the first-run permission affordance in the documentation.
+            if CommandLine.arguments.contains("--snapshots") { return }
+        #endif
+        shortcutAccess = Focus.authorized
+    }
+
+    func grantShortcutAccess() {
+        input.cancel()
+        checkShortcutAccess()
+        guard !shortcutAccess else { return }
+        if requestedAccess || AXIsProcessTrusted() {
+            requestedAccess = true
+            settings("com.apple.preference.security?Privacy_Accessibility")
+        } else {
+            requestedAccess = true
+            Focus.requestAccessibility()
+        }
+    }
+
     func grantBluetooth() {
         if CBManager.authorization == .notDetermined {
             bluetooth.requestAccess()
@@ -893,7 +960,7 @@ final class Hub {
 
     var diagnosticSummary: String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        let shortcutAccess = controlsEnabled ? (Focus.canPost ? "yes" : "no") : "inactive"
+        let shortcutAccess = controlsEnabled ? (Focus.authorized ? "yes" : "no") : "inactive"
         let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
