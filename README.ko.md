@@ -14,13 +14,15 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 [설치](#install) · [기기 연결](#setup) · [Codex 설정](#codex) · [업데이트 및 제거](#update)
 
+**0.4.0의 새 조작법** · 한 번 눌렀다 놓고 원하는 아이콘이 켜지면 다시 눌러 확인하세요. 기다리면 취소됩니다. 위 영상은 이전 버전의 연속 누르기 방식입니다.
+
 | 버튼 | 단축키 | 동작 |
 | --- | --- | --- |
-| 한 번 | ⌃⌥D | 받아쓰기를 시작하고 한 번 더 눌러 종료 |
-| 두 번 | Return ↩ | 현재 앱에 따라 전송, 줄바꿈 또는 확인 |
-| 세 번 | ⌘Z | 편집기에서 마지막 동작 실행 취소 |
+| 첫 박자 | ⌃⌥D | 받아쓰기 시작 및 종료 |
+| 둘째 박자 | ⌘Z | 편집기에서 마지막 동작 실행 취소 |
+| 셋째 박자 | Return ↩ | 현재 앱에 따라 전송, 줄바꿈 또는 확인 |
 
-**1세대 송신기와 USB 수신기의 실기기 검증은 아직 끝나지 않았습니다.** 1세대 송신기 한 대만 사용하고 LED를 켜 두세요. 연습 화면에서 송신기의 연동 버튼을 세 번 눌러 실행 취소가 표시되는지 확인한 뒤 빈 문서에서 시험하세요. 한 번의 신호가 통째로 누락되면 전송으로 인식할 수 있습니다.
+**1세대 송신기의 페어링 버튼을 빠르게 두 번 누르면 Bluetooth 연결이 끊어질 수 있습니다.** LED가 녹색으로 깜박이면 누르기를 멈추고 [다시 연결하세요](#setup).
 
 [Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md)
 
@@ -49,11 +51,21 @@ Homebrew로 처음 설치하면 ‘기기’ 화면이 자동으로 열립니다
 <a id="setup"></a>
 ## 처음 설정하기
 
-앱은 macOS 언어 설정에 따라 한국어, 중국어 간체, 영어, 일본어로 표시됩니다. 언어와 관계없이 오디오 입력 장치 목록에는 **听写麦克风**으로 표시됩니다.
+‘기기 → 언어’에서 한국어, 중국어 간체, 영어, 일본어 또는 시스템 설정을 선택할 수 있습니다. 오디오 입력 장치 이름은 항상 **听写麦克风**입니다.
 
-1. ‘기기’에서 ‘버튼 감지 시작’이 보이면 클릭하세요. 수신기는 케이스 안에 두고 송신기 한 대만 꺼냅니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
-2. ‘연습’에서 버튼을 완전히 놓았다가 약 0.3초 간격으로 누릅니다. 기기가 없어도 화면의 3D 마이크를 클릭해 측면 버튼과 아래 카드의 반응을 확인할 수 있습니다. 연습 중에는 단축키를 보내지 않습니다.
-3. ‘연습’을 종료하세요. 송신기나 수신기가 연결되면 ‘기기’에 ‘손쉬운 사용’이 표시됩니다. 실제 버튼으로 단축키를 보낼 때 권한을 허용하세요. 메뉴를 닫고 ‘받아쓰기 마이크’가 ‘대기 중’인지 확인하세요. 마이크가 보이지 않으면 [복구 방법](#repair)을 참고하세요.
+1. ‘기기’에서 ‘버튼 감지 시작’이 보이면 클릭하세요. 수신기는 케이스 안에 두고 송신기 한 대만 꺼내 LED를 켜 둡니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
+2. ‘연습’에서 페어링 버튼이나 3D 마이크를 한 번 누르세요. 완전히 놓은 뒤 원하는 아이콘이 켜져 있을 때 다시 누르세요. 첫 박자는 550 ms 후에 시작하며 박자 사이에 누르면 취소됩니다. ‘단축키’에서 박자 길이와 강조 색상을 바꿀 수 있습니다. 연습 중에는 단축키를 보내지 않습니다.
+3. Bluetooth로 직접 연결한 뒤 ‘연습 → 보정…’을 열고 평소 속도로 안내에 따라 여섯 번 선택하세요. 마지막에는 한 번만 누르고 막대가 사라질 때까지 기다리세요. ‘이 타이밍 사용’을 누르면 현재 송신기와 박자 길이에 맞춰 저장됩니다. 보정 중에는 단축키가 전송되지 않습니다. 실제로 전송하기 전에 세 동작을 모두 연습해 보세요.
+4. ‘연습’을 종료하세요. 송신기나 수신기가 연결되면 ‘기기’에 ‘손쉬운 사용’이 표시됩니다. 실제 버튼으로 단축키를 보낼 때 권한을 허용하세요. 메뉴를 닫고 ‘받아쓰기 마이크’가 ‘대기 중’인지 확인하세요. 마이크가 보이지 않으면 [복구 방법](#repair)을 참고하세요.
+
+<details>
+<summary>Bluetooth 보정 화면 보기(모의 버튼 입력)</summary>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Calibration-dark.png"><img src="Docs/Screenshots/ko/Calibration.png" width="420" alt="Bluetooth 보정 화면 보기(모의 버튼 입력)"></picture>
+</p>
+
+</details>
 
 <a id="codex"></a>
 ### Codex 설정
@@ -67,7 +79,7 @@ Homebrew로 처음 설치하면 ‘기기’ 화면이 자동으로 열립니다
 1. ‘일반 → 마이크’에서 **听写麦克风 (Virtual)** 항목을 선택하세요. 이 설정은 ChatGPT의 받아쓰기와 음성 채팅에 모두 적용됩니다. macOS의 기본 입력과 출력은 그대로 두세요.
 2. **받아쓰기 → 모든 앱에서 받아쓰기** 아래의 ‘한 번 누르기 단축키’에 **⌃⌥D**(Control + Option + D)를 지정하세요. 한 번 누르면 시작하고 다시 누르면 멈춥니다. ‘ChatGPT에서 받아쓰기’와 길게 누르는 단축키는 그대로 두세요.
 
-dji-vibe-mic의 ‘단축키 → 한 번 · 받아쓰기’에도 같은 키를 지정하세요. Esc를 누르면 단축키 입력이 취소됩니다. 다른 키를 쓰려면 양쪽을 함께 바꾸고, 여러 받아쓰기 앱에 같은 키를 중복 등록하지 마세요.
+dji-vibe-mic의 ‘단축키 → 첫 박자 · 받아쓰기’에도 같은 키를 지정하세요. Esc를 누르면 단축키 입력이 취소됩니다. 다른 키를 쓰려면 양쪽을 함께 바꾸고, 여러 받아쓰기 앱에 같은 키를 중복 등록하지 마세요.
 
 <details>
 <summary>두 설정의 스크린샷 보기(중국어 화면)</summary>
@@ -82,7 +94,7 @@ dji-vibe-mic의 ‘단축키 → 한 번 · 받아쓰기’에도 같은 키를 
 
 텍스트 편집기에서 빈 문서를 열고 ⌃⌥D를 누른 뒤 짧게 말하고 ⌃⌥D를 다시 누르세요. 글자가 나타나면 Codex 입력란에 커서를 놓고 송신기의 페어링 버튼으로 같은 동작을 해 보세요.
 
-한 번 누르고 말한 뒤 다시 한 번 눌러 멈춥니다. 글자가 나타나면 다음 문단을 이어서 말하세요. 세 번 누르면 실행이 취소되고, 내용을 확인한 뒤 두 번 누르면 전송됩니다. 실행 취소 범위는 편집기가 결정합니다. dji-vibe-mic은 텍스트를 읽지 않으며 입력이 끝났는지도 판단할 수 없습니다.
+받아쓰기를 선택해 시작하고 다시 선택해 마칩니다. 글자가 나타나면 다음 문단을 이어서 말하세요. 필요하면 실행 취소를 선택하고 내용을 확인한 뒤 전송을 선택하세요.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Menu-dark.png"><img src="Docs/Screenshots/ko/Menu.png" width="236" alt="메뉴 막대의 단축키와 하단 제어 버튼"></picture>
@@ -90,8 +102,8 @@ dji-vibe-mic의 ‘단축키 → 한 번 · 받아쓰기’에도 같은 키를 
 
 <table><tr>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Device-dark.png"><img src="Docs/Screenshots/ko/Device.png" width="320" alt="기기, 권한, 받아쓰기 마이크, 소프트웨어 업데이트"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Shortcuts-dark.png"><img src="Docs/Screenshots/ko/Shortcuts.png" width="320" alt="세 가지 단축키와 연속 누르기 간격"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Practice-dark.png"><img src="Docs/Screenshots/ko/Practice.png" width="320" alt="3D 송신기를 세 번 누르면 실행 취소 카드가 강조됩니다"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Shortcuts-dark.png"><img src="Docs/Screenshots/ko/Shortcuts.png" width="320" alt="단축키, 강조 색상 및 박자 길이"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Practice-dark.png"><img src="Docs/Screenshots/ko/Practice.png" width="320" alt="3D 송신기로 연습"></picture></td>
 </tr></table>
 
 실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 연결 전 상태이며 연습 결과는 화면을 클릭해 얻었습니다. 영상의 연결 상태와 송신기 동작, Codex 대화는 사용 예시입니다.

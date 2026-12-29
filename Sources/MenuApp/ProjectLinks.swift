@@ -12,11 +12,11 @@ nonisolated enum ProjectLinks {
             }
         return URL(string: repository + page)!
     }
-    private static let page = guide(Bundle.main.preferredLocalizations.first)
-    static let migrate = URL(string: page.absoluteString + "#install")!
+    @MainActor private static var page: URL { guide(AppLanguage.shared.code) }
+    @MainActor static var migrate: URL { URL(string: page.absoluteString + "#install")! }
     static func notes(_ version: StableVersion) -> URL {
         URL(string: repository + "/releases/tag/v" + version.description)!
     }
-    static let repair = URL(string: page.absoluteString + "#repair")!
-    static let codex = URL(string: page.absoluteString + "#codex")!
+    @MainActor static var repair: URL { URL(string: page.absoluteString + "#repair")! }
+    @MainActor static var codex: URL { URL(string: page.absoluteString + "#codex")! }
 }

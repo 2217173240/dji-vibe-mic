@@ -21,7 +21,6 @@ final class CodexSetup: NSObject, NSWindowDelegate {
         self.shortcut = shortcut
         self.onClose = onClose
         super.init()
-        panel.title = String(localized: "配置 Codex")
         panel.titlebarAppearsTransparent = true
         panel.isReleasedWhenClosed = false
         panel.isFloatingPanel = true
@@ -59,14 +58,16 @@ final class CodexSetup: NSObject, NSWindowDelegate {
 
     // Keep the top trailing corner in place when switching between the
     // localized diagram and the original screenshots, even after a drag.
-    private func render() {
+    func render() {
+        panel.title = localized("配置 Codex")
         let view = NSHostingView(
             rootView: CodexGuide(
                 shortcut: shortcut, unavailable: unavailable, examples: examples,
                 toggle: { [weak self] in
                     self?.examples.toggle()
                     self?.render()
-                }, done: { [weak self] in self?.close() }))
+                }, done: { [weak self] in self?.close() })
+                .environment(\.locale, AppLanguage.shared.locale))
         let screen = panel.isVisible ? panel.screen : NSScreen.main
         let anchor = panel.isVisible ? panel.frame : screen?.visibleFrame.insetBy(dx: 18, dy: 24) ?? .zero
         let size = view.fittingSize

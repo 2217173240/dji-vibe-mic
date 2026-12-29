@@ -19,15 +19,16 @@ struct MenuApplication: App {
     var body: some Scene {
         MenuBarExtra {
             Panel(hub: app.hub, open: app.show)
+                .environment(\.locale, AppLanguage.shared.locale)
         } label: {
             Image(systemName: app.hub.paused ? "mic.slash" : "mic")
                 .symbolRenderingMode(.monochrome)
-                .accessibilityLabel(String(localized: "配对键，\(app.hub.status)"))
+                .accessibilityLabel(localized("配对键，\(app.hub.status)"))
         }
         .menuBarExtraStyle(.window)
         .commands {
             CommandGroup(replacing: .appSettings) {
-                Button("设置…") { app.show(app.hub.section) }
+                Button(localized("设置…")) { app.show(app.hub.section) }
                     .keyboardShortcut(",", modifiers: .command)
             }
         }
@@ -36,6 +37,7 @@ struct MenuApplication: App {
 
 final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let hub = Hub()
+    private lazy var beat = BeatPanel()
     private var window: NSWindow?
     private let instance = Instance()
 
@@ -58,6 +60,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         hub.update.showAfterRestart = { [weak self] in self?.window?.isVisible == true }
         hub.update.willRestart = { NSApp.terminate(nil) }
+        hub.selectorVisible = { [weak self] in self?.beat.isVisible == true }
+        hub.displayBeat = { [weak self] state in
+            guard let self else { return }
+            self.beat.present(state, tint: self.hub.beatTint)
+        }
         hub.start()
         // Opening from Finder must also work if the menu item is hidden.
         // A login launch stays in the menu bar without taking focus.
@@ -85,7 +92,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hub.shortcutIssue = nil
         if window == nil {
             let panel = NSWindow(
-                contentRect: NSRect(origin: .zero, size: hub.settingsSize),
+                contentRect: .zero,
                 styleMask: [.titled, .closable, .fullSizeContentView],
                 backing: .buffered, defer: false)
             panel.titleVisibility = .hidden
@@ -95,6 +102,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             panel.isMovableByWindowBackground = true
             panel.backgroundColor = .windowBackgroundColor
             panel.delegate = self
+            hub.settingsWindow = panel
             let view = NSHostingView(
                 rootView: SettingsView(hub: hub) { [weak panel] title, size in
                     guard let panel else { return }
@@ -107,6 +115,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     if panel.frame != next { panel.setFrame(next, display: true) }
                 })
             view.safeAreaRegions = []
+            panel.setContentSize(view.fittingSize)
             view.sizingOptions = []
             panel.contentView = view
             panel.center()
@@ -136,6 +145,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
+        hub.cancelCalibration()
         hub.editing = nil
         hub.shortcutIssue = nil
     }

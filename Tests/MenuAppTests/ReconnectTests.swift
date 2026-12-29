@@ -47,30 +47,38 @@ import Testing
 
     func idle(_ count: Int) { for _ in 0..<count { report() } }
 
-    func taps(_ count: Int, spacing: Int = 3) {
+    func choose(_ action: TapAction) {
+        report(true)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: 550)
+        let slot = timing.window(action)
+        idle((slot.lowerBound + timing.slot / 2 + 550) / Clicks.reportMS - 1)
+        report(true)
+        idle(6)
+    }
+
+    func taps(_ count: Int, spacing: Int = 5) {
         for _ in 0..<count {
             report(true)
             idle(spacing - 1)
         }
-        idle(10)
+        idle(14)
     }
 }
 
 @MainActor @Test func firstEligibleReportAfterReconnect() {
-    for (pace, firstTick) in [(Pace.fast, 4), (.normal, 5), (.relaxed, 7)] {
-        for count in 1...4 {
+    for (pace, firstTick) in [(Pace.fast, 8), (.normal, 9), (.relaxed, 11)] {
+        for action in TapAction.sequence {
             let replay = Replay(pace)
             replay.idle(firstTick)
-            replay.taps(count)
-            let expected = TapAction(rawValue: count).map { [$0] } ?? []
-            #expect(replay.actions == expected)
+            replay.choose(action)
+            #expect(replay.actions == [action])
             #expect(replay.progress.first == 1)
         }
     }
 }
 
 @MainActor @Test func reconnectNeverReinterpretsTheTailOfABurst() {
-    for (pace, firstTick) in [(Pace.fast, 4), (.normal, 5), (.relaxed, 7)] {
+    for (pace, firstTick) in [(Pace.fast, 8), (.normal, 9), (.relaxed, 11)] {
         for first in 0..<firstTick {
             for gap in 2...firstTick {
                 for count in 1...5 {
@@ -78,7 +86,7 @@ import Testing
                     replay.idle(first)
                     replay.taps(count, spacing: gap)
                     #expect(replay.actions.isEmpty && replay.progress.isEmpty && replay.checks == 0)
-                    replay.taps(1)
+                    replay.choose(.dictate)
                     #expect(replay.actions == [.dictate])
                 }
             }
@@ -95,75 +103,71 @@ import Testing
     ]
     for fault in faults {
         let replay = Replay()
-        replay.idle(4)
+        replay.idle(8)
         fault(replay)
         replay.taps(2)
         #expect(replay.actions.isEmpty && replay.checks == 0)
-        replay.taps(1)
+        replay.choose(.dictate)
         #expect(replay.actions == [.dictate])
     }
     let replay = Replay()
-    for _ in 0..<6 { replay.report(hostStep: 0) }
+    for _ in 0..<10 { replay.report(hostStep: 0) }
     replay.taps(2)
     #expect(replay.actions.isEmpty && replay.checks == 0)
 }
 
-@MainActor @Test func thirdTapAtDeadlineAndCancellationStillPreemptSend() {
-    for (pace, firstTick) in [(Pace.fast, 4), (.normal, 5), (.relaxed, 7)] {
-        for cancel in [false, true] {
-            let replay = Replay(pace)
-            replay.idle(firstTick)
-            replay.report(true)
-            replay.idle(2)
-            replay.report(true)
-            replay.idle(firstTick - 1)
-            if cancel { replay.cancel() }
-            replay.taps(1)
-            #expect(replay.actions == (cancel ? [] : [.undo]))
-        }
+@MainActor @Test func cancelBeforeReleasePreemptsSend() {
+    for pace in Pace.allCases {
+        let replay = Replay(pace)
+        replay.idle(14)
+        replay.report(true)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: 550)
+        replay.idle((timing.window(.send).lowerBound + timing.slot / 2 + 550) / 110 - 1)
+        replay.report(true)
+        replay.cancel()
+        replay.idle(30)
+        #expect(replay.actions.isEmpty)
     }
 }
 
 @MainActor @Test func bothClocksMustConfirmAQuietWindow() {
-    for elapsed in [509, 510, 511, 550] {
+    for elapsed in [989, 990, 991, 1030] {
         let replay = Replay()
-        replay.idle(4)
-        replay.report(hostStep: elapsed - 440)
-        replay.taps(1)
-        #expect(replay.actions == (elapsed < 510 ? [] : [.dictate]))
+        replay.idle(8)
+        replay.report(hostStep: elapsed - 880)
+        replay.choose(.dictate)
+        #expect(replay.actions == (elapsed < 990 ? [] : [.dictate]))
     }
     let slow = Replay()
-    for _ in 0..<4 { slow.report(hostStep: 135) }
-    slow.taps(2)  // Host advanced 540 ms, transmitter only 440 ms.
+    for _ in 0..<8 { slow.report(hostStep: 125) }
+    slow.taps(2)  // Host advanced 1000 ms, transmitter only 880 ms.
     #expect(slow.actions.isEmpty && slow.checks == 0)
 }
 
-@MainActor @Test func everyReconnectCutInATripleIsSafe() {
-    for (pace, firstTick) in [(Pace.fast, 4), (.normal, 5), (.relaxed, 7)] {
-        for a in 2..<firstTick {
-            for b in 2...firstTick {
-                let presses = [firstTick, firstTick + a, firstTick + a + b]
-                for cut in 0...presses[2] + 1 {
-                    let replay = Replay(pace)
-                    for tick in 0...presses[2] + 10 {
-                        if tick == cut { replay.reconnect() }
-                        replay.report(presses.contains(tick))
-                    }
-                    #expect(replay.actions == (cut == 0 ? [.undo] : []))
+@MainActor @Test func everyReconnectCutInASelectionIsSafe() {
+    for pace in Pace.allCases {
+        for gap in 2...((BeatTiming(pace: pace, bluetoothDelay: 550).duration + 550) / 110) {
+            for cut in 0...gap + 2 {
+                let replay = Replay(pace)
+                replay.idle(14)
+                for tick in 0...gap + 28 {
+                    if tick == cut { replay.reconnect() }
+                    replay.report(tick == 0 || tick == gap)
                 }
+                #expect(replay.actions.isEmpty)
             }
         }
     }
 }
 
-@MainActor @Test func firstTripleThroughPacketDecoder() {
+@MainActor @Test func firstSendThroughPacketDecoder() {
     // A single missing frame or a whole lost report must never produce Send.
     for version in 0...2 {
-        let stream = "00000100100100000000".flatMap { report($0 == "1", version: version) }
+        let stream = (0...46).flatMap { report($0 == 9 || $0 == 41, version: version) }
         let bytes = packets(stream, group: 1)
         let packet = 132
         for lost in [0, 1, 22] {
-            for start in 0...11 {
+            for start in 0...43 {
                 var radio = Radio()
                 let replay = Replay()
                 for index in stream.indices {
@@ -173,8 +177,8 @@ import Testing
                         replay.receive(event, at: index * 5 - 105)
                     }
                 }
-                if lost == 0 { #expect(replay.actions == [.undo]) }
-                #expect(!replay.actions.contains(.send))
+                let expected: [TapAction] = lost == 0 ? [.send] : []
+                #expect(replay.actions == expected)
             }
         }
     }
@@ -205,7 +209,7 @@ private enum Transition: CaseIterable {
     }
 
     func interruptedTriple(_ next: Pace, _ transition: Transition, second: Int, gap: Int, jitter: [Int]) {
-        idle(10)
+        idle(14)
         let start = host
         report(true)
         host = start
@@ -226,15 +230,15 @@ func changingPaceDuringAnInterruptedTripleCannotSend(before: Pace, after: Pace) 
         [0, -100, -150, -50], [0, 160, 80],
     ]
     let tick = Clicks.reportMS
-    for second in 2...(max(before.reportWindow, after.reportWindow) / tick) {
-        for gap in 2...(after.reportWindow / tick + 1) {
+    for second in 2...(max(before.rawValue, after.rawValue) / tick) {
+        for gap in 2...((BeatTiming(pace: after, bluetoothDelay: 550).duration + 550) / tick + 1) {
             for jitter in patterns {
                 for transition in Transition.allCases {
                     let replay = Replay(before)
                     replay.interruptedTriple(after, transition, second: second, gap: gap, jitter: jitter)
                     #expect(!replay.actions.contains(.send), "\(transition), taps \(second) + \(gap), \(jitter)")
-                    replay.idle(10)
-                    replay.taps(1)
+                    replay.idle(30)
+                    replay.choose(.dictate)
                     #expect(replay.actions.last == .dictate)
                 }
             }
@@ -248,7 +252,7 @@ func changingPaceDuringAnInterruptedTripleCannotSend(before: Pace, after: Pace) 
 func resetPreservesRadioRejection(before: Pace, after: Pace) {
     for lost in [false, true] {
         let replay = Replay(before)
-        replay.idle(10)
+        replay.idle(14)
         replay.report(true)
         if lost { replay.gap() } else { replay.report(true) }
         replay.changePace(after, during: .pace)
@@ -256,7 +260,7 @@ func resetPreservesRadioRejection(before: Pace, after: Pace) {
         replay.taps(2)
         #expect(replay.actions.isEmpty)
         #expect(replay.checks == 1)
-        replay.taps(1)
+        replay.choose(.dictate)
         #expect(replay.actions == [.dictate])
     }
 }

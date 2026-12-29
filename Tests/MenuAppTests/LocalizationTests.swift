@@ -81,7 +81,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
     #expect(recipe.components(separatedBy: "--open-on-first-install").count == 2)
 }
 
-@Test func updateAndRepairLinksFollowTheInterfaceLanguage() {
+@MainActor @Test func updateAndRepairLinksFollowTheInterfaceLanguage() {
     for (language, page) in guides {
         #expect(ProjectLinks.guide(language).absoluteString == ProjectLinks.repository + page)
     }
@@ -89,4 +89,36 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
     #expect(ProjectLinks.guide("de") == ProjectLinks.guide("en"))
     #expect(ProjectLinks.migrate.fragment == "install")
     #expect(ProjectLinks.repair.fragment == "repair")
+}
+
+@MainActor @Test func languageOverrideRestoresAndResetsWithoutChangingSystemPreferences() throws {
+    let domain = "language.test." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let resources = try #require(Bundle(url: resources))
+    let language = AppLanguage(defaults: defaults, resources: resources)
+    let original = language.code
+    #expect(language.choice == .system)
+    #expect(Set(AppLanguage.Choice.allCases.dropFirst().map(\.rawValue)) == Set(guides.keys))
+    for choice in AppLanguage.Choice.allCases where choice != .system {
+        language.choice = choice
+        let restored = AppLanguage(defaults: defaults, resources: resources)
+        let expected = try table(choice.rawValue)
+        for instance in [language, restored] {
+            #expect(instance.choice == choice)
+            #expect(instance.locale.identifier == choice.rawValue)
+            #expect(ProjectLinks.guide(instance.code).absoluteString == ProjectLinks.repository + (guides[choice.rawValue] ?? ""))
+            for key in ["设备", "界面语言", "跟随系统", "听写", "校准…", "配置 Codex", "软件更新", "已暂停"] {
+                #expect(instance.bundle.localizedString(forKey: key, value: nil, table: nil) == expected[key])
+            }
+            let translated = String(localized: "请选择「\(String("test"))」", bundle: instance.bundle, locale: instance.locale)
+            #expect(translated == expected["请选择「%@」"]?.replacingOccurrences(of: "%@", with: "test"))
+        }
+    }
+    #expect(defaults.persistentDomain(forName: domain)?["AppleLanguages"] == nil)
+    language.choice = .system
+    #expect(language.code == original)
+    #expect(defaults.persistentDomain(forName: domain)?["interfaceLanguage"] == nil)
+    defaults.set("unknown", forKey: "interfaceLanguage")
+    #expect(AppLanguage(defaults: defaults, resources: resources).choice == .system)
 }

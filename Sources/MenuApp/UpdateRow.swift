@@ -16,7 +16,7 @@ struct UpdateRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                         .layoutPriority(-1)
-                        .accessibilityLabel(String(localized: "版本 \(update.releaseVersion.description)，查看发行说明"))
+                        .accessibilityLabel(localized("版本 \(update.releaseVersion.description)，查看发行说明"))
                         .help("查看发行说明")
                 }
                 switch update.phase {
@@ -42,7 +42,7 @@ struct UpdateRow: View {
                     if error == .tools {
                         Link("检查命令行工具", destination: ProjectLinks.migrate)
                     } else {
-                        Text(NSLocalizedString(error.rawValue, comment: "Update error")).foregroundStyle(.secondary)
+                        Text(localizedKey(error.rawValue)).foregroundStyle(.secondary)
                     }
                     Button("重试") {
                         if update.candidate == nil || [.pending, .manifest, .offline].contains(error) {

@@ -20,26 +20,26 @@ import RemoteCore
         fired.append(action)
     }
     control.canSend = { true }  // Synthetic clicks never take a real snapshot.
-    for index in 1...3 {
+    for index in 1...2 {
         control.previewTap()
         control.receive(.button(pressed: false, milliseconds: index * 110), arrived: uptimeMS())
-        try await Task.sleep(for: .milliseconds(124))
+        try await Task.sleep(for: .milliseconds(index == 1 ? 1400 : 250))
     }
-    try await Task.sleep(for: .milliseconds(360))
     #expect(fired == [.undo])
 }
 
-@MainActor @Test func usbCancelWhileAwaitingThirdTap() async throws {
+@MainActor @Test func usbCancelDuringSendConfirmation() async throws {
     let control = Interaction()
     var fired = false
     control.onResult = { _, _ in fired = true }
-    for _ in 0..<2 {
-        control.usb(true, at: uptimeMS())
-        control.usb(false, at: uptimeMS())
-        try await Task.sleep(for: .milliseconds(142))
-    }
+    control.usb(true, at: uptimeMS())
+    control.usb(false, at: uptimeMS())
+    try await Task.sleep(for: .milliseconds(2030))
+    control.usb(true, at: uptimeMS())
+    control.usb(false, at: uptimeMS())
+    #expect(control.isPending)
     control.cancel()
-    try await Task.sleep(for: .milliseconds(580))
+    try await Task.sleep(for: .milliseconds(1050))
     #expect(!fired)
 }
 
@@ -54,9 +54,9 @@ import RemoteCore
     for _ in 0..<2 {
         control.usb(true, at: uptimeMS())
         control.usb(false, at: uptimeMS())
-        try await Task.sleep(for: .milliseconds(112))
+        try await Task.sleep(for: .milliseconds(630))
     }
-    try await Task.sleep(for: .milliseconds(550))
+    try await Task.sleep(for: .milliseconds(1050))
     #expect(fired.isEmpty)
 }
 
@@ -64,7 +64,7 @@ import RemoteCore
     let control = Interaction()
     var fired: [TapAction] = []
     control.onResult = { action, _ in fired.append(action) }
-    for (index, bit) in "010010000000".enumerated() {
+    for (index, bit) in "01000000000000000000100000".enumerated() {
         let signal = Radio.Signal.button(pressed: bit == "1", milliseconds: 110 * (index + 1))
         control.receive(signal, arrived: uptimeMS() - (index == 5 ? 300 : 0))
     }
@@ -76,7 +76,7 @@ import RemoteCore
     var fired: [TapAction] = []
     control.onResult = { gesture, _ in fired.append(gesture) }
     control.reset(.normal, changedDevice: true)
-    for (index, bit) in "010010000000".enumerated() {
+    for (index, bit) in "01000000000000000000100000".enumerated() {
         let signal = Radio.Signal.button(pressed: bit == "1", milliseconds: 110 * (index + 1))
         control.receive(signal, arrived: uptimeMS())
     }
@@ -87,7 +87,7 @@ import RemoteCore
     let control = Interaction()
     var fired: [TapAction] = []
     control.onResult = { gesture, _ in fired.append(gesture) }
-    for (index, bit) in "100100100000000".enumerated() {
+    for (index, bit) in "100001000000000000000000100000".enumerated() {
         // The radio clock may have been running for minutes before the app
         // became active. Don't compare it directly to the host's uptime.
         let signal = Radio.Signal.button(pressed: bit == "1", milliseconds: 400_000 + 110 * index)
@@ -139,9 +139,8 @@ import RemoteCore
     #expect(hub.status == "已暂停")
     #expect(hub.hint == nil)
     #expect(!hub.showUSB && !hub.showTransmitterPicker)
-    let height = hub.settingsSize.height
     hub.preference = .usb
-    #expect(hub.showUSB && hub.settingsSize.height > height)
+    #expect(hub.showUSB)
     hub.section = .shortcuts
     hub.editing = .send
     hub.section = .practice
@@ -157,10 +156,10 @@ import RemoteCore
     let control = Interaction()
     var results = [TapAction]()
     control.onResult = { action, _ in results.append(action) }
-    // Every report is logically valid, but a half-second sequence arrived
+    // Every report is logically valid, but a two-second sequence arrived
     // in one scheduler turn. Do not replay the past as a fresh double.
     let stamp = uptimeMS()
-    for (index, bit) in "0100100000000".enumerated() {
+    for (index, bit) in "01000000000000000000100000".enumerated() {
         control.receive(.button(pressed:bit == "1",milliseconds:110*(index+1)),arrived:stamp)
     }
     #expect(results.isEmpty)
@@ -214,7 +213,7 @@ import RemoteCore
         }
         try await Task.sleep(for: .milliseconds(200))
     }
-    try await Task.sleep(for: .milliseconds(360))
+    try await Task.sleep(for: .milliseconds(920))
     #expect(actions.isEmpty)
     #expect(!control.isPending)
 }

@@ -50,7 +50,7 @@ private func prepare(_ bits: String) async -> Data {
         case .stalled, .audioError: Issue.record("Unexpected stream interruption")
         }
     }
-    let bits = "01000000100100000001001001000000"
+    let bits = (0...87).map { [1, 15, 21, 53, 59, 81].contains($0) ? "1" : "0" }.joined()
     let source = await prepare(bits)
     let packetSize = 5 * 125 + 7
     let start = ContinuousClock.now
@@ -129,12 +129,12 @@ private func prepare(_ bits: String) async -> Data {
             Issue.record("Unexpected stream interruption")
         }
     }
-    let bits = "010010010000000"
+    let bits = "01000000000000100000"
     // Preserve sequence numbers while only the consumer changes.
     let source = await prepare(String(repeating: bits, count: 4))
     let width = source.count / 4
     func feed(_ index: Int) async throws {
-        // Keep the five-frame wire packets intact. Sending all 1.65 seconds
+        // Keep the five-frame wire packets intact. Sending all 2.2 seconds
         // at once can age the very first sample past the writer's 120 ms
         // cutoff before the decoder finishes on an instrumented runner.
         let packetSize = 5 * 125 + 7

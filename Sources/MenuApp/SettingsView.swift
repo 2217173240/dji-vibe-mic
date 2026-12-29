@@ -12,23 +12,62 @@ extension Hub {
     var showTransmitterPicker: Bool {
         preference != .usb && (transmitters.count > 1 || !transmitter.isEmpty || radioState == .ambiguous)
     }
-    var settingsSize: NSSize {
-        let height: CGFloat =
-            switch section {
-            case .device:
-                // A paused connection has no status footer. USB-only replaces
-                // the Bluetooth row instead of adding a second connection.
-                (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
-                    + (showTransmitterPicker ? 42 : 0) - (showsShortcutAccess ? 0 : 42)
-            case .shortcuts: 464
-            case .practice: 424
+}
+
+private struct SettingsLabel: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 0) {
+            configuration.label.font(.body)
+            Spacer(minLength: 8)
+            configuration.content
+        }
+    }
+}
+
+/// A grouped Form embeds a scroll view even when every row fits. These short
+/// settings panes use their intrinsic height, including wrapped footers.
+private struct SettingsGroups<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(sections: content) { section in
+                VStack(alignment: .leading, spacing: 10) {
+                    if !section.header.isEmpty {
+                        section.header.font(.headline).padding(.horizontal, 10)
+                    }
+                    VStack(spacing: 0) {
+                        ForEach(section.content) { row in
+                            if row.id != section.content.first?.id { Divider() }
+                            row.frame(maxWidth: .infinity, minHeight: 39, alignment: .leading)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .background(.background.secondary, in: .rect(cornerRadius: 12))
+                    if !section.footer.isEmpty {
+                        section.footer
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 10)
+                    }
+                }
             }
-        return NSSize(width: 480, height: height)
+        }
+        .labeledContentStyle(SettingsLabel())
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
     }
 }
 
 struct SettingsView: View {
     @Bindable var hub: Hub
+    nonisolated private struct Layout: Equatable, Sendable {
+        let title: String
+        let size: CGSize
+    }
+
     var updateWindow: (String, NSSize) -> Void = { _, _ in }
 
     var body: some View {
@@ -42,26 +81,35 @@ struct SettingsView: View {
                 case .device: Devices(hub: hub)
                 case .shortcuts: Shortcuts(hub: hub)
                 case .practice:
-                    ScrollView {
-                        Practice(hub: hub).frame(maxWidth: .infinity).padding(.bottom, 18)
+                    if let session = hub.calibration {
+                        CalibrationPane(hub: hub, session: session)
+                    } else {
+                        ScrollView {
+                            Practice(hub: hub).frame(maxWidth: .infinity).padding(.bottom, 18)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
                     }
-                    .scrollBounceBehavior(.basedOnSize)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(width: hub.settingsSize.width, height: hub.settingsSize.height)
-        .onChange(of: hub.settingsSize, initial: true) { _, size in
-            updateWindow(hub.section.title, size)
+        .onChange(of: AppLanguage.shared.choice) { hub.refreshGuideLanguage() }
+        .frame(width: 480, height: hub.section == .practice ? 424 : nil, alignment: .top)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: Layout.self) { [title = hub.section.title] proxy in
+            Layout(title: title, size: proxy.size)
+        } action: { layout in
+            updateWindow(layout.title, layout.size)
         }
         .alert(item: $hub.notice) { issue in
             Alert(title: Text(issue.title), message: Text(issue.detail), dismissButton: .default(Text("好")))
         }
+        .environment(\.locale, AppLanguage.shared.locale)
     }
 }
 
 private struct Devices: View {
     @Bindable var hub: Hub
+    @Bindable private var language = AppLanguage.shared
 
     @ViewBuilder private var bluetoothRow: some View {
         LabeledContent("蓝牙") {
@@ -94,13 +142,14 @@ private struct Devices: View {
     }
 
     var body: some View {
-        Form {
+        SettingsGroups {
             Section {
                 Picker("连接方式", selection: $hub.preference) {
                     Text("蓝牙优先").tag(Preference.automatic)
                     Text("仅蓝牙").tag(Preference.bluetooth)
                     Text("仅 USB").tag(Preference.usb)
                 }
+                .buttonStyle(.borderless)
                 if hub.preference != .usb {
                     if hub.showTransmitterPicker {
                         Picker("发射器", selection: $hub.transmitter) {
@@ -112,14 +161,17 @@ private struct Devices: View {
                             }
                             ForEach(hub.transmitters) { Text($0.name).tag($0.id) }
                         }
+                        .buttonStyle(.borderless)
                     }
                     bluetoothRow
                 }
                 if hub.showUSB {
                     LabeledContent("USB 接收器") {
                         if hub.paused && hub.preference == .usb {
-                            Text("已暂停").foregroundStyle(.secondary)
-                            Button("启动监听") { hub.paused = false }
+                            HStack(spacing: 9) {
+                                Text("已暂停").foregroundStyle(.secondary)
+                                Button("启动监听") { hub.paused = false }
+                            }
                         } else if let issue = hub.usbConnectionIssue {
                             Text(issue).foregroundStyle(.secondary)
                         } else if !hub.usbAttached {
@@ -129,7 +181,7 @@ private struct Devices: View {
                         } else if hub.usbState == .busy {
                             Button("重试连接") { hub.reconnect() }
                         } else {
-                            Text(hub.link == .usb ? String(localized: "已连接") : String(localized: "已接入"))
+                            Text(hub.link == .usb ? localized("已连接") : localized("已接入"))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -147,7 +199,7 @@ private struct Devices: View {
                 }
             } footer: {
                 if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
-                    Text(hint).fixedSize(horizontal: false, vertical: true)
+                    Text(hint)
                 }
             }
             Section {
@@ -186,19 +238,23 @@ private struct Devices: View {
                         }
                     }
                 }
-                Toggle("登录时打开", isOn: $hub.openAtLogin)
+                Picker("界面语言", selection: $language.choice) {
+                    ForEach(AppLanguage.Choice.allCases, id: \.self) { option in
+                        Text(verbatim: option.name).tag(option)
+                    }
+                }
+                .buttonStyle(.borderless)
+                Toggle("登录时打开", isOn: $hub.openAtLogin).controlSize(.mini)
                 UpdateRow(hub: hub)
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {
                     Text("更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。")
                 } else {
-                    Text(hub.audioHint).fixedSize(horizontal: false, vertical: true)
+                    Text(hub.audioHint)
                 }
             }
         }
-        .formStyle(.grouped)
         .toggleStyle(.switch)
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 
@@ -211,13 +267,52 @@ private struct Granted: View {
     }
 }
 
+private struct BeatPalette: View {
+    @Binding var selection: BeatTint
+
+    var body: some View {
+        HStack(spacing: 3) {
+            // Retain a previously chosen custom color until a preset is selected.
+            if !BeatTint.presets.contains(where: { $0.tint == selection }) {
+                swatch(selection, label: "已存颜色")
+            }
+            ForEach(BeatTint.presets, id: \.tint.rgb) { item in
+                swatch(item.tint, label: item.label)
+            }
+        }
+    }
+
+    private func swatch(_ tint: BeatTint, label: LocalizedStringKey) -> some View {
+        let selected = tint == selection
+        return Button { selection = tint } label: {
+            Circle()
+                .fill(tint.color)
+                .overlay(Circle().strokeBorder(.primary.opacity(0.18), lineWidth: 0.5))
+                .frame(width: 20, height: 20)
+                .overlay {
+                    if selected {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(tint.foreground)
+                    }
+                }
+                .frame(width: 26, height: 28)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 private struct Shortcuts: View {
     @Bindable var hub: Hub
 
     var body: some View {
-        Form {
+        SettingsGroups {
             Section {
-                ForEach(TapAction.allCases, id: \.self) { gesture in
+                ForEach(TapAction.sequence, id: \.self) { gesture in
                     HStack {
                         ActionLabel(gesture: gesture)
                         Spacer()
@@ -233,38 +328,51 @@ private struct Shortcuts: View {
                                 Keycaps(shortcut: hub.bindings[gesture]).padding(.vertical, 4)
                             }
                         }
-                        .accessibilityLabel(String(localized: "更改\(gesture.label)\(gesture.name)快捷键"))
+                        .accessibilityLabel(localized("更改\(gesture.label)\(gesture.name)快捷键"))
                         .accessibilityValue(
                             hub.editing == gesture
-                                ? String(localized: "请按下快捷键，按 Esc 取消") : hub.bindings[gesture].spoken
+                                ? localized("请按下快捷键，按 Esc 取消") : hub.bindings[gesture].spoken
                         )
                         .help("点击录入，Esc 取消")
                         .buttonStyle(.plain)
                     }
-                    .frame(minHeight: 34)
+                    .frame(minHeight: 54)
                 }
             } header: {
                 Text("配对键")
             } footer: {
-                if let issue = hub.shortcutIssue {
-                    Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(.primary)
-                } else if hub.editing != nil {
-                    Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
-                } else {
+                // Keep the full hint in the layout while recording or reporting an error.
+                ZStack(alignment: .topLeading) {
+                    let showHint = hub.editing == nil && hub.shortcutIssue == nil
                     Text(
-                        String(
-                            localized:
-                                "点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
+                        localized(
+                            "点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
                     )
-                    .fixedSize(horizontal: false, vertical: true)
+                    .opacity(showHint ? 1 : 0)
+                    .accessibilityHidden(!showHint)
+                    if let issue = hub.shortcutIssue {
+                        Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(.primary)
+                    } else if hub.editing != nil {
+                        Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
+                    }
                 }
             }
             Section {
-                Picker("连击间隔", selection: $hub.pace) {
-                    Text("快 · 320 ms").tag(Pace.fast)
-                    Text("标准 · 400 ms").tag(Pace.normal)
-                    Text("慢 · 600 ms").tag(Pace.relaxed)
+                LabeledContent("高亮颜色") {
+                    BeatPalette(selection: $hub.beatTint)
                 }
+                Picker("每拍时长", selection: $hub.pace) {
+                    if hub.usesBluetoothTiming {
+                        Text("快 · 750 ms").tag(Pace.fast)
+                        Text("标准 · 850 ms").tag(Pace.normal)
+                        Text("慢 · 1000 ms").tag(Pace.relaxed)
+                    } else {
+                        Text("快 · 400 ms").tag(Pace.fast)
+                        Text("标准 · 500 ms").tag(Pace.normal)
+                        Text("慢 · 650 ms").tag(Pace.relaxed)
+                    }
+                }
+                .buttonStyle(.borderless)
                 HStack {
                     Button("恢复默认快捷键") { hub.resetBindings() }
                         .disabled(hub.bindings == Bindings() || hub.editing != nil)
@@ -272,12 +380,9 @@ private struct Shortcuts: View {
                     Button("试按…") { hub.section = .practice }
                 }
             } footer: {
-                Text("双击后会多等 110 毫秒，给第三击留出时间。听写结束后，等文字出现再双击发送。")
-                    .fixedSize(horizontal: false, vertical: true)
+                Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
             }
         }
-        .formStyle(.grouped)
-        .scrollBounceBehavior(.basedOnSize)
         .background(KeyRecorder(hub: hub, recording: hub.editing))
         .onChange(of: hub.shortcutIssue) { _, issue in
             if let issue { AccessibilityNotification.Announcement(issue).post() }
@@ -294,37 +399,125 @@ private struct Practice: View {
                 PracticeMic(count: hub.taps) { hub.tap() }
             }
 
-            HStack(spacing: 16) {
-                ForEach(TapAction.allCases, id: \.self) { gesture in
-                    let selected = (hub.taps > 0 ? hub.taps : hub.result?.rawValue) == gesture.rawValue
-                    VStack(spacing: 8) {
-                        Dots(count: gesture.rawValue, highlighted: selected)
-                        Text(gesture.label + " · " + gesture.name).fontWeight(.medium)
-                        Keycaps(shortcut: hub.bindings[gesture])
-                    }
-                    .padding(.vertical, 12)
-                    .frame(width: 122)
-                    .background(selected ? Color.accentColor.opacity(0.09) : .clear, in: .rect(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(selected ? Color.accentColor : .clear))
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(selected ? [.isSelected] : [])
-                }
-            }
-            .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
-            .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
+            PracticeCards(hub: hub, result: hub.result)
+                .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
+                .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
             if hub.stream != nil {
                 ProgressView(value: Double(hub.previewLevel))
                     .frame(width: 130).tint(.green)
                     .accessibilityLabel("听写麦克风电平")
             }
-            Button("结束试按") { hub.section = .shortcuts }
-                .controlSize(.large)
+            HStack(spacing: 12) {
+                if hub.calibratedDelay != nil {
+                    Button("重新校准…") { hub.beginCalibration() }
+                        .disabled(!hub.canCalibrate)
+                } else {
+                    Button("校准…") { hub.beginCalibration() }
+                        .disabled(!hub.canCalibrate)
+                        .help("用蓝牙直连发射器后，校准配对键的响应时间。")
+                }
+                Button("结束试按") { hub.section = .shortcuts }
+            }
+            .controlSize(.large)
         }
         .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
-                AccessibilityNotification.Announcement(String(localized: "识别为\(result.label)，\(result.name)")).post()
+                AccessibilityNotification.Announcement(localized("识别为\(result.label)，\(result.name)")).post()
             }
         }
+    }
+}
+
+private struct PracticeCards: View {
+    let hub: Hub
+    let result: TapAction?
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(TapAction.sequence, id: \.self) { gesture in
+                let selected = result == gesture
+                VStack(spacing: 8) {
+                    Image(systemName: gesture.symbol).foregroundStyle(selected ? Color.accentColor : .secondary).accessibilityHidden(true)
+                    Text(gesture.label + " · " + gesture.name).fontWeight(.medium)
+                    Keycaps(shortcut: hub.bindings[gesture])
+                }
+                .padding(.vertical, 12)
+                .frame(width: 122)
+                .background(selected ? Color.accentColor.opacity(0.09) : .clear, in: .rect(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(selected ? Color.accentColor : .clear))
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+        }
+    }
+}
+
+struct CalibrationPane: View {
+    let hub: Hub
+    let session: Calibration
+
+    private var title: String {
+        switch session.phase {
+        case .complete: return localized("校准完成")
+        case .failed: return localized("未能确认节奏")
+        case .resting:
+            if session.round == 0 { return localized("准备校准") }
+            if let action = session.recognized { return localized("识别为「\(action.name)」") }
+            return localized("已记录")
+        case .ready, .active:
+            if let action = session.target { return localized("请选择「\(action.name)」") }
+            return localized("只唤醒，不确认")
+        }
+    }
+
+    private var hint: String {
+        switch session.phase {
+        case .complete: localized("此节奏将用于当前发射器的试按和正式操作。")
+        case .failed: localized("原设置未变。请保持连接，按提示重试。")
+        case .resting: localized("等下一条提示再按。校准期间不会发出快捷键。")
+        case .ready, .active:
+            session.target == nil
+                ? localized("短按一次配对键，等选择条自行消失。")
+                : localized("短按配对键唤醒，目标亮起时再短按一次。")
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ProgressView(value: Double(session.phase == .complete ? 7 : session.round), total: 7)
+                .frame(width: 168)
+                .accessibilityLabel("校准进度")
+            Spacer(minLength: 0)
+            Text(title).font(.title2.weight(.semibold))
+            Text(hint).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .frame(width: 390, height: 36)
+            // Reserve the slot between rounds so neither cue nor controls move.
+            ZStack {
+                if let beat = session.beat {
+                    BeatAnimation(beat: beat, tint: hub.beatTint)
+                        .scaleEffect(1.5)
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(width: 168, height: 45)
+            PracticeCards(hub: hub, result: session.recognized)
+            Spacer(minLength: 0)
+            HStack(spacing: 12) {
+                if hub.calibratedDelay != nil {
+                    Button("恢复默认节奏") { hub.resetCalibration() }
+                }
+                Button("取消") { hub.cancelCalibration() }.keyboardShortcut(.cancelAction)
+                if session.phase == .failed {
+                    Button("重试") { hub.beginCalibration() }.buttonStyle(.borderedProminent)
+                } else if session.phase == .complete {
+                    Button("使用此节奏") { hub.applyCalibration() }.buttonStyle(.borderedProminent)
+                }
+            }
+            .controlSize(.large)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: title) { _, message in AccessibilityNotification.Announcement(message).post() }
     }
 }

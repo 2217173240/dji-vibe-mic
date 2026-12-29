@@ -14,13 +14,15 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
+**New in 0.4.0** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel. The film above shows the earlier multi-press controls.
+
 | Button | Shortcut | Action |
 | --- | --- | --- |
-| Single press | ⌃⌥D | Start dictation. Press again to stop. |
-| Double press | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
-| Triple press | ⌘Z | Undo the editor’s last operation. |
+| Beat 1 | ⌃⌥D | Start or stop dictation. |
+| Beat 2 | ⌘Z | Undo the editor’s last operation. |
+| Beat 3 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 
-**The first-generation transmitter and USB receiver still need hardware testing.** Use one first-generation transmitter with its LED enabled. Press its linking button three times in Practice and check for Undo before testing in a blank document. A completely missing press can turn a triple into Send.
+**A rapid double press can disconnect Bluetooth on a first-generation transmitter.** If its LED starts flashing green, stop and [reconnect](#setup).
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
@@ -49,11 +51,21 @@ To migrate a previous local build, stop dictation and use the same install comma
 <a id="setup"></a>
 ## First use
 
-The interface follows your macOS language preference and supports English, Simplified Chinese, Japanese and Korean. In every language, the virtual input appears in audio device lists as **听写麦克风**.
+Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. The audio device is always named **听写麦克风**.
 
-1. If **Device** shows **Start Listening**, click it. Take out one transmitter and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
-2. In **Practice**, release the button fully between presses. Start about 0.3 seconds apart. You can also click the 3D mic without hardware. Watch the side button and action cards. Practice sends no shortcuts.
-3. Leave **Practice**. Once a transmitter or receiver connects, **Accessibility** appears under **Device**. Grant access when you want the physical button to send shortcuts. Close the menu and check that **Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
+1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
+2. Try the pairing button or the 3D mic in **Practice**. Release fully, then press near the middle of a highlight. The first beat starts at 550 ms. The gaps cancel the selection. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Practice sends no shortcuts.
+3. For a direct Bluetooth connection, choose **Practice → Calibrate…**. Select the requested action six times at your natural pace. On the final prompt, press once and let the selector disappear. Click **Use This Timing** to save it for this transmitter and beat length. Calibration sends no shortcuts. Try all three actions in Practice before sending anything.
+4. Leave **Practice**. Once a transmitter or receiver connects, **Accessibility** appears under **Device**. Grant access when you want the physical button to send shortcuts. Close the menu and check that **Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
+
+<details>
+<summary>Bluetooth calibration preview with simulated button reports</summary>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Calibration-dark.png"><img src="Docs/Screenshots/en/Calibration.png" width="420" alt="Bluetooth calibration preview with simulated button reports"></picture>
+</p>
+
+</details>
 
 <a id="codex"></a>
 ### Set up Codex
@@ -67,7 +79,7 @@ Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Co
 1. Under **General → Microphone**, select **听写麦克风 (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
 
-In dji-vibe-mic, check that **Shortcuts → Single · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
+In dji-vibe-mic, check that **Shortcuts → Beat 1 · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
 
 <details>
 <summary>See both settings in the Chinese interface</summary>
@@ -82,7 +94,7 @@ In dji-vibe-mic, check that **Shortcuts → Single · Dictate** also shows **⌃
 
 In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃⌥D** again. Once the text appears, click the Codex prompt and try the same sequence with the pairing button.
 
-Press once, speak, then press once more. Wait for the text before adding another passage. Triple-press to undo. Double-press only when you’re ready to send. The editor decides how much to undo. dji-vibe-mic cannot read the text or detect when dictation finishes.
+Choose Dictate to start and again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when dictation finishes.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>
@@ -90,8 +102,8 @@ Press once, speak, then press once more. Wait for the text before adding another
 
 <table><tr>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Device-dark.png"><img src="Docs/Screenshots/en/Device.png" width="320" alt="Device, permissions, dictation input and updates"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Shortcuts-dark.png"><img src="Docs/Screenshots/en/Shortcuts.png" width="320" alt="Shortcut mappings and timing"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Practice-dark.png"><img src="Docs/Screenshots/en/Practice.png" width="320" alt="Three taps on the 3D transmitter highlight Undo"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Shortcuts-dark.png"><img src="Docs/Screenshots/en/Shortcuts.png" width="320" alt="Shortcut mappings, highlight colors and beat length"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Practice-dark.png"><img src="Docs/Screenshots/en/Practice.png" width="320" alt="Practice with the 3D transmitter"></picture></td>
 </tr></table>
 
 These native screenshots follow your GitHub theme. They show the paused menu, the Device tab before a mic connects and a practice gesture. The connection state, hardware animation and Codex conversation in the film are illustrative.

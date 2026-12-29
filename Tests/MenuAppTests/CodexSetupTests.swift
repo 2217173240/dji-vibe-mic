@@ -3,7 +3,7 @@ import RemoteCore
 import Testing
 @testable import MenuApp
 
-@Test func setupUsesOnlyTheSettingsHomepage() {
+@MainActor @Test func setupUsesOnlyTheSettingsHomepage() {
     #expect(CodexSetup.settings.absoluteString == "codex://settings")
     #expect(CodexSetup.bundleID == "com.openai.codex")
     #expect(ProjectLinks.codex.fragment == "codex")

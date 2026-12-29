@@ -13,7 +13,7 @@ for lang in zh-Hans en ja ko; do
     esac
     build/Products.noindex/PanelPreview.app/Contents/MacOS/dji-vibe-mic \
         -AppleLanguages "($lang)" -AppleLocale "$region" --snapshots "$folder"
-    for page in Menu Device Shortcuts Practice Guide; do
+    for page in Menu Device Shortcuts Practice Calibration Guide; do
         test -s "$folder/$page.png" && test -s "$folder/$page-dark.png" || exit 1
     done
 done

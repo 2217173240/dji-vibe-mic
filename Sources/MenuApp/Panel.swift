@@ -12,12 +12,12 @@ struct Panel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(TapAction.allCases, id: \.self) { gesture in
+            ForEach(TapAction.sequence, id: \.self) { gesture in
                 Button {
                     show(.shortcuts)
                 } label: {
                     HStack(spacing: 8) {
-                        ActionLabel(gesture: gesture, highlighted: hub.taps == gesture.rawValue)
+                        ActionLabel(gesture: gesture)
                         Spacer(minLength: 4)
                         Keycaps(shortcut: hub.bindings[gesture])
                     }
@@ -26,7 +26,7 @@ struct Panel: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(HoverStyle())
-                .help(String(localized: "更改\(gesture.label)快捷键"))
+                .help(localized("更改\(gesture.label)快捷键"))
             }
             Divider().padding(.horizontal, 6).padding(.vertical, 5)
             HStack(spacing: 4) {
@@ -37,8 +37,8 @@ struct Panel: View {
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 28, height: 28)
                 }
-                .help(hub.paused ? String(localized: "启动监听") : String(localized: "暂停监听"))
-                .accessibilityLabel(hub.paused ? String(localized: "启动监听") : String(localized: "暂停监听"))
+                .help(hub.paused ? localized("启动监听") : localized("暂停监听"))
+                .accessibilityLabel(hub.paused ? localized("启动监听") : localized("暂停监听"))
                 Button {
                     show(.device)
                 } label: {
@@ -49,7 +49,7 @@ struct Panel: View {
                 }
                 .accessibilityLabel("设备设置")
                 .accessibilityValue(hub.status)
-                .help(hub.hint ?? String(localized: "设备设置"))
+                .help(hub.hint ?? localized("设备设置"))
                 Spacer(minLength: 8)
                 Button {
                     show(hub.section)
@@ -75,7 +75,7 @@ struct Panel: View {
         .frame(minWidth: 236)
         .fixedSize()
         .background(PanelWindow(hub: hub))
-        .onAppear {
+        .onAppear { [hub] in
             hub.menuChanged()
             // SwiftUI may attach the window after the first onAppear. Sample
             // once, before the pointer can move down into the panel.

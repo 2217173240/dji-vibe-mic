@@ -21,25 +21,11 @@ struct Keycaps: View {
     }
 }
 
-struct Dots: View {
-    let count: Int
-    var highlighted = false
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<count, id: \.self) { _ in Circle().frame(width: 5, height: 5) }
-        }
-        .foregroundStyle(highlighted ? Color.accentColor : .secondary)
-        .frame(width: 22)
-        .accessibilityHidden(true)
-    }
-}
-
 struct ActionLabel: View {
     let gesture: TapAction
-    var highlighted = false
     var body: some View {
         HStack(spacing: 9) {
-            Dots(count: gesture.rawValue, highlighted: highlighted)
+            Image(systemName: gesture.symbol).frame(width: 22).accessibilityHidden(true)
             Text(gesture.label).foregroundStyle(.secondary)
             Text(gesture.name).fontWeight(.medium)
         }

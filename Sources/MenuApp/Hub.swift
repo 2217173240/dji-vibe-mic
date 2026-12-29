@@ -9,16 +9,16 @@ import RemoteCore
 extension TapAction {
     var name: String {
         switch self {
-        case .dictate: String(localized: "听写")
-        case .send: String(localized: "发送")
-        case .undo: String(localized: "撤销")
+        case .dictate: localized("听写")
+        case .send: localized("发送")
+        case .undo: localized("撤销")
         }
     }
     var label: String {
         switch self {
-        case .dictate: String(localized: "单击")
-        case .send: String(localized: "双击")
-        case .undo: String(localized: "三击")
+        case .dictate: localized("第一拍")
+        case .send: localized("第三拍")
+        case .undo: localized("第二拍")
         }
     }
 
@@ -68,10 +68,16 @@ final class Hub {
             reconnect()
         }
     }
+    @ObservationIgnored var selectorVisible: () -> Bool = { true }
+    @ObservationIgnored var displayBeat: (Beat?) -> Void = { _ in }
+    var beatTint: BeatTint {
+        didSet { defaults.set(beatTint.rgb, forKey: "beatTint") }
+    }
     var pace: Pace {
         didSet {
             defaults.set(pace.rawValue, forKey: "pace")
             input.reset(pace)
+            loadCalibration()
         }
     }
     var paused: Bool = false {
@@ -102,11 +108,62 @@ final class Hub {
     }
     var notice: Notice?
     @ObservationIgnored weak var menuWindow: NSWindow?
+    @ObservationIgnored weak var settingsWindow: NSWindow?
     var menuVisible: Bool { menuWindow?.isVisible == true }
-    func menuChanged() { input.cancel() }
+    func menuChanged() {
+        cancelCalibration()
+        input.cancel()
+    }
+    private(set) var calibration: Calibration?
+    private(set) var calibratedDelay: Int?
+    @ObservationIgnored private var profile: CalibrationProfile?
+    @ObservationIgnored private var profileDevice: String?
+    var canCalibrate: Bool { practicing && link == .bluetooth && !paused && !suspended && !update.installing }
+
+    private func loadCalibration() {
+        cancelCalibration()
+        profileDevice = link == .bluetooth ? bluetooth.liveTransmitter : nil
+        profile = profileDevice.map { CalibrationProfile(transmitter: $0, pace: pace, defaults: defaults) }
+        calibratedDelay = profile?.load(defaults)
+        input.setBluetoothDelay(calibratedDelay ?? BeatTiming.defaultDelay)
+    }
+
+    func beginCalibration() {
+        guard canCalibrate, profile != nil, profileDevice == bluetooth.liveTransmitter else { return }
+        cancelCalibration()
+        input.reset(pace, changedDevice: true)
+        result = nil
+        calibration = Calibration(pace: pace) { [weak settingsWindow] in
+            guard let window = settingsWindow else { return false }
+            return window.isKeyWindow && window.isVisible && !window.isMiniaturized
+                && window.occlusionState.contains(.visible)
+        }
+    }
+
+    func cancelCalibration() {
+        guard let calibration else { return }
+        calibration.stop()
+        self.calibration = nil
+        input.reset(pace, changedDevice: true)
+    }
+
+    func applyCalibration() {
+        guard canCalibrate, let delay = calibration?.approvedDelay,
+              profileDevice == bluetooth.liveTransmitter else { return }
+        profile?.save(delay, in: defaults)
+        loadCalibration()
+    }
+
+    func resetCalibration() {
+        guard canCalibrate, profileDevice == bluetooth.liveTransmitter else { return }
+        profile?.save(nil, in: defaults)
+        loadCalibration()
+    }
+
     var practicing = false {
         didSet {
-            input.reset(pace)
+            cancelCalibration()
+            input.practicing = practicing
             result = nil
             previewLevel = 0
             writer.showMeter(practicing)
@@ -132,7 +189,7 @@ final class Hub {
     // These raw values are also stored by earlier releases. Only translate the title.
     enum Section: String, CaseIterable {
         case device = "设备", shortcuts = "快捷键", practice = "试按"
-        var title: String { NSLocalizedString(rawValue, comment: "Settings tab") }
+        var title: String { localizedKey(rawValue) }
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -141,7 +198,8 @@ final class Hub {
         section = Section(rawValue: defaults.string(forKey: "lastPane") ?? "") ?? .device
         preference = Preference(rawValue: defaults.string(forKey: "link") ?? "") ?? .automatic
         transmitter = defaults.string(forKey: "transmitter") ?? ""
-        pace = Pace(rawValue: defaults.integer(forKey: "pace")) ?? .normal
+        beatTint = BeatTint(rgb: defaults.object(forKey: "beatTint") as? Int ?? BeatTint.standard.rgb)
+        pace = Pace.restored(defaults.integer(forKey: "pace"))
         paused = defaults.bool(forKey: "paused")
         if let data = defaults.data(forKey: "shortcuts"),
             let decoded = try? JSONDecoder().decode([TapAction: Shortcut].self, from: data)
@@ -166,115 +224,115 @@ final class Hub {
 
     /// Connection status stays separate from permissions and audio readiness.
     var bluetoothStatus: String {
-        if paused { return String(localized: "已暂停") }
-        if !bluetoothAccess { return String(localized: "未授权") }
-        if audio.hfpRunning { return String(localized: "音频占用中") }
+        if paused { return localized("已暂停") }
+        if !bluetoothAccess { return localized("未授权") }
+        if audio.hfpRunning { return localized("音频占用中") }
         switch radioState {
-        case .needsAccess: return String(localized: "未授权")
-        case .poweredOff: return String(localized: "蓝牙已关闭")
-        case .ambiguous: return String(localized: "请选择发射器")
-        case .connecting: return String(localized: "连接中…")
-        case .retrying: return String(localized: "重连中…")
-        case .busy: return String(localized: "音频占用中")
-        case .unsupported: return String(localized: "不支持此通道")
-        case .live: return String(localized: "已连接")
-        default: return String(localized: "未连接")
+        case .needsAccess: return localized("未授权")
+        case .poweredOff: return localized("蓝牙已关闭")
+        case .ambiguous: return localized("请选择发射器")
+        case .connecting: return localized("连接中…")
+        case .retrying: return localized("重连中…")
+        case .busy: return localized("音频占用中")
+        case .unsupported: return localized("不支持此通道")
+        case .live: return localized("已连接")
+        default: return localized("未连接")
         }
     }
 
     var status: String {
-        if paused { return String(localized: "已暂停") }
-        if let link { return link == .usb ? String(localized: "USB 已连接") : String(localized: "蓝牙已连接") }
+        if paused { return localized("已暂停") }
+        if let link { return link == .usb ? localized("USB 已连接") : localized("蓝牙已连接") }
         if preference != .bluetooth {
             switch usbInventory {
-            case .multiple: return String(localized: "多个 USB 接收器")
-            case .single(location: nil): return String(localized: "请检查 USB 连接")
+            case .multiple: return localized("多个 USB 接收器")
+            case .single(location: nil): return localized("请检查 USB 连接")
             default: break
             }
         }
         if preference == .usb || (usbAttached && preference != .bluetooth) {
-            if usbState == .busy { return String(localized: "USB 被占用") }
-            if usbState == .needsAccess { return String(localized: "USB 未授权") }
-            if usbAttached { return String(localized: "USB 连接中") }
-            return String(localized: "USB 未连接")
+            if usbState == .busy { return localized("USB 被占用") }
+            if usbState == .needsAccess { return localized("USB 未授权") }
+            if usbAttached { return localized("USB 连接中") }
+            return localized("USB 未连接")
         }
-        if !bluetoothAccess { return String(localized: "蓝牙未授权") }
+        if !bluetoothAccess { return localized("蓝牙未授权") }
         return bluetoothStatus
     }
 
     // The HAL device has one system-wide name, independent of app language.
-    var deviceNameHint: String { String(localized: "系统设备名称：\(VM_DEVICE_NAME)") }
+    var deviceNameHint: String { localized("系统设备名称：\(VM_DEVICE_NAME)") }
 
     func codexHint(spoken: Bool = false) -> String {
         let shortcut = bindings[.dictate]
         let keys = spoken ? shortcut.spoken : shortcut.keycaps.joined()
-        return String(localized: "在「语音」中选择「\(VM_DEVICE_NAME)」，将全局听写的「单击快捷键」设为 \(keys)。")
+        return localized("在「语音」中选择「\(VM_DEVICE_NAME)」，将全局听写的「单击快捷键」设为 \(keys)。")
     }
 
     var streamLabel: String {
-        if !audio.inputReady { return NSLocalizedString(audio.component.rawValue, comment: "Audio component status") }
-        guard audio.virtualRunning else { return String(localized: "待机") }
+        if !audio.inputReady { return localizedKey(audio.component.rawValue) }
+        guard audio.virtualRunning else { return localized("待机") }
         switch stream?.source {
-        case .bluetooth: return String(localized: "蓝牙输入中")
-        case .usb: return String(localized: "USB 输入中")
-        case nil: return String(localized: "静音")
+        case .bluetooth: return localized("蓝牙输入中")
+        case .usb: return localized("USB 输入中")
+        case nil: return localized("静音")
         }
     }
 
     var usbConnectionIssue: String? {
         switch usbInventory {
-        case .multiple: String(localized: "请只接入一个 USB 接收器。")
-        case .single(location: nil): String(localized: "请检查接收器与 USB 数据线。")
+        case .multiple: localized("请只接入一个 USB 接收器。")
+        case .single(location: nil): localized("请检查接收器与 USB 数据线。")
         default: nil
         }
     }
 
     var hint: String? {
         if paused { return nil }
-        if let audioError { return String(localized: "音频传输暂时中断（\(String(audioError))），将自动重试。") }
-        if link == .usb, audio.receiver == nil { return String(localized: "请检查接收器与 USB 数据线。") }
+        if let audioError { return localized("音频传输暂时中断（\(String(audioError))），将自动重试。") }
+        if link == .usb, audio.receiver == nil { return localized("请检查接收器与 USB 数据线。") }
         if link != nil {
-            if !accessibility { return String(localized: "允许向当前输入框发送快捷键。") }
+            if !accessibility { return localized("允许向当前输入框发送快捷键。") }
             return nil
         }
         if preference != .bluetooth, let usbConnectionIssue { return usbConnectionIssue }
-        if usbState == .needsAccess { return String(localized: "允许输入监控，以便通过 USB 识别发射器上的配对键。") }
-        if usbState == .busy { return String(localized: "接收器按键暂时不可用，稍后自动重试。") }
-        if preference == .usb { return String(localized: "用数据线将接收器接入这台 Mac。") }
-        if audio.hfpRunning { return String(localized: "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
-        if !bluetoothAccess { return String(localized: "允许蓝牙访问，以连接 DJI Mic Mini。") }
+        if usbState == .needsAccess { return localized("允许输入监控，以便通过 USB 识别发射器上的配对键。") }
+        if usbState == .busy { return localized("接收器按键暂时不可用，稍后自动重试。") }
+        if preference == .usb { return localized("用数据线将接收器接入这台 Mac。") }
+        if audio.hfpRunning { return localized("其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
+        if !bluetoothAccess { return localized("允许蓝牙访问，以连接 DJI Mic Mini。") }
         switch radioState {
-        case .ambiguous: return String(localized: "选择一枚发射器，或只保留一枚连接后重新启动监听。")
-        case .poweredOff: return String(localized: "打开系统蓝牙后会自动重连。")
-        case .connecting: return String(localized: "正在确认发射器的配对键数据。")
-        case .retrying: return String(localized: "请保持发射器开机，稍后会自动重连。")
-        case .unsupported: return String(localized: "只支持一代 DJI Mic Mini 的标准串口。")
-        default: return String(localized: "长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
+        case .ambiguous: return localized("选择一枚发射器，或只保留一枚连接后重新启动监听。")
+        case .poweredOff: return localized("打开系统蓝牙后会自动重连。")
+        case .connecting: return localized("正在确认发射器的配对键数据。")
+        case .retrying: return localized("请保持发射器开机，稍后会自动重连。")
+        case .unsupported: return localized("只支持一代 DJI Mic Mini 的标准串口。")
+        default: return localized("长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
         }
     }
 
     var audioHint: String {
         switch audio.component {
         case .missing, .damaged, .mismatch:
-            return String(localized: "请按修复说明重新安装与当前版本配套的音频组件。")
+            return localized("请按修复说明重新安装与当前版本配套的音频组件。")
         case .unloaded:
-            return String(localized: "组件已安装，系统尚未加载。请在方便时重新启动 Mac。")
+            return localized("组件已安装，系统尚未加载。请在方便时重新启动 Mac。")
         case .stale:
-            return String(localized: "系统仍在使用旧版组件。请在方便时重新启动 Mac。")
+            return localized("系统仍在使用旧版组件。请在方便时重新启动 Mac。")
         case .unavailable:
-            return String(localized: "当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。")
+            return localized("当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。")
         case .ready: break
         }
         if paused && audio.inputReady {
-            return String(localized: "暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
+            return localized("暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
         }
         if preference != .bluetooth, usbAttached, !microphoneAllowed {
-            return String(localized: "USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。")
+            return localized("USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。")
         }
         if audio.virtualRunning && stream == nil {
-            return String(localized: "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
+            return localized("当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
         }
-        return String(localized: "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
+        return localized("只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
     }
 
     func configureCodex() {
@@ -292,12 +350,20 @@ final class Hub {
     }
 
     func cancelSetup() { guide?.close() }
+    func refreshGuideLanguage() { guide?.render() }
 
     func prepareControls() {
         input.reset(pace)
         input.canSend = { [weak self] in
             guard let self else { return false }
             return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
+        }
+        input.selectorVisible = { [weak self] in self?.selectorVisible() == true }
+        input.onBeat = { [weak self] beat in
+            guard let self else { return }
+            let enabled = !self.suspended && !self.menuVisible
+                && !self.showingGuide && self.editing == nil && (self.practicing || self.ready)
+            self.displayBeat(enabled ? beat : nil)
         }
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
@@ -321,7 +387,7 @@ final class Hub {
         prepareControls()
         update.safeToReplace = { [weak self] in
             guard let self else { return false }
-            return !self.suspended && !self.input.isPending && self.editing == nil && self.stream == nil
+            return !self.suspended && !self.input.isPending && self.calibration == nil && self.editing == nil && self.stream == nil
                 && !self.showingGuide
         }
         update.start(paused: paused)
@@ -345,10 +411,20 @@ final class Hub {
             switch event {
             case .signal(let signal, let arrived):
                 if case .discontinuity = signal { self.interruptedReports &+= 1 }
-                self.input.receive(signal, arrived: arrived)
+                if let calibration = self.calibration {
+                    guard self.canCalibrate, self.profileDevice == self.bluetooth.liveTransmitter else {
+                        self.cancelCalibration()
+                        return
+                    }
+                    calibration.receive(signal, arrived: arrived)
+                } else {
+                    self.input.receive(signal, arrived: arrived)
+                }
             case .audioError(let code):
                 if self.stream?.source == .bluetooth { self.audioFailed(code) }
-            case .stalled: self.input.reset(self.pace)
+            case .stalled:
+                self.cancelCalibration()
+                self.input.reset(self.pace)
             }
         }
         usb.invalidTime = { [weak self] in
@@ -366,6 +442,7 @@ final class Hub {
             observers.append(token)
         }
         listen(NSWorkspace.didActivateApplicationNotification) { hub in
+            hub.cancelCalibration()
             hub.input.cancel()
             guard hub.showingGuide, let front = NSWorkspace.shared.frontmostApplication,
                 front.processIdentifier != getpid(), front.bundleIdentifier != CodexSetup.bundleID
@@ -533,10 +610,11 @@ final class Hub {
         let usbLive = usbState == .live
         let btLive = radioState == .live && !audio.hfpRunning && (!usbLive || audio.inputReady)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
-        let changed = link != next
+        let changed = link != next || (next == .bluetooth && profileDevice != bluetooth.liveTransmitter)
         if changed {
             input.reset(pace, changedDevice: true)
             link = next
+            loadCalibration()
         }
         if changed || refreshAccess || !showsShortcutAccess { refreshShortcutAccess() }
         updateStream()
@@ -599,9 +677,13 @@ final class Hub {
         updateStream()
     }
 
+    var usesBluetoothTiming: Bool {
+        link == .bluetooth || (link == nil && preference != .usb)
+    }
+
     func tap() {
-        guard practicing else { return }
-        input.previewTap()
+        guard practicing, calibration == nil else { return }
+        input.previewTap(bluetooth: usesBluetoothTiming)
     }
 
     func setLogin(_ enabled: Bool) {
@@ -610,15 +692,15 @@ final class Hub {
             if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } catch {
             notice = Notice(
-                title: String(localized: "无法更新登录项"), detail: String(localized: "请将应用移到“应用程序”文件夹，再到系统设置中允许登录时打开。"))
+                title: localized("无法更新登录项"), detail: localized("请将应用移到“应用程序”文件夹，再到系统设置中允许登录时打开。"))
         }
         loginEnabled = SMAppService.mainApp.status == .enabled
     }
 
     func save(_ shortcut: Shortcut, for gesture: TapAction) {
-        guard shortcut.valid else { shortcutIssue = String(localized: "字母或数字请配合修饰键使用。"); return }
+        guard shortcut.valid else { shortcutIssue = localized("字母或数字请配合修饰键使用。"); return }
         guard bindings.assign(shortcut, to: gesture) else {
-            shortcutIssue = String(localized: "另一个动作已使用此快捷键。"); return
+            shortcutIssue = localized("另一个动作已使用此快捷键。"); return
         }
         defaults.set(try? JSONEncoder().encode(bindings.stored), forKey: "shortcuts")
         editing = nil
@@ -691,6 +773,19 @@ final class Hub {
     }
 
     #if DEBUG
+        // Documentation only. No device connection, saved profile or shortcuts.
+        func previewCalibration() {
+            final class Clock { var value = 0 }
+            let clock = Clock()
+            let session = Calibration(pace: pace, now: { clock.value }, windowVisible: { true })
+            let wake = uptimeMS() - 530
+            for index in -16...3 {
+                clock.value = wake + index * Clicks.reportMS
+                session.receive(.button(pressed: index == 0, milliseconds: clock.value), arrived: clock.value)
+            }
+            calibration = session
+        }
+
         func inspectComponent() {
             routes.update(observeChanges: false, force: true)
             audio = routes.state

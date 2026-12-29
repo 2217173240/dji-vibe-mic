@@ -5,7 +5,14 @@ import RemoteCore
 /// can take a snapshot, and a practice session can never use an old snapshot.
 final class Interaction {
     private let now: @MainActor () -> Int
-    private var radio = RadioClicks()
+    private var radio = RadioClicks(bluetoothDelay: BeatTiming.defaultDelay)
+    private var bluetoothDelay = BeatTiming.defaultDelay
+
+    func setBluetoothDelay(_ delay: Int) {
+        guard bluetoothDelay != delay else { return }
+        bluetoothDelay = delay
+        reset(pace)
+    }
     private var timed = Clicks()
     private var pending: Task<Void, Never>?
     private var focus: Focus?
@@ -18,7 +25,16 @@ final class Interaction {
     var isPending: Bool { timed.deadline != nil || radio.clicks.deadline != nil }
 
     enum Source { case bluetooth, usb, preview }
+    // Entering or leaving Practice discards any in-flight selection.
+    var practicing = false {
+        didSet { reset(pace) }
+    }
     var canSend: () -> Bool = { false }
+    var selectorVisible: () -> Bool = { true }
+    var onBeat: (Beat?) -> Void = { _ in }
+    private var beat: Beat? {
+        didSet { if beat != oldValue { onBeat(beat) } }
+    }
     var onProgress: (Int) -> Void = { _ in }
     var onResult: (TapAction, Focus?) -> Void = { _, _ in }
 
@@ -34,7 +50,7 @@ final class Interaction {
     }
 
     func reset(_ pace: Pace, changedDevice: Bool = false) {
-        // A new receiver or a wake-up may expose only the tail of a triple.
+        // A new receiver or a wake-up may expose only an old confirmation press.
         // Wait out one quiet interval before arming a physical source.
         // A cancel followed by a slower preset must also extend the guard.
         // A faster preset cannot release the tail of a slower gesture.
@@ -51,7 +67,8 @@ final class Interaction {
         radioStart = nil
         lastSource = nil
         timed = Clicks(pace: pace)
-        radio = RadioClicks(pace: pace)
+        radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay)
+        beat = nil
         onProgress(0)
     }
 
@@ -64,6 +81,7 @@ final class Interaction {
         if radio.clicks.deadline != nil { radio.interrupt() }
         pending?.cancel()
         focus = nil
+        beat = nil
         onProgress(0)
     }
 
@@ -76,14 +94,27 @@ final class Interaction {
 
     private func progress(_ clicks: Clicks, first: Bool, arrived: Int) {
         if first, clicks.isDown {
-            previewOnly = lastSource == .preview || !canSend()
+            previewOnly = practicing || lastSource == .preview || !canSend()
             focus = previewOnly ? nil : Focus.current(since: arrived)
         }
-        onProgress(clicks.count + (clicks.isDown ? 1 : 0))
-        if clicks.deadline == nil { focus = nil }
+        guard let start = clicks.start else {
+            onProgress(0)
+            focus = nil
+            beat = nil
+            return
+        }
+        onProgress(clicks.selection == nil ? 1 : 2)
+        if previewOnly || focus != nil {
+            beat = Beat(start: radioStart?.host ?? start, timing: clicks.timing,
+                        armed: clicks.selection != nil || !clicks.isDown, selection: clicks.selection)
+        }
     }
 
     private func finish(_ gesture: TapAction) {
+        // A confirmation is provisional through release and the idle guard.
+        // Don't deliver it if the selector vanished during that interval.
+        guard selectorVisible() else { cancel(); return }
+        beat = nil
         onProgress(0)
         onResult(gesture, previewOnly || !canSend() ? nil : focus)
         focus = nil
@@ -104,7 +135,7 @@ final class Interaction {
                 warmup = window
                 // Only the last verified release can be a baseline. The
                 // window already accounts for gaps and rejected presses.
-                radio = RadioClicks(pace: pace)
+                radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay)
                 if case .button(false, _) = event { _ = radio.consume(event) }
                 return
             }
@@ -113,6 +144,17 @@ final class Interaction {
         let first = radio.clicks.deadline == nil
         if case .button(let pressed, let device) = event {
             if first && pressed { radioStart = (arrived, device) }
+            // Require the same choice on the display clock and the device
+            // clock. A late packet near a boundary must never become Send.
+            if pressed, !first, let start = radioStart {
+                let clicks = radio.clicks
+                let candidate = clicks.confirmationAction(after: device - start.device)
+                guard selectorVisible(), clicks.confirmationAction(after: arrived - start.host) == candidate,
+                      clicks.confirmationAction(after: now() - start.host) == candidate else {
+                    reset(pace, changedDevice: true)
+                    return
+                }
+            }
             // Even CRC-valid frames can arrive in a stale backlog. Do not
             // let a burst of old history stand in for a real quiet interval.
             if let start = radioStart, abs((arrived - start.host) - (device - start.device)) >= 170 {
@@ -142,8 +184,15 @@ final class Interaction {
         timedEdge(pressed, time)
     }
 
-    func previewTap() {
+    func previewTap(bluetooth: Bool = false) {
         begin(.preview)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: bluetooth ? 0 : nil)
+        if timed.timing != timing {
+            let inFlight = isPending
+            cancel()
+            timed = Clicks(pace: pace, bluetoothPreview: bluetooth)
+            if inFlight { return }
+        }
         let time = now()
         timedEdge(true, time)
         timedEdge(false, time)
@@ -152,6 +201,12 @@ final class Interaction {
     private func timedEdge(_ pressed: Bool, _ time: Int) {
         pending?.cancel()
         let first = timed.deadline == nil
+        if pressed, let start = timed.start,
+            !selectorVisible() || timed.timing.action(at: time - start) != timed.timing.action(at: now() - start)
+        {
+            cancel()
+            return
+        }
         timed.update(pressed: pressed, at: time)
         progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
@@ -159,7 +214,11 @@ final class Interaction {
             // Let queued USB input stamped just before the deadline run first.
             do { try await Task.sleep(for: .milliseconds(max(1, deadline + 18 - now()))) } catch { return }
             guard let self, !Task.isCancelled else { return }
-            if let result = self.timed.resolve(at: now()) { self.finish(result) } else { self.cancel() }
+            if let result = self.timed.resolve(at: now()) {
+                self.finish(result)
+            } else {
+                self.cancel()
+            }
         }
     }
 }

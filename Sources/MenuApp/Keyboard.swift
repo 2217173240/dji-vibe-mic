@@ -8,9 +8,9 @@ extension Shortcut {
         if standalone != nil {
             return [
                 [
-                    54: String(localized: "右 ⌘"), 55: String(localized: "左 ⌘"), 56: String(localized: "左 ⇧"),
-                    58: String(localized: "左 ⌥"), 59: String(localized: "左 ⌃"),
-                    60: String(localized: "右 ⇧"), 61: String(localized: "右 ⌥"), 62: String(localized: "右 ⌃"),
+                    54: localized("右 ⌘"), 55: localized("左 ⌘"), 56: localized("左 ⇧"),
+                    58: localized("左 ⌥"), 59: localized("左 ⌃"),
+                    60: localized("右 ⇧"), 61: localized("右 ⌥"), 62: localized("右 ⌃"),
                     63: "fn",
                 ][key] ?? "fn"
             ]
@@ -21,7 +21,7 @@ extension Shortcut {
         if flags.contains(.maskShift) { caps.append("⇧") }
         if flags.contains(.maskCommand) { caps.append("⌘") }
         let symbols: [UInt16: String] = [
-            36: "↩", 48: "⇥", 49: String(localized: "空格"), 51: "⌫", 53: "Esc", 64: "F17", 71: "Clear", 76: "⌤",
+            36: "↩", 48: "⇥", 49: localized("空格"), 51: "⌫", 53: "Esc", 64: "F17", 71: "Clear", 76: "⌤",
             79: "F18", 80: "F19",
             90: "F20",
             96: "F5", 97: "F6", 98: "F7", 99: "F3", 100: "F8", 101: "F9", 103: "F11", 105: "F13", 106: "F16",
@@ -36,18 +36,18 @@ extension Shortcut {
     var spoken: String {
         let names: [Character: String] = [
             "⌃": "Control", "⌥": "Option", "⇧": "Shift", "⌘": "Command", "↩": "Return", "⌤": "Enter",
-            "⇥": "Tab", "⌫": "Delete", "⌦": String(localized: "向前删除"), "↖": "Home", "↘": "End",
-            "⇞": String(localized: "上一页"), "⇟": String(localized: "下一页"),
-            "←": String(localized: "向左"), "→": String(localized: "向右"), "↓": String(localized: "向下"),
-            "↑": String(localized: "向上"),
+            "⇥": "Tab", "⌫": "Delete", "⌦": localized("向前删除"), "↖": "Home", "↘": "End",
+            "⇞": localized("上一页"), "⇟": localized("下一页"),
+            "←": localized("向左"), "→": localized("向右"), "↓": localized("向下"),
+            "↑": localized("向上"),
         ]
         return keycaps.map { cap in
             cap.map { names[$0] ?? String($0) }.joined()
-        }.joined(separator: String(localized: "，", comment: "Separator between spoken shortcut keys"))
+        }.joined(separator: localized("，", comment: "Separator between spoken shortcut keys"))
     }
 
     private func translatedKey() -> String {
-        let fallback = String(localized: "键 \(String(key))")
+        let fallback = localized("键 \(String(key))")
         guard let input = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
             let raw = TISGetInputSourceProperty(input, kTISPropertyUnicodeKeyLayoutData)
         else { return fallback }

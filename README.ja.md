@@ -14,13 +14,15 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
 [インストール](#install) · [接続](#setup) · [Codex の設定](#codex) · [更新と削除](#update)
 
+**0.4.0 の新しい操作** · 一度押して離し、目的のアイコンが光ったらもう一度押して確定します。待つとキャンセルされます。上の動画は旧版の連続押しの操作です。
+
 | ボタン | 初期設定 | 操作 |
 | --- | --- | --- |
-| 1 回 | ⌃⌥D | 音声入力を開始。もう一度押すと終了 |
-| 2 回 | Return ↩ | アプリに応じて送信、改行、または確定 |
-| 3 回 | ⌘Z | エディタで直前の操作を取り消す |
+| 1 拍目 | ⌃⌥D | 音声入力を開始・終了 |
+| 2 拍目 | ⌘Z | エディタで直前の操作を取り消す |
+| 3 拍目 | Return ↩ | アプリに応じて送信、改行、または確定 |
 
-**初代送信機と USB レシーバーでの動作確認はこれからです。** 初代の送信機を 1 台だけ使い、LED をオンにしてください。「試し押し」で送信機のリンクボタンを 3 回押し、取り消しになることを確認してから空の文書で試してください。1 回分の信号が届かないと、送信になることがあります。
+**初代送信機のペアリングボタンを素早く 2 回押すと、Bluetooth 接続が切れる場合があります。** LED が緑色に点滅したら、操作を止めて[再接続](#setup)。
 
 [Mac での検証結果](Docs/Verification.md) · [実機チェックリスト](Docs/Hardware.md)
 
@@ -49,11 +51,21 @@ Homebrew で初めてインストールすると、自動で「デバイス」�
 <a id="setup"></a>
 ## 初期設定
 
-表示言語は macOS の設定に従い、日本語、簡体字中国語、英語、韓国語に対応します。どの言語でも、入力デバイスの一覧には **「听写麦克风」** と表示されます。
+「デバイス → 言語」で、日本語、簡体字中国語、英語、韓国語またはシステム設定を選べます。入力デバイス名はどの言語でも「听写麦克风」です。
 
-1. 「デバイス」に「待ち受けを開始」が表示されたらクリックします。レシーバーはケースに入れたまま、送信機を 1 台だけ取り出します。ペアリングボタンを約 2 秒間押し、macOS の Bluetooth 設定で DJI Mic Mini に接続して、アプリの Bluetooth アクセスを許可します。
-2. 「試し押し」で、ボタンから指の力を抜きながら約 0.3 秒間隔で押します。実機がなくても画面の 3D マイクをクリックできます。側面ボタンと下のカードに動作が反映されます。この画面ではショートカットを送信しません。
-3. 「試し押し」を終了します。送信機または受信機が接続されると「デバイス」に「アクセシビリティ」が表示されます。実機のボタンでショートカットを送るときに許可してください。メニューを閉じ、「音声入力用マイク」が「待機中」になっていることを確認します。表示されない場合は[マイクの修復手順](#repair)をご覧ください。
+1. 「デバイス」に「待ち受けを開始」が表示されたらクリックします。レシーバーはケースに入れたまま、送信機を 1 台だけ取り出し、LED はオンにしておきます。ペアリングボタンを約 2 秒間押し、macOS の Bluetooth 設定で DJI Mic Mini に接続して、アプリの Bluetooth アクセスを許可します。
+2. 「試し押し」でペアリングボタンを短く押すか、3D マイクをクリックします。指を離し、アイコンが光っている間にもう一度押します。最初の拍は 550 ms 後に始まります。拍の間で押すとキャンセルされます。「ショートカット」で 1 拍の長さと色を変更できます。試し押しではキーは送信されません。
+3. Bluetooth で直接接続したら「試し押し → 調整…」を開き、普段のペースで指示された操作を 6 回選びます。最後は一度だけ押し、バーが消えるのを待ちます。「この設定を使う」で、この送信機と拍の長さに合わせて保存します。調整中はキーを送信しません。実際に送信する前に、3 つの操作を試してください。
+4. 「試し押し」を終了します。送信機または受信機が接続されると「デバイス」に「アクセシビリティ」が表示されます。実機のボタンでショートカットを送るときに許可してください。メニューを閉じ、「音声入力用マイク」が「待機中」になっていることを確認します。表示されない場合は[マイクの修復手順](#repair)をご覧ください。
+
+<details>
+<summary>Bluetooth の調整画面（模擬ボタン入力）</summary>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Calibration-dark.png"><img src="Docs/Screenshots/ja/Calibration.png" width="420" alt="Bluetooth の調整画面（模擬ボタン入力）"></picture>
+</p>
+
+</details>
 
 <a id="codex"></a>
 ### Codex の設定
@@ -67,7 +79,7 @@ Homebrew で初めてインストールすると、自動で「デバイス」�
 1. **一般 → マイク** で **听写麦克风 (Virtual)** を選びます。ChatGPT の音声入力と音声チャットの両方に適用されます。macOS のデフォルトの入出力は変更しません。
 2. **音声入力 → すべてのアプリで音声入力** の下にある **ワンタップショートカット** を **⌃⌥D**（Control + Option + D）に設定します。1 回押すと開始し、もう 1 回押すと停止します。「ChatGPT での音声入力」と長押し用のショートカットはそのままで構いません。
 
-dji-vibe-mic の「ショートカット → 1 回 · 音声入力」も同じキーにします。Esc でキーの登録をキャンセルできます。キーを変える場合は両方の設定をそろえ、同じキーを複数の音声入力アプリに登録しないでください。
+dji-vibe-mic の「ショートカット → 1 拍目 · 音声入力」も同じキーにします。Esc でキーの登録をキャンセルできます。キーを変える場合は両方の設定をそろえ、同じキーを複数の音声入力アプリに登録しないでください。
 
 <details>
 <summary>2 か所の設定を画像で確認する（中国語表示）</summary>
@@ -82,7 +94,7 @@ dji-vibe-mic の「ショートカット → 1 回 · 音声入力」も同じ�
 
 テキストエディットで空の書類を開き、**⌃⌥D** を押して少し話し、もう一度 **⌃⌥D** を押します。文字が表示されたら、Codex の入力欄にカーソルを置いて、今度は送信機のペアリングボタンで試します。
 
-1 回押して話し、もう 1 回押して停止します。文字が表示されてから次の段落を追加します。3 回押すと取り消し、内容を確認してから 2 回押すと送信できます。取り消す範囲はエディタによって異なります。dji-vibe-mic は本文を読まず、挿入の完了も判定しません。
+音声入力を選んで開始し、もう一度選んで終了します。文字が表示されてから次の段落を追加します。必要なら取り消し、確認してから送信を選んでください。
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Menu-dark.png"><img src="Docs/Screenshots/ja/Menu.png" width="236" alt="メニューバーのショートカットと操作ボタン"></picture>
@@ -90,8 +102,8 @@ dji-vibe-mic の「ショートカット → 1 回 · 音声入力」も同じ�
 
 <table><tr>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Device-dark.png"><img src="Docs/Screenshots/ja/Device.png" width="320" alt="デバイス、権限、音声入力用マイク、ソフトウェア更新"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Shortcuts-dark.png"><img src="Docs/Screenshots/ja/Shortcuts.png" width="320" alt="ショートカットと連続押しの間隔"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Practice-dark.png"><img src="Docs/Screenshots/ja/Practice.png" width="320" alt="3D 送信機を 3 回押すと「取り消し」が点灯"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Shortcuts-dark.png"><img src="Docs/Screenshots/ja/Shortcuts.png" width="320" alt="ショートカット、ハイライトの色、1 拍の長さ"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Practice-dark.png"><img src="Docs/Screenshots/ja/Practice.png" width="320" alt="3D 送信機で試し押し"></picture></td>
 </tr></table>
 
 スクリーンショットは実際のアプリのもので、GitHub の外観に合わせて切り替わります。メニューは一時停止中、デバイス画面は未接続の状態、試し押しは画面上での操作です。動画の接続状態、送信機の動き、Codex の会話はデモ用です。

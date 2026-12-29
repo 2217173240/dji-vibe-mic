@@ -7,7 +7,7 @@
 | [菜单栏](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar#Menu-bar-extras) | 使用系统单色麦克风与暂停符号。默认映射下弹窗为 236 × 150 点，上面三行显示操作与键帽，下方只有启动或暂停、状态文字、设置和退出。长组合键可以自然撑宽。面板可见期间不向前台应用发键。 |
 | [菜单栏控件](https://developer.apple.com/documentation/swiftui/menubarextra) | HIG 优先建议简单菜单。本面板有实时击次、组合键提示和一行可独立操作的控件，采用系统提供的 `MenuBarExtra` 窗口样式。菜单栏空间不足时可从 Finder 打开设置。 |
 | [设置窗口](https://developer.apple.com/design/human-interface-guidelines/settings) | 菜单收起后激活应用，把设置移到当前空间并置于前景。窗口使用普通层级，切换到编辑器后不会一直遮挡。窗口高度和辅助功能标题随页面变化，重新打开时恢复上次标签。 |
-| [标签](https://developer.apple.com/design/human-interface-guidelines/tab-views)与[材质](https://developer.apple.com/design/human-interface-guidelines/materials) | 三个简短文字标签位于上沿，用[系统玻璃材质](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)铺满导航栏背景。macOS 27 与相应 SDK 使用原生[标签选择器](https://developer.apple.com/documentation/swiftui/pickerstyle/tabs)，macOS 26 使用原生分段控件。表单使用普通系统分组。 |
+| [标签](https://developer.apple.com/design/human-interface-guidelines/tab-views)与[材质](https://developer.apple.com/design/human-interface-guidelines/materials) | 三个简短文字标签位于上沿，用[系统玻璃材质](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)铺满导航栏背景。macOS 27 与相应 SDK 使用原生[标签选择器](https://developer.apple.com/documentation/swiftui/pickerstyle/tabs)，macOS 26 使用原生分段控件。「设备」和「快捷键」使用固定分组，按行数和说明文字的实际高度确定窗口尺寸。两页都没有滚动容器，录入快捷键和显示冲突提示时保留原来的说明区域。 |
 | [按钮](https://developer.apple.com/design/human-interface-guidelines/buttons)与[辅助功能](https://developer.apple.com/design/human-interface-guidelines/accessibility) | 底栏控件至少 28 点高，图标按钮 28 × 28 点，映射行 31 点高。状态用文字表达，试按结果有文字、描边与选中语义。使用系统文字色和材质，尊重深浅色、提高对比度、降低透明度以及减弱动态效果设置。 |
 | [旁白](https://developer.apple.com/design/human-interface-guidelines/voiceover) | 图标按钮有功能标签，装饰圆点不参与朗读。组合键使用 Control、Option、Command、Return 等可读名称。试按完成与快捷键冲突会发出辅助功能通知。已检查原生辅助功能树中的标签角色、名称和值。 |
 | [键盘](https://developer.apple.com/design/human-interface-guidelines/keyboards) | 保留设置、退出与系统关闭窗口的标准操作。录入只在设置窗口获得焦点且选中录入项时生效，Esc 取消。切换页面、失去焦点或关闭时中止录入。自定义组合键按 Control、Option、Shift、Command 排列。 |
@@ -16,6 +16,7 @@
 | 界面语言 | 简体中文、英语、日语、韩语随 macOS 偏好切换。标签按各语言的固有宽度布局。保留原来的设置键和标签标识。权限说明、旁白、更新状态和修复链接使用同一种界面语言。系统设备名「听写麦克风」与 UID 保持不变。 |
 | [应用图标](https://developer.apple.com/design/human-interface-guidelines/app-icons)与名称 | Finder 显示 `dji-vibe-mic.app`。图标、短片和试按模型共用带金属铭牌的发射器模型。多分辨率 ICNS 在小尺寸时调整裁切，设置窗口和菜单不显示应用名或应用图标。 |
 | [动效](https://developer.apple.com/design/human-interface-guidelines/motion)与试按 | 打开试按，模型从正面转到能看见配对键的位置后停住。屏幕点按和设备按键共用同一路反馈，键帽下沉，动作卡片高亮。开启「减少动态效果」后直接显示侧键并保留高亮。关闭或换页后销毁视图。 |
+| 视觉节拍 | 首按唤醒，目标高亮时再按确认。112 × 30 点选择条不接受点击和焦点。当前胶囊上下各留 4 点，亮起时从左向右填充，填满后未确认就跳过。两拍之间不高亮任何动作。开启减弱动态效果时使用静态高亮。「快捷键」页提供每拍时长和六种预设高亮色，默认蓝色，图标按亮度切换黑白。校准时选择条固定在窗口内的提示下方。普通试按与正式操作在每组按键开始时异步匹配当前屏幕下方的窗口尺寸和位置，不读取标题、像素或应用身份。匹配不唯一时，按可用区域底部居中语音条的右侧定位。 |
 | 软件更新 | 「设备」最后一行提供版本链接、检查、确认更新和进度。检查失败不打断用户。没有单独窗口、通知、红点或更新页。右键此行可复制诊断摘要。 |
 
 ## 复核方法

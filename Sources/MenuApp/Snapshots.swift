@@ -30,9 +30,9 @@
             for dark in [false, true] {
                 NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 hub.paused = false
-                for index in 0...3 {
+                for index in 0...4 {
                     let root: AnyView
-                    let isMenu = index == 3
+                    let isMenu = index == 4
                     if isMenu {
                         hub.practicing = false
                         hub.paused = true
@@ -40,7 +40,11 @@
                             Panel(hub: hub, open: { _ in })
                                 .background(Color(nsColor: .windowBackgroundColor), in: .rect(cornerRadius: 16)))
                     } else {
-                        hub.section = Hub.Section.allCases[index]
+                        if index == 3 {
+                            hub.previewCalibration()
+                        } else {
+                            hub.section = Hub.Section.allCases[index]
+                        }
                         root = AnyView(SettingsView(hub: hub))
                     }
                     let view = NSHostingView(rootView: root)
@@ -63,11 +67,13 @@
                     window.orderBack(nil)
                     if index == 2 {
                         try await Task.sleep(for: .milliseconds(900))
-                        for _ in 0..<3 { hub.tap(); try await Task.sleep(for: .milliseconds(166)) }
+                        hub.tap()
+                        try await Task.sleep(for: .milliseconds(1975))
+                        hub.tap()
                     }
                     try await Task.sleep(for: .milliseconds(370))
                     view.layoutSubtreeIfNeeded()
-                    let page = ["Device", "Shortcuts", "Practice", "Menu"][index]
+                    let page = ["Device", "Shortcuts", "Practice", "Calibration", "Menu"][index]
                     let url = folder.appendingPathComponent(page + (dark ? "-dark.png" : ".png"))
                     if isMenu {
                         // A borderless offscreen extra has no desktop background.

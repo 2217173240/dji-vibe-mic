@@ -14,13 +14,15 @@ https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
 
 [安装](#install) · [连接设备](#setup) · [配置 Codex](#codex) · [更新与卸载](#update)
 
+**0.4.0 新操作** · 按一下唤醒，松开后等目标图标亮起，再按一下确认。不再按就取消。上方短片展示的是旧版连击操作。
+
 | 按键 | 快捷键 | 操作 |
 | --- | --- | --- |
-| 单击 | ⌃⌥D | 开始听写，再单击结束 |
-| 双击 | Return ↩ | 当前应用决定是发送、换行还是确认 |
-| 三击 | ⌘Z | 撤销编辑器的上一步操作 |
+| 第一拍 | ⌃⌥D | 开始或结束听写 |
+| 第二拍 | ⌘Z | 撤销编辑器的上一步操作 |
+| 第三拍 | Return ↩ | 当前应用决定是发送、换行还是确认 |
 
-**首代发射器和 USB 接收器尚待实机验证。** 只开一枚一代发射器，保持指示灯开启，按发射器上的配对键。先在「试按」里确认三击稳定显示「撤销」，再用空白文稿测试。三击中若有整次按压未上报，可能误触双击发送。
+**快速双击一代发射器的配对键可能导致蓝牙断开。** 如果指示灯变为绿灯闪烁，请停止连击并[重新连接](#setup)。
 
 [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [硬件对照](Docs/HardwareFamily.md) · [回归与音频测试](Docs/Validation.md)
 
@@ -49,11 +51,21 @@ brew install --cask misakago/tap/dji-vibe-mic
 <a id="setup"></a>
 ## 第一次使用
 
-界面跟随 macOS 的语言偏好，支持简体中文、英语、日语和韩语。四种语言下，系统中的虚拟输入都叫「听写麦克风」。
+在「设备 → 界面语言」可选择简体中文、英语、日语、韩语或跟随系统。虚拟输入在系统中始终叫「听写麦克风」。
 
-1. 如果「设备」页显示「启动监听」，点一下即可。先取出一枚发射器，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
-2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。没有设备时也可点按三维麦克风，观察侧键和下方卡片的反馈。
-3. 结束「试按」。发射器或接收器连上后，「设备」页才会显示「辅助功能」。需要用实体键发送快捷键时再授权。收起菜单，确认「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
+1. 如果「设备」页显示「启动监听」，点一下即可。只取出一枚发射器，保持指示灯开启，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
+2. 在「试按」里短按配对键或点按三维麦克风，完全松开后，在目标高亮的中段再按一下。第一拍从 550 ms 开始，在两拍之间按下会取消。可在「快捷键」调整每拍时长和高亮颜色。试按不发送快捷键。
+3. 蓝牙直连时，打开「试按 → 校准…」。按平时的节奏完成六次选择。最后一次只按一下，等选择条自行消失。点「使用此节奏」后，当前发射器和节奏档位才会保存校准结果。校准不会发送快捷键。正式使用前请在「试按」里核对三个动作。
+4. 结束「试按」。发射器或接收器连上后，「设备」页才会显示「辅助功能」。需要用实体键发送快捷键时再授权。收起菜单，确认「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
+
+<details>
+<summary>查看蓝牙校准界面（使用模拟按键报告）</summary>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Calibration-dark.png"><img src="Docs/Screenshots/Calibration.png" width="420" alt="查看蓝牙校准界面（使用模拟按键报告）"></picture>
+</p>
+
+</details>
 
 <a id="codex"></a>
 ### 配置 Codex
@@ -67,7 +79,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 1. 在 **常规 → 麦克风** 中选择 **听写麦克风 (Virtual)**。这项设置同时用于 ChatGPT 听写和语音聊天。保持 macOS 默认输入和输出不变。
 2. 找到 **听写 → 全局听写 → 单击快捷键**，点击这一行右侧的按钮，录入 **⌃⌥D**（Control + Option + D）。轻按一次开始，再按一次停止。上方的「ChatGPT 语音输入」和按住说话的快捷键都可以保持原样。
 
-回到 dji-vibe-mic，确认「快捷键 → 单击 · 听写」也是 **⌃⌥D**。更换快捷键时，两处要同步修改。录入时按 Esc 可取消。只在一个听写客户端注册这组按键。
+回到 dji-vibe-mic，确认「快捷键 → 第一拍 · 听写」也是 **⌃⌥D**。更换快捷键时，两处要同步修改。录入时按 Esc 可取消。只在一个听写客户端注册这组按键。
 
 <details>
 <summary>查看两处设置的截图（红框标注）</summary>
@@ -82,7 +94,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 先在「文本编辑」新建空白文稿，按一次 **⌃⌥D**，说几个字，再按一次 **⌃⌥D**。看到文字后，把光标放进 Codex 输入框，换用发射器配对键试一次。
 
-单击开始，口述后再单击结束。等文字出现后再追加下一段。三击撤销，确认内容后再双击发送。撤销粒度由编辑器决定。dji-vibe-mic 不读取文本，也无法判断听写是否已完成插入。
+选择听写开始口述，再选听写结束。等文字出现后再追加下一段。选撤销可撤回上一步，检查内容后再选发送。撤销粒度由编辑器决定，应用无法判断听写是否已完成插入。
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏的快捷键与底栏控制"></picture>
@@ -90,8 +102,8 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 <table><tr>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Device-dark.png"><img src="Docs/Screenshots/Device.png" width="320" alt="设备、权限、听写麦克风和软件更新"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="三组快捷键与连击间隔"></picture></td>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="点按三维发射器后高亮三击撤销"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="三组快捷键、高亮颜色与每拍时长"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="用三维发射器试按"></picture></td>
 </tr></table>
 
 截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、未连接时的设备页和屏幕试按。短片中的连接状态、实体按键动作和 Codex 文稿仅用于演示。

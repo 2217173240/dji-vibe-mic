@@ -1,0 +1,199 @@
+import SwiftUI
+import Testing
+import RemoteCore
+@testable import MenuApp
+
+@MainActor private final class CalibrationRun {
+    let pace: Pace
+    var time = 8000
+    var device = 38500
+    var hidden = false
+    var displayedActions: [TapAction] = []
+    lazy var session = Calibration(pace: pace, now: { [unowned self] in self.time },
+                                   windowVisible: { [unowned self] in !self.hidden })
+
+    init(_ pace: Pace = .normal) { self.pace = pace }
+
+    func report(_ pressed: Bool = false, late: Int = 0) {
+        let previous = session.beat?.selection
+        session.receive(.button(pressed: pressed, milliseconds: device), arrived: time - late)
+        if let action = session.beat?.selection, action != previous { displayedActions.append(action) }
+        time += 110
+        device += 110
+    }
+
+    func idle(_ count: Int) { for _ in 0..<count { report() } }
+
+    func select(_ action: TapAction, delay: Int) {
+        idle(20)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: delay)
+        let gap = timing.window(action).lowerBound + timing.slot / 2 + delay
+        report(true)
+        idle((gap + 55) / 110 - 1)
+        report(true)
+        idle(2)
+    }
+}
+
+@MainActor @Test func calibrationUsesIndependentChecksThenWaitsForTimeout() {
+    for pace in Pace.allCases {
+        for delay in [0, 220, 550, 880] {
+            let run = CalibrationRun(pace)
+            for action in TapAction.sequence {
+                run.select(action, delay: delay)
+                #expect(run.session.phase == .resting)
+                #expect(run.session.approvedDelay == nil)
+                #expect(run.displayedActions.isEmpty)
+            }
+            for action in [TapAction.undo, .send, .dictate] {
+                #expect(run.session.target == action)
+                run.select(action, delay: delay)
+                #expect(run.session.recognized == action)
+                #expect(run.session.approvedDelay == nil)
+            }
+            #expect(run.displayedActions == [.undo, .send, .dictate])
+            run.idle(20)
+            #expect(run.session.target == nil)
+            run.report(true)
+            run.idle(10)
+            #expect(run.session.phase == .active && run.session.approvedDelay == nil)
+            run.idle(45)
+            #expect(run.session.phase == .complete)
+            #expect(abs((run.session.approvedDelay ?? -999) - delay) <= 55)
+            #expect(run.session.beat == nil)
+            run.session.stop()
+            #expect(run.session.approvedDelay == nil)
+        }
+    }
+}
+
+@MainActor @Test func calibrationRejectsFaultsAndUnverifiedActions() {
+    for fault in ["outlier", "wrong", "timeout press", "stale", "loss", "duplicate", "bounce", "hidden", "extra", "early", "cancel"] {
+        let run = CalibrationRun()
+        run.select(.dictate, delay: 550)
+        run.select(.undo, delay: 550)
+        run.select(.send, delay: fault == "outlier" ? 1000 : 550)
+        run.idle(20)
+        switch fault {
+        case "outlier": break
+        case "wrong":
+            run.select(.send, delay: 550)
+            #expect(run.session.recognized == .send)
+        case "timeout press":
+            for action in [TapAction.undo, .send, .dictate] { run.select(action, delay: 550) }
+            run.select(.dictate, delay: 550)
+        case "stale": run.report(true, late: 180)
+        case "loss":
+            run.report(true)
+            run.device += 110
+            run.report()
+        case "duplicate":
+            run.report(true)
+            run.device -= 110
+            run.report()
+        case "bounce":
+            run.report(true)
+            run.report(true)
+        case "hidden":
+            run.report(true)
+            run.hidden = true
+        case "early":
+            run.report(true)
+            run.idle(2)
+            run.report(true)
+        case "extra":
+            run.report(true)
+            run.idle(23)
+            run.report(true)
+            run.report()
+            run.report(true)
+        default:
+            run.report(true)
+            run.session.stop()
+        }
+        run.idle(60)
+        #expect(run.session.phase == .failed, "\(fault)")
+        #expect(run.session.approvedDelay == nil && run.session.beat == nil)
+    }
+}
+
+@MainActor @Test func profileIsScopedAndCanBeRemoved() {
+    let domain = "calibration." + UUID().uuidString
+    let defaults = UserDefaults(suiteName: domain)!
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let id = "fixture-device-one"
+    let a = CalibrationProfile(transmitter: id, pace: .normal, defaults: defaults)
+    let b = CalibrationProfile(transmitter: id, pace: .fast, defaults: defaults)
+    let c = CalibrationProfile(transmitter: "fixture-device-two", pace: .normal, defaults: defaults)
+    a.save(420, in: defaults)
+    a.save(9999, in: defaults)
+    #expect(CalibrationProfile(transmitter: id, pace: .normal, defaults: defaults).load(defaults) == 420)
+    #expect(b.load(defaults) == nil && c.load(defaults) == nil)
+    #expect(!defaults.persistentDomain(forName: domain)!.description.contains(id))
+    a.save(nil, in: defaults)
+    #expect(a.load(defaults) == nil)
+}
+
+@MainActor @Test func personalizedTimingIsIdenticalInNormalAndPractice() {
+    for practice in [true, false] {
+        let run = CalibrationRun()
+        let controls = Interaction(now: { run.time })
+        controls.practicing = practice
+        controls.setBluetoothDelay(210)
+        var chosen = [TapAction]()
+        controls.onBeat = { beat in if let beat { #expect(beat.timing.confirmationDelay == 210) } }
+        controls.onResult = { action, focus in chosen.append(action); #expect(focus == nil) }
+        for tick in 0...40 {
+            controls.receive(.button(pressed: tick == 1 || tick == 9, milliseconds: tick * 110 + 5000), arrived: run.time)
+            run.time += 110
+        }
+        #expect(chosen == [.dictate])
+    }
+}
+
+@MainActor @Test func calibrationFitsPracticePane() {
+    let run = CalibrationRun()
+    let hub = Hub()
+    let view = NSHostingView(rootView: CalibrationPane(hub: hub, session: run.session))
+    let initial = view.fittingSize
+    func check() {
+        view.layoutSubtreeIfNeeded()
+        let size = view.fittingSize
+        #expect(size.width <= 480 && size.height <= 340)
+        #expect(size.height == initial.height)
+    }
+    check()
+    run.idle(20)
+    check()
+    run.report(true)
+    run.report()
+    #expect(run.session.beat?.armed == true)
+    check()
+    run.session.stop()
+    check()
+}
+
+@MainActor @Test func calibrationKeepsTheTimelineInsideTheSession() {
+    let run = CalibrationRun()
+    run.idle(20)
+    #expect(run.session.beat == nil)
+    let start = run.time
+    run.report(true)
+    #expect(run.session.beat?.armed == false)
+    run.report()
+    #expect(run.session.beat?.start == start)
+    #expect(run.session.beat?.active(at: start + 950) == .dictate)
+    #expect(run.session.beat?.active(at: start + 1950) == .undo)
+    #expect(run.session.beat?.active(at: start + 2950) == .send)
+    run.idle(12)
+    run.report(true)
+    #expect(run.session.beat == nil)
+    run.idle(2)
+    #expect(run.session.round == 1)
+    run.idle(20)
+    run.report(true)
+    run.hidden = true
+    run.report()
+    #expect(run.session.phase == .failed)
+    #expect(run.session.beat == nil && run.session.approvedDelay == nil)
+}

@@ -54,6 +54,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     private var sink: ChannelSink?
     private var channel: IOBluetoothRFCOMMChannel?
     private var address: String?
+    var liveTransmitter: String? { state == .live ? address : nil }
     private var automatic: String?
     private var generation = 0
     private var failures = 0
