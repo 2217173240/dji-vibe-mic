@@ -12,7 +12,7 @@
 
 https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
 
-[安装](#install) · [首次设置](#setup) · [更新与卸载](#update)
+[安装](#install) · [连接设备](#setup) · [配置 Codex](#codex) · [更新与卸载](#update)
 
 | 按键 | 快捷键 | 操作 |
 | --- | --- | --- |
@@ -49,10 +49,32 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 1. 打开应用，在「设备」启动监听。先取出一枚发射器，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
 2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。没有设备时也可点按三维麦克风，观察侧键和下方卡片的反馈。
-3. 等「听写麦克风」显示「待机」，**只在提供全局听写的桌面客户端里选择「听写麦克风」**。例如，在 ChatGPT 的听写设置里单独指定输入，将全局听写快捷键设为 ⌃⌥D，按一次开始、再按一次结束。若使用支持上述设置的 Codex 客户端，请只在一处绑定这个快捷键。保持 macOS 默认输入和输出不变。
-4. 允许辅助功能，离开「试按」并收起菜单。先在空白文稿用键盘试一次，再用实体键操作。「快捷键」中三组映射均可修改，Esc 取消。单击映射须与听写快捷键一致。
+3. 结束「试按」，给 dji-vibe-mic 授予「辅助功能」权限，收起菜单。确认「设备」中的「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
 
-将光标放进输入框，单击、口述、再单击。等文字出现后重复这一过程即可追加下一段。三击撤销，确认全部内容后再双击发送。撤销粒度由编辑器决定。工具不会检查文字，也无法判断听写服务是否已经完成插入。
+<a id="codex"></a>
+### 配置 Codex
+
+在[新版 ChatGPT 桌面端](https://help.openai.com/zh-hans-cn/articles/20001276-moving-to-the-new-chatgpt-desktop-app)使用 Codex 时，打开 **设置 → 语音**。需要配置的两项都在这一页。
+
+1. 在 **常规 → 麦克风** 中选择 **听写麦克风 (Virtual)**。这项设置同时用于 ChatGPT 听写和语音聊天。保持 macOS 默认输入和输出不变。
+2. 找到 **听写 → 全局听写 → 单击快捷键**，点击这一行右侧的按钮，录入 **⌃⌥D**（Control + Option + D）。轻按一次开始，再按一次停止。上方的「ChatGPT 语音输入」和按住说话的快捷键都可以保持原样。
+
+回到 dji-vibe-mic，确认「快捷键 → 单击 · 听写」也是 **⌃⌥D**。更换快捷键时，两处要同步修改。录入时按 Esc 可取消。只在一个听写客户端注册这组按键。
+
+<details>
+<summary>查看两处设置的截图（红框标注）</summary>
+
+<img src="Docs/Screenshots/Codex/Microphone.png" width="680" alt="语音设置的麦克风已选中「听写麦克风 (Virtual)」">
+
+<img src="Docs/Screenshots/Codex/SingleTap.png" width="680" alt="全局听写下方的「单击快捷键」已设为 ⌃⌥D">
+
+</details>
+
+### 验证听写
+
+先在「文本编辑」新建空白文稿，按一次 **⌃⌥D**，说几个字，再按一次 **⌃⌥D**。看到文字后，把光标放进 Codex 输入框，换用发射器配对键试一次。
+
+单击开始，口述后再单击结束。等文字出现后再追加下一段。三击撤销，确认内容后再双击发送。撤销粒度由编辑器决定。dji-vibe-mic 不读取文本，也无法判断听写是否已完成插入。
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏的快捷键与底栏控制"></picture>

@@ -36,13 +36,13 @@ for guide in "${guides[@]}"; do
     if [[ "$guide" != README.zh-Hans.md ]]; then
         [[ "$(film_url "$guide")" == "$english" ]] || { echo "Stale video in $guide" >&2; exit 1; }
     fi
-    for image in "$folder"/{Menu,Device,Shortcuts,Practice}{,-dark}.png; do
+    for image in "$folder"/{Menu,Device,Shortcuts,Practice}{,-dark}.png Docs/Screenshots/Codex/{Microphone,SingleTap}.png; do
         if [[ ! -s "$image" ]] || ! grep -Fq "\"$image\"" "$guide"; then
             echo "Missing $image in $guide" >&2
             exit 1
         fi
     done
-    for line in '<a id="install"></a>' '<a id="setup"></a>' '<a id="update"></a>' '<a id="repair"></a>' \
+    for line in '<a id="install"></a>' '<a id="setup"></a>' '<a id="codex"></a>' '<a id="update"></a>' '<a id="repair"></a>' \
         'brew install --cask misakago/tap/dji-vibe-mic' \
         'brew upgrade --cask dji-vibe-mic' 'brew uninstall --cask dji-vibe-mic'; do
         grep -Fqx "$line" "$guide" || { echo "Missing or stale entry in $guide: $line" >&2; exit 1; }

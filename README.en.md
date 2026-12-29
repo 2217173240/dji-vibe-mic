@@ -12,7 +12,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 
-[Install](#install) · [Set up](#setup) · [Update or uninstall](#update)
+[Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
 | Button | Shortcut | Action |
 | --- | --- | --- |
@@ -49,10 +49,32 @@ The interface follows your macOS language preference and supports English, Simpl
 
 1. Open **Device** and choose **Start Listening**. Take out one transmitter and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. In **Practice**, release the button fully between presses. Start about 0.3 seconds apart. You can also click the 3D mic without hardware. Watch the side button and action cards. Practice sends no shortcuts.
-3. Once the input shows **Ready**, **select 听写麦克风 only in your dictation client**. For example, in the ChatGPT desktop app choose that input for dictation, then set ⌃⌥D as the global shortcut to start and stop with separate presses. If your Codex client supports both settings, use the shortcut in just one client. Leave the macOS default devices alone.
-4. Grant Accessibility access, leave Practice and close the menu. Try the keyboard shortcut in a blank document before using the button. Change any mapping under **Shortcuts**. Esc cancels recording. The single press must match the global dictation shortcut.
+3. Leave **Practice**, grant dji-vibe-mic **Accessibility** access and close the menu. Check that **Device → Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
 
-Place the cursor in a text field. Press once, speak and press again. Wait for the text to appear before adding another passage. Triple-press to undo. Double-press to send only after checking the text. The editor decides how much to undo. This utility cannot see the text or tell when insertion has finished.
+<a id="codex"></a>
+### Set up Codex
+
+In the [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app), open **Settings → Voice**. Both settings are on this page.
+
+1. Under **General → Microphone**, select **听写麦克风 (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
+2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
+
+In dji-vibe-mic, check that **Shortcuts → Single · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
+
+<details>
+<summary>See both settings in the Chinese interface</summary>
+
+<img src="Docs/Screenshots/Codex/Microphone.png" width="680" alt="Voice settings with 听写麦克风 (Virtual) selected as the microphone">
+
+<img src="Docs/Screenshots/Codex/SingleTap.png" width="680" alt="The Single-tap shortcut under Global dictation is set to Control + Option + D">
+
+</details>
+
+### Test dictation
+
+In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃⌥D** again. Once the text appears, click the Codex prompt and try the same sequence with the pairing button.
+
+Press once, speak, then press once more. Wait for the text before adding another passage. Triple-press to undo. Double-press only when you’re ready to send. The editor decides how much to undo. dji-vibe-mic cannot read the text or detect when dictation finishes.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>
