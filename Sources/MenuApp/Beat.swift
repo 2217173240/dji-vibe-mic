@@ -146,18 +146,20 @@ struct BeatAnimation: View {
 
 struct BeatPlacement {
     // Window Server uses top-left coordinates relative to the primary screen.
-    static func origin(visible: CGRect, screen: CGRect, top: CGFloat, windows: [CGRect]) -> CGPoint {
-        let candidates = windows.compactMap { rect -> CGRect? in
-            let frame = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
-            guard min(abs(frame.midX - visible.midX), abs(frame.midX - screen.midX)) <= 2,
-                  (0...80).contains(frame.minY - visible.minY) else { return nil }
-            // Some clients expose the capsule, others a transparent transcript
-            // panel with a 72 × 30 pt capsule at its bottom center.
-            if frame.size == CGSize(width: 720, height: 180) {
-                return CGRect(x: frame.midX - 36, y: frame.minY, width: 72, height: 30)
-            }
-            return (68...160).contains(frame.width) && (28...34).contains(frame.height) ? frame : nil
+    static func capsule(_ rect: CGRect, visible: CGRect, screen: CGRect, top: CGFloat) -> CGRect? {
+        let frame = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
+        guard min(abs(frame.midX - visible.midX), abs(frame.midX - screen.midX)) <= 2,
+              (0...80).contains(frame.minY - visible.minY) else { return nil }
+        // Some clients expose the capsule, others a transparent transcript
+        // panel with a 72 × 30 pt capsule at its bottom center.
+        if frame.size == CGSize(width: 720, height: 180) {
+            return CGRect(x: frame.midX - 36, y: frame.minY, width: 72, height: 30)
         }
+        return (68...160).contains(frame.width) && (28...34).contains(frame.height) ? frame : nil
+    }
+
+    static func origin(visible: CGRect, screen: CGRect, top: CGFloat, windows: [CGRect]) -> CGPoint {
+        let candidates = windows.compactMap { capsule($0, visible: visible, screen: screen, top: top) }
         if candidates.count == 1, let bar = candidates.first {
             return CGPoint(x: (bar.maxX + 8).rounded(), y: (bar.midY - 15).rounded())
         }
@@ -195,6 +197,26 @@ final class BeatPanel: NSPanel {
         hasShadow = false
         backgroundColor = .clear
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .transient]
+    }
+
+    // Reuse the same non-activating capsule after a withheld confirmation.
+    // No new focus snapshot or delayed retry is allowed.
+    func showBlocked() {
+        expiry?.cancel()
+        placement?.cancel()
+        let label = Label(localized("未发送"), systemImage: "lock.fill")
+            .font(.callout.weight(.medium))
+            .frame(width: 112, height: 30)
+            .background(.regularMaterial, in: .capsule)
+        let view = NSHostingView(rootView: label)
+        view.sizingOptions = []
+        view.safeAreaRegions = []
+        contentView = view
+        orderFrontRegardless()
+        expiry = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(1300)) } catch { return }
+            self?.present(nil)
+        }
     }
 
     func present(_ beat: Beat?, tint: BeatTint = .standard) {

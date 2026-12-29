@@ -30,6 +30,7 @@ final class Interaction {
         didSet { reset(pace) }
     }
     var canSend: () -> Bool = { false }
+    var captureFocus: (Int) -> Focus? = { Focus.current(since: $0) }
     var selectorVisible: () -> Bool = { true }
     var onBeat: (Beat?) -> Void = { _ in }
     private var beat: Beat? {
@@ -95,7 +96,7 @@ final class Interaction {
     private func progress(_ clicks: Clicks, first: Bool, arrived: Int) {
         if first, clicks.isDown {
             previewOnly = practicing || lastSource == .preview || !canSend()
-            focus = previewOnly ? nil : Focus.current(since: arrived)
+            focus = previewOnly ? nil : captureFocus(arrived)
         }
         guard let start = clicks.start else {
             onProgress(0)
@@ -104,10 +105,10 @@ final class Interaction {
             return
         }
         onProgress(clicks.selection == nil ? 1 : 2)
-        if previewOnly || focus != nil {
-            beat = Beat(start: radioStart?.host ?? start, timing: clicks.timing,
-                        armed: clicks.selection != nil || !clicks.isDown, selection: clicks.selection)
-        }
+        // Visibility is independent of keyboard access. A missing initial
+        // snapshot stays nil through confirmation, even if access changes.
+        beat = Beat(start: radioStart?.host ?? start, timing: clicks.timing,
+                    armed: clicks.selection != nil || !clicks.isDown, selection: clicks.selection)
     }
 
     private func finish(_ gesture: TapAction) {

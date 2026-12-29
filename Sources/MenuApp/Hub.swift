@@ -29,20 +29,22 @@ final class Hub {
     @ObservationIgnored private let bluetooth = Bluetooth()
     @ObservationIgnored private let usb = USB()
     @ObservationIgnored private let routes = AudioRoutes()
-    @ObservationIgnored private let input = Interaction()
+    @ObservationIgnored private let input: Interaction
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var ticker: Timer?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var lockTokens: [NSObjectProtocol] = []
     @ObservationIgnored private var lifecycleActive = false
-    @ObservationIgnored private var promptedForAccessibility = false
     private var guide: CodexSetup?
     var showingGuide: Bool { guide != nil }
     var requiresCalibration: Bool { link == .bluetooth && calibratedDelay == nil }
-    var showsShortcutAccess: Bool { link != nil && !paused && !suspended && !requiresCalibration }
+    var controlsEnabled: Bool { link != nil && !paused && !suspended && !requiresCalibration }
     let update: SoftwareUpdate
     private(set) var reconnects = 0
     private(set) var audioFailures = 0
+    private(set) var lastDelivery: DeliveryStatus = .none
+    private(set) var withheld = 0
+    @ObservationIgnored var displayBlocked: () -> Void = {}
     private(set) var interruptedReports = 0
     private enum Suspension { case session, displays, system, lock }
     @ObservationIgnored private var suspensions: Set<Suspension> = []
@@ -79,7 +81,6 @@ final class Hub {
             defaults.set(pace.rawValue, forKey: "pace")
             input.reset(pace)
             loadCalibration()
-            if lifecycleActive { refreshShortcutAccess() }
         }
     }
     var paused: Bool = false {
@@ -97,7 +98,6 @@ final class Hub {
     private(set) var usbInventory: USB.Inventory = .missing
     var usbAttached: Bool { usbInventory.attached }
     private(set) var audio = AudioRoutes.Snapshot()
-    private(set) var accessibility = false
     private(set) var bluetoothAccess = false
     private(set) var usbAccess = false
     private(set) var link: Link?
@@ -131,7 +131,7 @@ final class Hub {
         DispatchQueue.main.async { [weak self] in
             guard let self, self.requiresCalibration, self.profile == profile,
                   self.calibration == nil, !self.paused, !self.suspended, !self.update.installing,
-                  !self.menuVisible, !self.showingGuide, self.editing == nil, self.notice == nil,
+                  !self.menuVisible, !self.showingGuide, !self.reloadingAudio, !self.dictation.active, self.editing == nil, self.notice == nil,
                   self.profileDevice == self.bluetooth.liveTransmitter else { return }
             if onWake {
                 guard !self.practicing, self.taps == 1 else { return }
@@ -155,10 +155,7 @@ final class Hub {
         profile = profileDevice.map { CalibrationProfile(transmitter: $0, pace: pace, defaults: defaults) }
         calibratedDelay = profile?.load(defaults)
         input.setBluetoothDelay(calibratedDelay ?? BeatTiming.defaultDelay)
-        if requiresCalibration {
-            accessibility = false
-            guideCalibration()
-        }
+        if requiresCalibration { guideCalibration() }
     }
 
     func beginCalibration() {
@@ -198,20 +195,93 @@ final class Hub {
             cancelCalibration()
             input.practicing = practicing
             result = nil
-            previewLevel = 0
-            writer.showMeter(practicing)
-            if oldValue && !practicing { refreshShortcutAccess() }
+            updateMeter()
         }
     }
     var taps = 0
     var result: TapAction?
-    var previewLevel: Float = 0
+    private(set) var reloadingAudio = false
+    var canReloadAudio: Bool {
+        audio.component.canReload && !reloadingAudio && !suspended && !update.installing &&
+            !dictation.active && !showingGuide && !input.isPending && calibration == nil
+    }
+
+    func reloadAudio() {
+        guard canReloadAudio, section == .device, settingsVisible else { return }
+        refresh(force: true)
+        guard canReloadAudio else { return }
+        reloadingAudio = true
+        input.reset(pace, changedDevice: true)
+        Task {
+            defer {
+                reloadingAudio = false
+                input.reset(pace, changedDevice: true)
+                guideCalibration()
+            }
+            let title = localized("重启系统音频")
+            let result = await AudioReload.request(prompt: localized("重新加载虚拟麦克风。所有应用的声音会短暂中断。"))
+            switch result {
+            case .busy:
+                notice = Notice(title: title, detail: localized("无法确认音频空闲。请先停止播放、通话和录音，再重试。"))
+                return
+            case .cancelled: return
+            case .requested:
+                for _ in 0..<12 {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard lifecycleActive, !suspended else { return }
+                    refresh()
+                    if audio.inputReady { return }
+                }
+            case .failed: break
+            }
+            refresh(force: true)
+            if !audio.inputReady {
+                notice = Notice(title: title, detail: localized("未能确认新驱动已加载。请在方便时重启 Mac。"))
+            }
+        }
+    }
+
+    let dictation = DictationCheck()
+
+    func testDictation() {
+        guard !dictation.active, !reloadingAudio, !suspended, settingsVisible, section == .device,
+              settingsWindow?.isKeyWindow == true, !update.installing, !showingGuide, !menuVisible else { return }
+        input.reset(pace, changedDevice: true)
+        refresh(force: true)
+        dictation.start(self) { [weak self] in
+            guard let self else { return }
+            self.input.reset(self.pace, changedDevice: true)
+        }
+    }
+
+    let meter = SignalMeter()
+    private(set) var codex: CodexStatus = .unavailable
+    private var settingsVisible = false
+    private var metersVisible: Bool { settingsVisible && (section == .device || practicing) }
+    func setSettingsVisible(_ visible: Bool) {
+        if !visible { dictation.interrupt() }
+        settingsVisible = visible
+        updateMeter()
+    }
+
+    private func updateMeter() {
+        writer.showMeter(metersVisible)
+        if !metersVisible { meter.clear() }
+        refreshCodex()
+    }
+
+    func refreshCodex(onAppearance: Bool = false) {
+        guard onAppearance || (settingsVisible && section == .device) else { return }
+        codex = .inspect(audio)
+    }
     var resultIndex = 0
     var editing: TapAction? { didSet { input.cancel() } }
     var shortcutIssue: String?
     var section: Section {
         didSet {
             guard section != oldValue else { return }
+            dictation.interrupt()
+            dictation.dismiss()
             cancelSetup()
             defaults.set(section.rawValue, forKey: "lastPane")
             editing = nil
@@ -225,7 +295,8 @@ final class Hub {
         var title: String { localizedKey(rawValue) }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, input: Interaction = Interaction()) {
+        self.input = input
         self.defaults = defaults
         update = SoftwareUpdate(defaults: defaults)
         section = Section(rawValue: defaults.string(forKey: "lastPane") ?? "") ?? .device
@@ -253,7 +324,11 @@ final class Hub {
         }
     }
 
-    var ready: Bool { showsShortcutAccess && accessibility && hasAudioPath }
+    var ready: Bool { controlsEnabled && hasAudioPath }
+    var canPresentSelector: Bool {
+        !suspended && !menuVisible && !showingGuide && !reloadingAudio && !dictation.active && editing == nil && calibration == nil
+            && (practicing || controlsEnabled)
+    }
 
     /// Connection status stays separate from permissions and audio readiness.
     var bluetoothStatus: String {
@@ -303,14 +378,23 @@ final class Hub {
         return localized("在「语音」中选择「\(VM_DEVICE_NAME)」，将全局听写的「单击快捷键」设为 \(keys)。")
     }
 
+    var calibrationLabel: String {
+        if calibration != nil { return localized("校准中") }
+        if link != .bluetooth { return "—" }
+        guard let calibratedDelay else { return localized("需要校准") }
+        return localized("已校准") + " · \(calibratedDelay) ms"
+    }
+
+    // When idle, show the exact name to select in the dictation client.
+    // Keep process and HAL details in Diagnostics.
+    var microphoneLabel: String {
+        if reloadingAudio { return localized("正在重新加载…") }
+        if audio.inputReady && audio.runningKnown && !audio.virtualRunning { return VM_DEVICE_NAME }
+        return streamLabel
+    }
+
     var streamLabel: String {
-        if !audio.inputReady { return localizedKey(audio.component.rawValue) }
-        guard audio.virtualRunning else { return localized("待机") }
-        switch stream?.source {
-        case .bluetooth: return localized("蓝牙输入中")
-        case .usb: return localized("USB 输入中")
-        case nil: return localized("静音")
-        }
+        audio.inputLabel(route: stream, paused: paused, receiving: metersVisible ? meter.level != nil : nil)
     }
 
     var usbConnectionIssue: String? {
@@ -326,10 +410,7 @@ final class Hub {
         if let audioError { return localized("音频传输暂时中断（\(String(audioError))），将自动重试。") }
         if link == .usb, audio.receiver == nil { return localized("请检查接收器与 USB 数据线。") }
         if requiresCalibration { return localized("完成蓝牙校准后，才能用配对键发送快捷键。") }
-        if link != nil {
-            if !accessibility { return localized("允许向当前输入框发送快捷键。") }
-            return nil
-        }
+        if link != nil { return nil }
         if preference != .bluetooth, let usbConnectionIssue { return usbConnectionIssue }
         if usbState == .needsAccess { return localized("允许输入监控，以便通过 USB 识别发射器上的配对键。") }
         if usbState == .busy { return localized("接收器按键暂时不可用，稍后自动重试。") }
@@ -350,35 +431,32 @@ final class Hub {
         switch audio.component {
         case .missing, .damaged, .mismatch:
             return localized("请按修复说明重新安装与当前版本配套的音频组件。")
-        case .unloaded:
-            return localized("组件已安装，系统尚未加载。请在方便时重新启动 Mac。")
-        case .stale:
-            return localized("系统仍在使用旧版组件。请在方便时重新启动 Mac。")
+        case .unloaded, .stale:
+            return localized("音频空闲时可重启音频以加载虚拟麦克风，或稍后重启 Mac。")
         case .unavailable:
             return localized("当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。")
         case .ready: break
         }
         if paused && audio.inputReady {
-            return localized("暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
+            return localized("暂停期间虚拟麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
         }
         if preference != .bluetooth, usbAttached, !microphoneAllowed {
-            return localized("USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。")
+            return localized("USB 转接需允许麦克风访问。仅在虚拟麦克风被使用时读取已识别的 DJI 接收器。")
         }
         if audio.virtualRunning && stream == nil {
-            return localized("当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
+            return localized("当前没有可用音源，虚拟麦克风保持静音。恢复连接后自动继续。")
         }
         return localized("只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
     }
 
     func configureCodex() {
-        guard section == .device, audio.inputReady, !suspended, !showingGuide, !update.installing else { return }
+        guard !dictation.active, section == .device, audio.inputReady, !suspended, !showingGuide, !update.installing else { return }
         input.cancel()
         let window = CodexSetup(shortcut: bindings[.dictate]) { [weak self] in
             guard let self else { return }
             self.guide = nil
             // Discard any button sequence that started while configuring.
             self.input.reset(self.pace, changedDevice: true)
-            self.refreshShortcutAccess()
         }
         guide = window
         window.show()
@@ -391,14 +469,12 @@ final class Hub {
         input.reset(pace)
         input.canSend = { [weak self] in
             guard let self else { return false }
-            return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
+            return !self.reloadingAudio && !self.dictation.active && self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
         }
         input.selectorVisible = { [weak self] in self?.selectorVisible() == true }
         input.onBeat = { [weak self] beat in
             guard let self else { return }
-            let enabled = !self.suspended && !self.menuVisible
-                && !self.showingGuide && self.editing == nil && (self.practicing || self.ready)
-            self.displayBeat(enabled ? beat : nil)
+            self.displayBeat(self.canPresentSelector ? beat : nil)
         }
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
@@ -411,8 +487,21 @@ final class Hub {
             if self.practicing {
                 self.result = gesture
                 self.resultIndex += 1
-            } else if self.ready, let focus {
-                _ = focus.send(self.bindings[gesture])
+            } else if self.canPresentSelector {
+                if !self.hasAudioPath {
+                    self.lastDelivery = .audio
+                } else if NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() {
+                    self.lastDelivery = .settings
+                } else if !Focus.canPost {
+                    self.lastDelivery = .denied
+                } else if let focus, focus.send(self.bindings[gesture]) {
+                    self.lastDelivery = .posted
+                    return
+                } else {
+                    self.lastDelivery = .focus
+                }
+                self.withheld &+= 1
+                self.displayBlocked()
             }
         }
     }
@@ -423,7 +512,7 @@ final class Hub {
         prepareControls()
         update.safeToReplace = { [weak self] in
             guard let self else { return false }
-            return !self.suspended && !self.input.isPending && self.calibration == nil && self.editing == nil && self.stream == nil
+            return !self.reloadingAudio && !self.dictation.active && !self.suspended && !self.input.isPending && self.calibration == nil && self.editing == nil && self.stream == nil
                 && !self.showingGuide
         }
         update.start(paused: paused)
@@ -446,6 +535,7 @@ final class Hub {
             guard let self, self.link == .bluetooth else { return }
             switch event {
             case .signal(let signal, let arrived):
+                guard !self.dictation.active && !self.reloadingAudio else { return }
                 if case .discontinuity = signal { self.interruptedReports &+= 1 }
                 if let calibration = self.calibration {
                     guard self.canCalibrate, self.profileDevice == self.bluetooth.liveTransmitter else {
@@ -468,7 +558,7 @@ final class Hub {
             self.input.reset(self.pace, changedDevice: true)
         }
         usb.edge = { [weak self] down, time in
-            if self?.link == .usb { self?.input.usb(down, at: time) }
+            if self?.link == .usb && self?.dictation.active == false && self?.reloadingAudio == false { self?.input.usb(down, at: time) }
         }
         let center = NSWorkspace.shared.notificationCenter
         func listen(_ event: NSNotification.Name, _ action: @escaping @MainActor (Hub) -> Void) {
@@ -476,6 +566,9 @@ final class Hub {
                 MainActor.assumeIsolated { if let self { action(self) } }
             }
             observers.append(token)
+        }
+        for event in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            listen(event) { $0.refreshCodex() }
         }
         listen(NSWorkspace.didActivateApplicationNotification) { hub in
             if NSWorkspace.shared.frontmostApplication?.processIdentifier != getpid() { hub.cancelCalibration() }
@@ -573,6 +666,7 @@ final class Hub {
     }
 
     private func stopDevices() {
+        dictation.interrupt()
         closingDevices = true
         cancelSetup()
         refreshing = true
@@ -619,10 +713,10 @@ final class Hub {
             }
         }
         refreshing = false
-        sync(refreshAccess: true)
+        sync()
     }
 
-    private func sync(refreshAccess: Bool = false) {
+    private func sync() {
         guard !refreshing else { return }
         if !routes.state.inputReady { cancelSetup() }
         if (radioState != .retrying && bluetooth.state == .retrying)
@@ -646,9 +740,9 @@ final class Hub {
         let usbLive = usbState == .live
         let btLive = radioState == .live && !audio.hfpRunning && (!usbLive || audio.inputReady)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
-        let changed = setControlLink(next, transmitter: bluetooth.liveTransmitter)
-        if changed || refreshAccess || !showsShortcutAccess { refreshShortcutAccess() }
+        setControlLink(next, transmitter: bluetooth.liveTransmitter)
         updateStream()
+        refreshCodex()
     }
 
     @discardableResult
@@ -656,22 +750,11 @@ final class Hub {
         let device = next == .bluetooth ? transmitter : nil
         guard link != next || profileDevice != device else { return false }
         input.reset(pace, changedDevice: true)
+        dictation.interrupt()
         link = next
         profileDevice = device
         loadCalibration()
         return true
-    }
-
-    // A physical link can become ready during practice or setup. Defer
-    // even the non-prompting check until shortcuts can be used again.
-    private func refreshShortcutAccess() {
-        guard showsShortcutAccess else {
-            if accessibility { accessibility = false }
-            return
-        }
-        guard !showingGuide, !practicing, !closingDevices else { return }
-        let trusted = Focus.allowed
-        if accessibility != trusted { input.cancel(); accessibility = trusted }
     }
 
     private func updateStream() {
@@ -691,11 +774,13 @@ final class Hub {
         guard stream != desired else { return }
         let old = stream
         stream = desired
-        previewLevel = 0
+        meter.clear()
         let feed = writer.open(desired?.device) { [weak self] event in
             guard let self else { return }
             switch event {
-            case .level(let value): if self.practicing { self.previewLevel = value }
+            case .level(let value):
+                if self.metersVisible { self.meter.update(value) }
+                if self.dictation.active && self.stream == desired { self.dictation.wrote(value) }
             case .error(let code): self.audioFailed(code)
             }
         }
@@ -766,16 +851,6 @@ final class Hub {
         }
     }
 
-    func grantAccessibility() {
-        guard showsShortcutAccess, !accessibility, !showingGuide, !practicing else { return }
-        if promptedForAccessibility {
-            settings("com.apple.preference.security?Privacy_Accessibility")
-        } else {
-            promptedForAccessibility = true
-            Focus.request()
-        }
-    }
-
     func grantUSB() {
         if USB.needsPrompt {
             USB.request()
@@ -797,14 +872,15 @@ final class Hub {
 
     var diagnosticSummary: String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        let shortcutAccess = showsShortcutAccess ? (accessibility ? "yes" : "no") : "inactive"
+        let shortcutAccess = controlsEnabled ? (Focus.canPost ? "yes" : "no") : "inactive"
         let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
             "Link \(paused ? "paused" : (link?.rawValue ?? "offline"))",
-            "Input \(streamLabel) · expected \(VM_DRIVER_VERSION)",
-            "Accessibility/Bluetooth/HID/USB audio " + permissions.joined(separator: "/"),
-            "Retries \(reconnects) · signal gaps \(interruptedReports) · audio errors \(audioFailures)",
+            "Input \(streamLabel) · loaded \(audio.driverVersion ?? "-") · expected \(VM_DRIVER_VERSION)",
+            "Calibration \(calibrationLabel) · last shortcut \(lastDelivery.rawValue) · blocked \(withheld)",
+            "PostEvent/Bluetooth/HID/USB audio " + permissions.joined(separator: "/"),
+            "Retries \(reconnects) · signal gaps \(interruptedReports) · audio errors \(audioFailures)" + dictation.summary,
         ].joined(separator: "\n")
     }
 
@@ -829,9 +905,10 @@ final class Hub {
             calibration = session
         }
 
-        func inspectComponent() {
-            routes.update(observeChanges: false, force: true)
-            audio = routes.state
+        // Documentation fixture only. A developer may be running a different HAL.
+        func previewDevice() {
+            audio = .init(virtualID: 1, virtualWritable: true, driverVersion: VM_DRIVER_VERSION, component: .ready)
+            codex = .running
         }
 
     #endif

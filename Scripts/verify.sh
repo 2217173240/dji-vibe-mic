@@ -17,7 +17,7 @@ fi
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c
 grep -q 'const AudioObjectPropertyAddress address = {VM_PCM,' Sources/MicAudio/MicAudio.c
-if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface' Sources ||
+if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface|kAXTrustedCheckOptionPrompt|CGRequestPostEventAccess|Privacy_Accessibility' Sources ||
     grep -En 'AXUIElement|AXIsProcessTrusted|Focus\.|ApplicationServices' Sources/MenuApp/CodexSetup.swift; then
     echo 'Setup must use the public Settings link and local illustrations only.' >&2
     exit 1
@@ -60,9 +60,9 @@ if grep -Eq 'dji-vibe-mic' Sources/MenuApp/{Panel,SettingsView,GlassTabs,Compone
 fi
 cmp "$app/Contents/MacOS/dji-vibe-mic" build/Products.noindex/dji-vibe-mic.app/Contents/MacOS/dji-vibe-mic
 cmp "$resources/LICENSE.txt" LICENSE
-for image in Microphone SingleTap; do
-    cmp "Docs/Screenshots/Codex/$image.png" "$resources/Codex/$image.png"
-done
+cmp Docs/Screenshots/Codex/SingleTap.png "$resources/Codex/SingleTap.png"
+test "$(plutil -extract CFBundleName raw Driver/Info.plist)" = dji-vibe-mic
+grep -Fxq '#define VM_DEVICE_NAME "dji-vibe-mic"' Sources/MicAudio/include/MicAudio.h
 cmp "$stage/AppIcon.iconset/icon_512x512.png" Docs/Icon.png
 for locale in en zh-Hans ja ko; do
     for table in Localizable InfoPlist; do

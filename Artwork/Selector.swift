@@ -6,6 +6,7 @@ import RemoteCore
 // but never opened. No Bluetooth, accessibility or screen capture is involved.
 nonisolated func uptimeMS() -> Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
 extension TapAction { var name: String { symbol } }
+func localized(_ key: String) -> String { key }
 
 private struct Demo: View {
     let time: Int

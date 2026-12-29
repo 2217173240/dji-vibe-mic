@@ -197,7 +197,7 @@ import RemoteCore
     #expect(!report.contains("PRIVATE_IDENTIFIER"))
     #expect(!report.contains("/Users/"))
     #expect(!report.contains("http"))
-    #expect(report.split(separator:"\n").count == 5)
+    #expect(report.split(separator:"\n").count == 6)
 }
 
 @MainActor @Test func cancelThenResetCannotTurnTailOfTripleIntoSend() async throws {

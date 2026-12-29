@@ -81,7 +81,9 @@ private let ready = AudioRoutes.Snapshot(
     #expect(Receiver.matches("DJI Mic Mini"))
     #expect(!Receiver.matches("MacBook Air Microphone"))
     #expect(!Receiver.matches("Virtual Wireless Mic Rx"))
-    #expect(!Receiver.matches("听写麦克风"))
+    #expect(VM_DEVICE_NAME == "dji-vibe-mic")
+    #expect(VM_DEVICE_UID == "local.dji-vibe-mic.input.v2")
+    #expect(!Receiver.matches(VM_DEVICE_NAME))
     #expect(!Receiver.matches("DJI Mic Mini 2 - 123"))
 }
 
@@ -122,4 +124,15 @@ private let ready = AudioRoutes.Snapshot(
             #expect(route?.source == .usb(receiver))
         }
     }
+}
+
+@Test func audioReloadRequiresPendingDriverAndConfirmedIdleDevices() {
+    for component in [InputComponent.ready, .damaged, .missing, .mismatch, .unavailable] {
+        #expect(!component.canReload)
+    }
+    #expect(InputComponent.stale.canReload && InputComponent.unloaded.canReload)
+    #expect(AudioReload.idle([false, false]))
+    #expect(!AudioReload.idle([]))
+    #expect(!AudioReload.idle([false, nil]))
+    #expect(!AudioReload.idle([true, false]))
 }

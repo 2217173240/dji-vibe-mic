@@ -84,7 +84,7 @@ for locale in en zh-Hans ja ko; do
     cp "Resources/$folder/"{Localizable,InfoPlist}.strings "$bundle/Contents/Resources/$folder/"
 done
 mkdir "$bundle/Contents/Resources/Codex"
-cp Docs/Screenshots/Codex/{Microphone,SingleTap}.png "$bundle/Contents/Resources/Codex/"
+cp Docs/Screenshots/Codex/SingleTap.png "$bundle/Contents/Resources/Codex/"
 mkdir "$bundle/Contents/Resources/Practice"
 cp Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png} "$bundle/Contents/Resources/Practice/"
 

@@ -57,7 +57,7 @@ final class CodexSetup: NSObject, NSWindowDelegate {
     }
 
     // Keep the top trailing corner in place when switching between the
-    // localized diagram and the original screenshots, even after a drag.
+    // localized diagram and the shortcut screenshot, even after a drag.
     func render() {
         panel.title = localized("配置 Codex")
         let view = NSHostingView(
@@ -120,28 +120,24 @@ struct CodexGuide: View {
             step(1, "在设置侧栏中选择「语音」")
             VStack(alignment: .leading, spacing: 8) {
                 step(2, "在「常规」中选择麦克风")
-                if examples {
-                    screenshot("Microphone")
-                } else {
-                    HStack {
-                        Text("麦克风")
-                        Spacer()
-                        HStack(spacing: 6) {
-                            Text(verbatim: "\(VM_DEVICE_NAME) (Virtual)")
-                            Image(systemName: "chevron.down").imageScale(.small)
-                        }
-                        .padding(.horizontal, 9).padding(.vertical, 5)
-                        .background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Color.accentColor, lineWidth: 1.5))
+                HStack {
+                    Text("麦克风")
+                    Spacer()
+                    HStack(spacing: 6) {
+                        Text(verbatim: "\(VM_DEVICE_NAME) (Virtual)")
+                        Image(systemName: "chevron.down").imageScale(.small)
                     }
-                    .padding(11)
-                    .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 11))
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 7))
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Color.accentColor, lineWidth: 1.5))
                 }
+                .padding(11)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 11))
             }
             VStack(alignment: .leading, spacing: 8) {
                 step(3, "在「听写」中设置单击快捷键")
                 if examples {
-                    screenshot("SingleTap")
+                    shortcutScreenshot()
                     HStack {
                         Text("当前听写快捷键")
                         Keycaps(shortcut: shortcut)
@@ -192,10 +188,10 @@ struct CodexGuide: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private func screenshot(_ name: String) -> some View {
-        if let url = Self.imageURL(name), let image = NSImage(contentsOf: url) {
+    @ViewBuilder private func shortcutScreenshot() -> some View {
+        if let url = Self.imageURL("SingleTap"), let image = NSImage(contentsOf: url) {
             Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 10))
-                .accessibilityLabel(name == "Microphone" ? "麦克风" : "单击快捷键")
+                .accessibilityLabel("单击快捷键")
         }
     }
 }

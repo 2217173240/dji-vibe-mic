@@ -19,7 +19,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**New in 0.4.0** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel.
+**How to press** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel.
 
 | Button | Shortcut | Action |
 | --- | --- | --- |
@@ -47,23 +47,23 @@ brew install --cask misakago/tap/dji-vibe-mic
 The [tap](https://github.com/Misakago/homebrew-tap) verifies the SHA256 digest of the tagged source, then builds and signs both components locally as your user.
 
 - `/Applications/dji-vibe-mic.app`
-- `/Library/Audio/Plug-Ins/HAL/DictationInput.driver` — the dedicated input named **听写麦克风**.
+- `/Library/Audio/Plug-Ins/HAL/DictationInput.driver` — the dedicated input named **dji-vibe-mic**.
 
 The first Homebrew install opens **Device** automatically. You can reopen dji-vibe-mic from Finder or Spotlight.
 
-macOS asks for administrator approval to write the audio plug-in. The builds are ad hoc signed and **have not been notarized by Apple**. Leave Gatekeeper enabled and run Homebrew as your regular user. The installer never restarts the audio service. If the input shows Not loaded, restart your Mac when convenient.
+macOS asks for administrator approval to write the audio plug-in. The builds are ad hoc signed and **have not been notarized by Apple**. Leave Gatekeeper enabled and run Homebrew as your regular user. The installer never restarts the audio service. If the virtual mic is waiting to load, see [Repair](#repair).
 
 To migrate a previous local build, stop dictation and use the same install command. The installer checks existing copies, including the one in `~/Applications`, and preserves preferences. If you made other copies, keep just the one in Applications. macOS may ask you to renew permissions after signing.
 
 <a id="setup"></a>
 ## First use
 
-Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. The audio device is always named **听写麦克风**.
+Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. Select **dji-vibe-mic (Virtual)** in your dictation client. Driver 2.1.2 changes the display name and keeps the same device UID. If the previous name is still listed, restart your Mac when convenient and reopen the client.
 
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. **Calibrate before using Bluetooth shortcuts.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
 3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
-4. Leave **Practice** and grant **Device → Accessibility** to send shortcuts. Close the menu and check that **Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
+4. Leave **Practice** and focus a text field. When idle, **Virtual Mic** displays the device name **dji-vibe-mic**. If the name is missing, see [Repair](#repair).
 
 <details>
 <summary>Bluetooth calibration preview with simulated button reports</summary>
@@ -81,27 +81,33 @@ Choose **Device → Language** to use English, Simplified Chinese, Japanese or K
 
 | Step | What happens | What to check |
 | --- | --- | --- |
-| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **听写麦克风 (Virtual)** in ChatGPT’s Voice settings only. Leave the macOS defaults alone. |
+| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Leave the macOS defaults alone. |
 | Dictation | Choosing Dictate sends ⌃⌥D once to start or stop global dictation. | Match the single-tap shortcut in both apps. Single-tap refers to one keyboard shortcut. The physical button still wakes, then confirms. |
 | Editing | The desktop app inserts the transcript at the cursor. Undo sends ⌘Z and Send presses Return. | Focus the Codex composer first. The editor determines what Undo affects and whether Return sends or inserts a line break. |
 
-Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app) opens its main Settings page. A small, movable guide shows where to go. Choose **Voice** in the sidebar, then follow the two steps below. **View Screenshots** opens the original Chinese examples offline.
+Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app) opens its main Settings page. A small, movable guide shows where to go. Choose **Voice** in the sidebar, then follow the two steps below. **View Screenshots** opens the original shortcut screenshot in Chinese offline.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Guide-dark.png"><img src="Docs/Screenshots/en/Guide.png" width="380" alt="Setup guide showing the virtual microphone and the single-tap shortcut"></picture>
 </p>
 
-1. Under **General → Microphone**, select **听写麦克风 (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
+1. Under **General → Microphone**, select **dji-vibe-mic (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
 
 In dji-vibe-mic, check that **Shortcuts → Beat 1 · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
 
-**Troubleshooting for users and agents.** Start with the keyboard test below. No dictation bar? Check the single-tap shortcut and conflicts. No audio? Check the selected mic, microphone permission and virtual input status. If only the physical button fails, check calibration, exit Practice and verify Accessibility access. Use a blank document to avoid submitting a real message.
+**Troubleshooting for users and agents.** Start with **Test Dictation**. If necessary, compare with the keyboard test below. No dictation bar? Check the single-tap shortcut and conflicts. No audio? Check the selected mic, microphone permission and virtual input status. If only the physical button fails, check calibration, exit Practice and verify Accessibility access. Use a blank document to avoid submitting a real message.
+
+**Device → Diagnostics…** shows the button source, calibration, last confirmation, keystroke access, loaded driver, signal level and error counts. The meter uses only audio already flowing to the virtual input. A missing battery reading means the current channel does not report a verified value. **Running** only means the Codex desktop app is open. **Using Virtual Mic** requires a matching active input on the app or one of its bundled helper processes.
+
+**Device → Global dictation → Test Dictation** starts real global dictation. Keep the settings window active and gently tap the mic. The three checks look for a new Codex dictation bar, Core Audio confirming that Codex is using **dji-vibe-mic**, and a signal written to that input. They cannot verify the transcript. Your dictation client processes the audio.
+
+The test leaves an existing session alone. With permission to post keys, it can send ⌃⌥D or another Control–Option–letter binding. Otherwise, follow the keyboard prompt. It only attempts to stop an automatically started session while the same bar and capture remain active without intervening input. If dictation is still running, press the shortcut once to stop it.
+
+The selector works without shortcut permission. If macOS blocks keystrokes or the original focus cannot be verified, confirmation sends nothing. Check **Diagnostics…** and, if needed, **System Settings → Privacy & Security → Accessibility**. The app never prompts for this access.
 
 <details>
-<summary>See both settings in the Chinese interface</summary>
-
-<img src="Docs/Screenshots/Codex/Microphone.png" width="680" alt="Voice settings with 听写麦克风 (Virtual) selected as the microphone">
+<summary>See the single-tap shortcut in the Chinese interface</summary>
 
 <img src="Docs/Screenshots/Codex/SingleTap.png" width="680" alt="The Single-tap shortcut under Global dictation is set to Control + Option + D">
 
@@ -123,7 +129,7 @@ Choose Dictate to start and again to stop. Wait for the text before adding anoth
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Practice-dark.png"><img src="Docs/Screenshots/en/Practice.png" width="320" alt="Practice with the 3D transmitter"></picture></td>
 </tr></table>
 
-These native screenshots follow your GitHub theme. They show the paused menu, the Device tab before a mic connects and a practice gesture.
+These native screenshots follow your GitHub theme. They show the paused menu, a preview of Device with the virtual input idle and a practice gesture.
 
 ## Audio and privacy
 
@@ -159,9 +165,9 @@ Use `brew uninstall --cask --zap dji-vibe-mic` to remove preferences too. macOS 
 
 | Status in Device | What to do |
 | --- | --- |
-| Ready | Check that the client has selected 听写麦克风. |
-| Silent | Check the pause state, transmitter connection and USB permissions. |
-| Not loaded or Reload pending | The plug-in is installed. Restart your Mac when convenient. No reinstall is needed. |
+| dji-vibe-mic | Check that the client has selected dji-vibe-mic. |
+| In use · Silent | Check the pause state, transmitter connection and USB permissions. |
+| Not loaded or Reload pending | The plug-in is installed. Stop playback, calls and recordings. Choose **Restart Audio…** and approve the brief interruption to audio in all apps, or restart your Mac later. No reinstall is needed. |
 | Missing, Damaged or Version mismatch | Stop dictation, run `brew reinstall --cask misakago/tap/dji-vibe-mic` and click Check Again. |
 | Unavailable | Click Check Again. If still unavailable, see [troubleshooting](Docs/Hardware.md). |
 

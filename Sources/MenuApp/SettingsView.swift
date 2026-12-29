@@ -110,6 +110,8 @@ struct SettingsView: View {
 private struct Devices: View {
     @Bindable var hub: Hub
     @Bindable private var language = AppLanguage.shared
+    @ViewState private var diagnostics = false
+    @ViewState private var confirmReload = false
 
     @ViewBuilder private var bluetoothRow: some View {
         LabeledContent("蓝牙") {
@@ -117,9 +119,9 @@ private struct Devices: View {
                 if hub.radioState == .live, !hub.paused {
                     Text(hub.deviceName).lineLimit(1).truncationMode(.middle)
                 }
-                Text(hub.bluetoothStatus)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
+                if hub.paused || hub.bluetoothAccess {
+                    Text(hub.bluetoothStatus).foregroundStyle(.secondary).fixedSize()
+                }
                 if hub.paused {
                     Button("启动监听") { hub.paused = false }
                 } else if !hub.bluetoothAccess {
@@ -128,15 +130,8 @@ private struct Devices: View {
                 } else if hub.requiresCalibration {
                     Button("校准…") { hub.startGuidedCalibration() }
                         .disabled(hub.update.installing)
-                } else if hub.radioState == .live || hub.radioState == .retrying || hub.radioState == .ambiguous {
-                    Button {
-                        hub.reconnect()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .accessibilityLabel("重新连接")
-                    .help("重新连接")
-                } else if hub.radioState != .connecting {
+                } else if hub.radioState != .live && hub.radioState != .connecting &&
+                            hub.radioState != .retrying && hub.radioState != .ambiguous {
                     Button("连接…") { hub.settings("com.apple.BluetoothSettings") }
                         .accessibilityLabel("打开蓝牙设置以连接发射器")
                 }
@@ -189,28 +184,41 @@ private struct Devices: View {
                         }
                     }
                 }
-                if hub.showsShortcutAccess {
-                    LabeledContent("辅助功能") {
-                        if hub.accessibility {
-                            Granted()
-                        } else {
-                            Button("允许访问…") { hub.grantAccessibility() }
-                                .accessibilityLabel("允许辅助功能访问")
-                                .disabled(hub.showingGuide)
-                        }
-                    }
-                }
             } footer: {
                 if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
                     Text(hint)
                 }
             }
             Section {
-                LabeledContent("听写麦克风") {
+                LabeledContent("虚拟麦克风") {
                     HStack(spacing: 9) {
-                        Text(hub.streamLabel).foregroundStyle(.secondary)
-                            .help(hub.deviceNameHint)
-                        if hub.audio.inputReady {
+                        if let level = hub.meter.level {
+                            ProgressView(value: Double(level)).frame(width: 64)
+                                .accessibilityLabel("虚拟麦克风电平")
+                                .accessibilityValue(hub.meter.decibels)
+                                .help(hub.meter.decibels)
+                        }
+                        Text(hub.microphoneLabel)
+                            .foregroundStyle(.secondary).help(hub.deviceNameHint)
+                        if hub.reloadingAudio {
+                            ProgressView().controlSize(.small)
+                        } else if hub.audio.component.canReload {
+                            Button("重启音频…") { confirmReload = true }
+                                .disabled(!hub.canReloadAudio)
+                                .alert("重启系统音频", isPresented: $confirmReload) {
+                                    Button("取消", role: .cancel) {}
+                                    Button("重启音频", role: .destructive) { hub.reloadAudio() }
+                                } message: {
+                                    Text("所有应用的声音会短暂中断，需要管理员授权。也可以稍后重启 Mac。")
+                                }
+                        } else if !hub.audio.inputReady {
+                            Link("修复说明", destination: ProjectLinks.repair)
+                        }
+                    }
+                }
+                if hub.audio.inputReady {
+                    LabeledContent("全局听写") {
+                        HStack(spacing: 9) {
                             Button {
                                 hub.configureCodex()
                             } label: {
@@ -223,15 +231,13 @@ private struct Devices: View {
                             .accessibilityLabel("配置 Codex")
                             .accessibilityHint(hub.codexHint(spoken: true))
                             .help(hub.codexHint())
-                            .disabled(hub.showingGuide || hub.update.installing)
-                        } else {
-                            Button("重新检查") { hub.refresh(force: true) }
-                            if hub.audio.component != .unloaded && hub.audio.component != .stale {
-                                Link("修复说明", destination: ProjectLinks.repair)
-                            }
+                            Button("测试听写") { hub.testDictation() }
+                                .help("将启动真实的全局听写，声音由听写客户端处理。")
                         }
+                        .disabled(hub.reloadingAudio || hub.dictation.active || hub.showingGuide || hub.update.installing)
                     }
                 }
+                if hub.dictation.phase != .idle { DictationResult(hub: hub) }
                 if hub.showUSB && hub.usbInventory != .multiple {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
@@ -241,6 +247,14 @@ private struct Devices: View {
                         }
                     }
                 }
+            } footer: {
+                if hub.dictation.phase == .idle && (!hub.audio.inputReady || hub.paused ||
+                    hub.audio.virtualRunning && hub.stream == nil ||
+                    hub.preference != .bluetooth && hub.usbAttached && !hub.microphoneAllowed) {
+                    Text(hub.audioHint)
+                }
+            }
+            Section {
                 Picker("界面语言", selection: $language.choice) {
                     ForEach(AppLanguage.Choice.allCases, id: \.self) { option in
                         Text(verbatim: option.name).tag(option)
@@ -252,12 +266,18 @@ private struct Devices: View {
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {
                     Text("更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。")
-                } else {
-                    Text(hub.audioHint)
+                }
+                HStack {
+                    Spacer()
+                    Button("诊断…") { diagnostics.toggle() }
+                        .buttonStyle(.link)
+                        .disabled(hub.dictation.active || hub.reloadingAudio)
+                        .popover(isPresented: $diagnostics) { Diagnostics(hub: hub) }
                 }
             }
         }
         .toggleStyle(.switch)
+        .onAppear { hub.refreshCodex(onAppearance: true) }
     }
 }
 
@@ -376,16 +396,8 @@ private struct Shortcuts: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                HStack {
-                    Button("恢复默认快捷键") { hub.resetBindings() }
-                        .disabled(hub.bindings == Bindings() || hub.editing != nil)
-                    Spacer()
-                    if hub.requiresCalibration {
-                        Button("校准…") { hub.startGuidedCalibration() }
-                            .disabled(hub.update.installing)
-                    } else {
-                        Button("试按…") { hub.section = .practice }
-                    }
+                if hub.bindings != Bindings() {
+                    Button("恢复默认快捷键") { hub.resetBindings() }.disabled(hub.editing != nil)
                 }
             } footer: {
                 Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
@@ -411,20 +423,16 @@ private struct Practice: View {
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
             if hub.stream != nil {
-                ProgressView(value: Double(hub.previewLevel))
+                ProgressView(value: Double(hub.meter.level ?? 0))
                     .frame(width: 130).tint(.green)
-                    .accessibilityLabel("听写麦克风电平")
+                    .accessibilityLabel("虚拟麦克风电平")
             }
             HStack(spacing: 12) {
-                if hub.calibratedDelay != nil {
-                    Button("重新校准…") { hub.beginCalibration() }
-                        .disabled(!hub.canCalibrate)
-                } else {
-                    Button("校准…") { hub.beginCalibration() }
-                        .disabled(!hub.canCalibrate)
+                if hub.canCalibrate {
+                    Button(hub.calibratedDelay == nil ? "校准…" : "重新校准…") { hub.beginCalibration() }
                         .help("用蓝牙直连发射器后，校准配对键的响应时间。")
                 }
-                Button("结束试按") { hub.section = .shortcuts }
+                Button("结束试按") { hub.section = .device }
             }
             .controlSize(.large)
         }

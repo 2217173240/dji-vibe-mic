@@ -78,7 +78,7 @@ struct Focus {
     private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
-    private static func activity() -> [UInt32] {
+    static func activity() -> [UInt32] {
         interactions.map {
             CGEventSource.counterForEventType(.combinedSessionState, eventType: $0)
         }
@@ -92,33 +92,26 @@ struct Focus {
         return interactions.allSatisfy { age($0) > elapsed }
     }
 
-    static var allowed: Bool {
-        #if DVM_SDK_27_3 || (SWIFT_PACKAGE && compiler(>=6.4.4))
-            if #available(macOS 27.3, *) {
-                let scope = kAXTrustedCheckOptionTargetBundleIdentifier as String
-                return AXIsProcessTrustedWithOptions([scope: kAXTrustedCheckTargetAllApplications] as CFDictionary)
-                    || CGPreflightPostEventAccess()
-            }
-        #endif
-        return AXIsProcessTrusted() || CGPreflightPostEventAccess()
-    }
+    // Posting and inspecting a target are separate macOS decisions. Never
+    // request either permission or rely on a cached grant from another app.
+    static var canPost: Bool { CGPreflightPostEventAccess() }
 
-    static func request() {
-        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        var options: [String: Any] = [prompt: true]
+    private static func canInspect(_ app: NSRunningApplication) -> Bool {
         #if DVM_SDK_27_3 || (SWIFT_PACKAGE && compiler(>=6.4.4))
             if #available(macOS 27.3, *) {
-                options[kAXTrustedCheckOptionTargetBundleIdentifier as String] = kAXTrustedCheckTargetAllApplications
+                guard let id = app.bundleIdentifier else { return false }
+                let scope = kAXTrustedCheckOptionTargetBundleIdentifier as String
+                return AXIsProcessTrustedWithOptions([scope: id] as CFDictionary)
             }
         #endif
-        _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
+        return AXIsProcessTrusted()
     }
 
     static func current(since arrival: Int? = nil) -> Focus? {
         let started = uptimeMS()
-        guard allowed, !IsSecureEventInputEnabled(),
+        guard !IsSecureEventInputEnabled(),
             let app = NSWorkspace.shared.frontmostApplication,
-            app.processIdentifier != getpid(), !app.isTerminated,
+            app.processIdentifier != getpid(), !app.isTerminated, canPost, canInspect(app),
             CGEventSource.flagsState(.combinedSessionState).intersection(Shortcut.mask.union(.maskSecondaryFn))
                 .isEmpty
         else { return nil }
@@ -168,6 +161,19 @@ struct Focus {
             sequence.append(event)
         }
         return sequence
+    }
+
+    /// Only the settings window can initiate this test. Never target an editor.
+    static func postTest(_ shortcut: Shortcut, in window: NSWindow?) -> Bool {
+        guard DictationCheck.canAutomate(shortcut), canPost else { return false }
+        let sequence = events(for: shortcut)
+        guard !sequence.isEmpty, NSApp.isActive, window?.isKeyWindow == true,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid(),
+              !IsSecureEventInputEnabled(),
+              CGEventSource.flagsState(.combinedSessionState).intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty
+        else { return false }
+        for event in sequence { event.post(tap: .cghidEventTap) }
+        return true
     }
 
     func send(_ shortcut: Shortcut) -> Bool {

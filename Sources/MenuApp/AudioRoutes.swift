@@ -35,6 +35,8 @@ final class AudioRoutes {
         var virtualID: AudioDeviceID?
         var virtualWritable = false
         var virtualRunning = false
+        var runningKnown = true
+        var driverVersion: String?
         var receiver: Receiver?
         var hfpRunning = false
         var component: InputComponent = .missing
@@ -118,13 +120,18 @@ final class AudioRoutes {
                 mSelector: AudioObjectPropertySelector(VM_PCM), mScope: kAudioObjectPropertyScopeGlobal,
                 mElement: kAudioObjectPropertyElementMain)
             updated.virtualWritable = (try? virtual.isPropertySettable(address: address)) == true
-            updated.virtualRunning = (try? virtual.isRunningInAProcess) == true
+            let running = try? virtual.isRunningInAProcess
+            updated.runningKnown = running != nil
+            updated.virtualRunning = running == true
+            if let version = InputComponent.loadedVersion(virtual.id), StableVersion(version) != nil {
+                updated.driverVersion = version
+            }
         }
         if receivers.count == 1 { updated.receiver = receivers[0] }
         updated.hfpRunning = hfp.contains { (try? $0.isRunningInAProcess) == true }
         updated.component = InputComponent.resolve(
             disk: component.disk(force: force), loaded: virtual != nil,
-            version: virtual.flatMap { InputComponent.loadedVersion($0.id) }, writable: updated.virtualWritable)
+            version: updated.driverVersion, writable: updated.virtualWritable)
         let watch = Set(hfp.map(\.id) + [virtual?.id].compactMap { $0 })
         if !observeChanges {
             stop()

@@ -25,15 +25,15 @@ private enum InputMessage {
     var text: String {
         let languages = ["en", "zh-Hans", "ja", "ko"]
         return switch (self, Bundle.preferredLocalizations(from: languages).first) {
-        case (.install, "zh-Hans"): "安装或更新「听写麦克风」。不会重启音频服务，系统可能需要稍后重启 Mac。"
-        case (.install, "ja"): "音声入力用マイクをインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
-        case (.install, "ko"): "받아쓰기 마이크를 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
+        case (.install, "zh-Hans"): "安装或更新虚拟麦克风 dji-vibe-mic。不会重启音频服务，系统可能需要稍后重启 Mac。"
+        case (.install, "ja"): "仮想マイク「dji-vibe-mic」をインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
+        case (.install, "ko"): "가상 마이크 dji-vibe-mic을 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
         case (.install, _):
-            "Install or update the dictation mic without restarting audio services. You may need to restart your Mac later."
-        case (.remove, "zh-Hans"): "移除「听写麦克风」和安装收据。不会重启音频服务。"
-        case (.remove, "ja"): "音声入力用マイクとインストール記録を削除します。オーディオサービスは再起動しません。"
-        case (.remove, "ko"): "받아쓰기 마이크와 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
-        case (.remove, _): "Remove the dictation mic and its installation receipt without restarting audio services."
+            "Install or update the dji-vibe-mic virtual input without restarting audio services. You may need to restart your Mac later."
+        case (.remove, "zh-Hans"): "移除虚拟麦克风 dji-vibe-mic 和安装收据。不会重启音频服务。"
+        case (.remove, "ja"): "仮想マイク「dji-vibe-mic」とインストール記録を削除します。オーディオサービスは再起動しません。"
+        case (.remove, "ko"): "가상 마이크 dji-vibe-mic과 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
+        case (.remove, _): "Remove the dji-vibe-mic virtual input and its installation receipt without restarting audio services."
         }
     }
 }
@@ -93,7 +93,7 @@ private struct Failure: Error, CustomStringConvertible {
     guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
     guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
     if try input.isRunningInAProcess {
-        throw Failure("INPUT_BUSY: Stop using the dictation mic and try again.")
+        throw Failure("INPUT_BUSY: Stop using the dji-vibe-mic virtual input and try again.")
     }
 }
 

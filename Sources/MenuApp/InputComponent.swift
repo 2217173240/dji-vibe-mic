@@ -12,7 +12,9 @@ nonisolated enum InputComponent: String, Sendable {
     case unloaded = "待加载"
     case stale = "待重新加载"
     case unavailable = "不可用"
-    case ready = "待机"
+    case ready = "已加载"
+
+    var canReload: Bool { self == .unloaded || self == .stale }
 
     enum Disk: Equatable { case missing, damaged, mismatch, installed }
 

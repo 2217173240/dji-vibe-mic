@@ -4,8 +4,8 @@
 
 // A packet begins with a mach_absolute_time timestamp captured at ingress.
 // A header alone discards all buffered audio for the current source.
-#define VM_DRIVER_VERSION "2.1.1"
-#define VM_DEVICE_NAME "听写麦克风"
+#define VM_DRIVER_VERSION "2.1.2"
+#define VM_DEVICE_NAME "dji-vibe-mic"
 #define VM_DEVICE_UID "local.dji-vibe-mic.input.v2"
 enum {
     VM_PCM = 0x70636d32,

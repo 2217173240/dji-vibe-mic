@@ -15,14 +15,13 @@ import Testing
     defer { defaults.removePersistentDomain(forName: domain) }
     let hub = Hub(defaults: defaults)
     hub.prepareControls()
-    #expect(!hub.showsShortcutAccess)
-    #expect(!hub.accessibility)
+    #expect(!hub.controlsEnabled)
     #expect(hub.diagnosticSummary.contains("inactive/"))
     hub.section = .practice
     hub.tap()
-    #expect(!hub.showsShortcutAccess)
+    #expect(!hub.controlsEnabled)
     hub.paused = true
-    #expect(!hub.showsShortcutAccess)
+    #expect(!hub.controlsEnabled)
     #expect(!hub.showingGuide)
 }
 
@@ -31,7 +30,7 @@ import Testing
     let defaults = try #require(UserDefaults(suiteName: domain))
     defer { defaults.removePersistentDomain(forName: domain) }
     let hub = Hub(defaults: defaults)
-    #expect(hub.codexHint().contains("听写麦克风"))
+    #expect(hub.codexHint().contains("dji-vibe-mic"))
     #expect(hub.codexHint().contains("⌃⌥D"))
     hub.save(Shortcut(96, [.maskShift, .maskCommand]), for: .dictate)
     #expect(hub.codexHint().contains("⇧⌘F5"))

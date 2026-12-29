@@ -4,7 +4,7 @@ import Foundation
 
 // Read only the virtual input's public properties. This never starts IO.
 let uid = "local.dji-vibe-mic.input.v2"
-let name = "听写麦克风"
+let name = "dji-vibe-mic"
 let devices = try AudioHardwareSystem.shared.devices.filter { (try? $0.uid) == uid }
 guard let device = devices.first, devices.count == 1 else {
     print("No unique virtual input in Core Audio. Check installation and loading.")

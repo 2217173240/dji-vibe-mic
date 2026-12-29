@@ -1,6 +1,6 @@
 # 一代 Mic Mini 的优化与验证记录
 
-基于上游 `67f106d3ca49e69e69028d16cd04aae610a4eb51`，含蓝牙重连时的双时钟检查。音频对比使用 `v0.3.3`（`6e6e709`），两版驱动相同。[PR #3](https://github.com/Misakago/dji-vibe-mic/pull/3) 的 Linux 数据对应提交 `4e1ceab`。下列 Mac 回归另含合入时的修复。[历史系统实测](Verification.md)涉及旧驱动。**2.1.1 仅在独立宿主加载，尚未安装到系统或与真机联调。**
+基于上游 `67f106d3ca49e69e69028d16cd04aae610a4eb51`，含蓝牙重连时的双时钟检查。音频对比使用 `v0.3.3`（`6e6e709`），两版驱动相同。[PR #3](https://github.com/Misakago/dji-vibe-mic/pull/3) 的 Linux 数据对应提交 `4e1ceab`。下列 Mac 回归另含合入时的修复。[历史系统实测](Verification.md)涉及旧驱动。合入时 2.1.1 仅在独立宿主加载，后续[系统验证](Verification.md)单列。
 
 ## 合入前的 Mac 回归
 
@@ -66,4 +66,4 @@ SANITIZE=thread ./Scripts/test-buffer.sh
 
 在含 Git 历史的工作区运行 `./Scripts/compare-buffer.sh > compare.csv` 可重新生成 84 组对照记录。脚本读取固定提交中的旧缓冲代码，使用与当前驱动相同的采样常量和合成输入。已核对本机输出与 [BufferTiming.csv](BufferTiming.csv) 逐字节一致。
 
-在 Apple 芯片 Mac 上复测请运行 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.1`。源码包不含可直接安装的 Mac 二进制。
+在 Apple 芯片 Mac 上复测请运行 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.2`。源码包不含可直接安装的 Mac 二进制。

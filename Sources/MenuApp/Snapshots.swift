@@ -11,7 +11,6 @@
             let defaults = UserDefaults(suiteName: domain)!
             let hub = Hub(defaults: defaults)
             hub.prepareControls()
-            hub.inspectComponent()
             Task {
                 do {
                     try await render(hub, directory: directory)
@@ -30,6 +29,7 @@
             for dark in [false, true] {
                 NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 hub.paused = false
+                hub.previewDevice()
                 for index in 0...4 {
                     let root: AnyView
                     let isMenu = index == 4

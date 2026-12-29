@@ -205,7 +205,7 @@ import RemoteCore
     let hub = Hub(defaults: defaults)
     hub.prepareControls()
     hub.setControlLink(.bluetooth, transmitter: "one")
-    #expect(hub.requiresCalibration && !hub.showsShortcutAccess && !hub.ready)
+    #expect(hub.requiresCalibration && !hub.controlsEnabled && !hub.ready)
     hub.startGuidedCalibration()
     let first = try #require(hub.calibration)
     #expect(hub.practicing && hub.section == .practice)
@@ -215,15 +215,15 @@ import RemoteCore
     #expect(hub.requiresCalibration)
     hub.cancelCalibration()
     hub.section = .device
-    #expect(!hub.practicing && hub.calibration == nil && !hub.showsShortcutAccess)
+    #expect(!hub.practicing && hub.calibration == nil && !hub.controlsEnabled)
     hub.startGuidedCalibration()
     #expect(hub.calibration != nil)
     hub.setControlLink(nil, transmitter: nil)
-    #expect(hub.calibration == nil && !hub.showsShortcutAccess)
+    #expect(hub.calibration == nil && !hub.controlsEnabled)
     hub.setControlLink(.usb, transmitter: nil)
-    #expect(!hub.requiresCalibration && hub.showsShortcutAccess)
+    #expect(!hub.requiresCalibration && hub.controlsEnabled)
     hub.setControlLink(.bluetooth, transmitter: nil)
-    #expect(hub.requiresCalibration && !hub.showsShortcutAccess)
+    #expect(hub.requiresCalibration && !hub.controlsEnabled)
 }
 
 @MainActor @Test func firstUseReusesOnlyTheSavedTransmitterAndPace() throws {
@@ -236,18 +236,18 @@ import RemoteCore
     hub.pace = .normal
     hub.setControlLink(.bluetooth, transmitter: "one")
     hub.startGuidedCalibration()
-    #expect(hub.calibration == nil && !hub.requiresCalibration && hub.showsShortcutAccess)
+    #expect(hub.calibration == nil && !hub.requiresCalibration && hub.controlsEnabled)
     hub.pace = .fast
-    #expect(hub.requiresCalibration && !hub.showsShortcutAccess)
+    #expect(hub.requiresCalibration && !hub.controlsEnabled)
     hub.startGuidedCalibration()
     hub.pace = .normal
     #expect(hub.calibration == nil && hub.calibratedDelay == 0)
     hub.setControlLink(.bluetooth, transmitter: "two")
-    #expect(hub.requiresCalibration && !hub.showsShortcutAccess)
+    #expect(hub.requiresCalibration && !hub.controlsEnabled)
     hub.setControlLink(.bluetooth, transmitter: "one")
-    #expect(hub.showsShortcutAccess && hub.calibratedDelay == 0)
+    #expect(hub.controlsEnabled && hub.calibratedDelay == 0)
     saved.save(nil, in: defaults)
     let reopened = Hub(defaults: defaults)
     reopened.setControlLink(.bluetooth, transmitter: "one")
-    #expect(reopened.requiresCalibration && !reopened.showsShortcutAccess)
+    #expect(reopened.requiresCalibration && !reopened.controlsEnabled)
 }

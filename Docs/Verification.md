@@ -1,8 +1,15 @@
 # 验证范围
 
-驱动 2.1.1 的 [Mac 独立宿主与 Linux 回归结果](Validation.md)单列。系统安装、Core Audio 加载和真机联调仍待验证。下文为此前版本的历史记录。
+驱动 2.1.1 的 [Mac 独立宿主与 Linux 回归结果](Validation.md)单列。新版的验证范围见下文。
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
+
+## 0.4.1 听写自检和虚拟输入
+
+- 已在一台 Mac 上确认系统加载 2.1.1。用实体发射器完成校准后，停留在设备页和关闭设置窗口均能唤醒选择条。
+- 用键盘触发全局听写，使用新版检测代码只读观察。在 200 ms 采样间隔下，先看到 Codex 的听写条窗口，下一次采样确认 Codex 使用目标虚拟输入。停止后，该输入先空闲，窗口约 1.3 秒后消失。这次没有验证应用自动按键、转写内容或端到端音质。
+- 驱动 2.1.2 把虚拟输入改名为 `dji-vibe-mic`，UID 沿用 `local.dji-vibe-mic.input.v2`。独立宿主测试检查名称、UID、格式和默认设备资格。新版本全新安装、系统加载和实际自动启停仍需单独验收。文档中的设备页为原生预览，使用空闲输入状态。
+- [自检回归](../Tests/MenuAppTests/DictationCheckTests.swift)覆盖其他客户端占用、只有听写条、窗口更换、音频停止、空帧与静音、手动测试和中途操作。不会读取或比较转写结果。
 
 ## 0.4.0 选择条与校准
 
@@ -43,7 +50,7 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `swift Scripts/inspect-input.swift 2.1.1` | 只读检查系统加载版本、格式和可见性 |
+| `swift Scripts/inspect-input.swift 2.1.2` | 只读检查系统加载版本、格式和可见性 |
 | `swift Tests/Audio/WatchInput.swift 60` | 只记录虚拟设备占用与相对时间 |
 | `./Scripts/check-defaults.sh 60` | 观察三项默认设备 ID 和变更事件 |
 | `swift Tests/Audio/WatchIdentity.swift 60` | 跨服务重载比较设备 UID，不打印或写盘 |

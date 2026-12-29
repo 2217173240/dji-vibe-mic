@@ -55,7 +55,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         #expect(Set(titles).count == 3)
         if language != "zh-Hans" { #expect(Set(titles).isDisjoint(with: tabs)) }
         for key in [
-            "检查更新", "更新", "重试", "待机", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue,
+            "检查更新", "更新", "重试", "重启音频…", "重启系统音频", "重启音频", "测试听写", "听写条", "虚拟输入", "音频信号", "当前未使用", "诊断…", "系统发键权限", "未发送", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue,
             "在设置侧栏中选择「语音」", "在「常规」中选择麦克风", "麦克风", "在「听写」中设置单击快捷键", "全局听写",
             "单击快捷键", "当前听写快捷键", "返回步骤", "查看截图", "完成",
             "配置 Codex", "无法打开 ChatGPT 设置。", "查看配置指南", "在「语音」中选择「%@」，将全局听写的「单击快捷键」设为 %@。",
@@ -73,7 +73,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
     let caveats = String(recipe[start.upperBound..<end.lowerBound])
     #expect(caveats.allSatisfy { $0.isASCII })
     let english = try table("en")
-    for key in ["设备", "配置 Codex", "听写麦克风", "待加载"] {
+    for key in ["设备", "配置 Codex", "测试听写", "虚拟麦克风", "待加载"] {
         let label = try #require(english[key])
         #expect(caveats.contains(label))
     }

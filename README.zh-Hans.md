@@ -19,7 +19,7 @@
 
 [安装](#install) · [连接设备](#setup) · [配置 Codex](#codex) · [更新与卸载](#update)
 
-**0.4.0 新操作** · 按一下唤醒，松开后等目标图标亮起，再按一下确认。不再按就取消。
+**操作方式** · 按一下唤醒，松开后等目标图标亮起，再按一下确认。不再按就取消。
 
 | 按键 | 快捷键 | 操作 |
 | --- | --- | --- |
@@ -47,23 +47,23 @@ brew install --cask misakago/tap/dji-vibe-mic
 [Homebrew Tap](https://github.com/Misakago/homebrew-tap) 校验对应 Git 标签的源码 SHA256，以普通用户身份在本机编译和签名，安装以下两项。
 
 - `/Applications/dji-vibe-mic.app`
-- `/Library/Audio/Plug-Ins/HAL/DictationInput.driver`，提供独立的「听写麦克风」。
+- `/Library/Audio/Plug-Ins/HAL/DictationInput.driver`，提供独立的「dji-vibe-mic」。
 
 首次通过 Homebrew 安装完成后，应用会自动打开「设备」页。以后可从 Finder 或 Spotlight 再次打开。
 
-系统会为写入音频组件请求管理员授权。使用本地临时签名，**尚未进行 Apple 公证**。不需要关闭 Gatekeeper、改变系统安全设置或用 sudo 运行 Homebrew。应用不强制重启音频服务。若首次安装后显示「待加载」，请在方便时重启 Mac。
+系统会为写入音频组件请求管理员授权。使用本地临时签名，**尚未进行 Apple 公证**。不需要关闭 Gatekeeper、改变系统安全设置或用 sudo 运行 Homebrew。安装器不会重启音频服务。若显示「待加载」，请参阅[加载虚拟麦克风](#repair)。
 
 从旧的本机版本迁移时，先结束听写，再执行同一条安装命令。安装程序会核对原有应用并迁移 `~/Applications` 下的同名副本。旧配置保持不变。若自行复制过应用，请只保留「应用程序」中的一份。系统可能要求为新签名重新授权。
 
 <a id="setup"></a>
 ## 第一次使用
 
-在「设备 → 界面语言」可选择简体中文、英语、日语、韩语或跟随系统。虚拟输入在系统中始终叫「听写麦克风」。
+在「设备 → 界面语言」可选择简体中文、英语、日语、韩语或跟随系统。在听写客户端选择「dji-vibe-mic (Virtual)」。驱动 2.1.2 更改了设备名称，UID 保持不变。若仍显示旧名称，请在方便时重启 Mac 并重新打开客户端。
 
 1. 如果「设备」页显示「启动监听」，点一下即可。只取出一枚发射器，保持指示灯开启，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
 2. **首次蓝牙直连必须校准。** 回到应用会自动进入「试按 → 校准…」。若应用在后台，短按一次配对键打开引导。按提示选六次，每次先短按并完全松开，等目标高亮到中段再按一下。最后一轮只唤醒，等选择条自行消失。点「使用此节奏」保存。中途退出不会启用蓝牙快捷键。
 3. 在「试按」里用实体键核对三个动作，也可点三维麦克风练习。第一拍从 550 ms 开始，在两拍之间按下会取消。胶囊跟随系统深浅外观。「快捷键」可调每拍时长和高亮色。校准结果按发射器和节奏档位保存在本机，新组合需单独校准。USB 不使用蓝牙校准。
-4. 结束「试按」，在「设备 → 辅助功能」授权发送快捷键。收起菜单，确认「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
+4. 结束「试按」，在「设备」页确认「虚拟麦克风」右侧显示 **dji-vibe-mic**，再把光标放进输入框。找不到设备时参见[修复虚拟麦克风](#repair)。
 
 <details>
 <summary>查看蓝牙校准界面（使用模拟按键报告）</summary>
@@ -81,27 +81,33 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 | 环节 | 工作原理 | 要确认的设置 |
 | --- | --- | --- |
-| 收音 | DJI Mic Mini → dji-vibe-mic → 独立虚拟输入 | 只在 ChatGPT 的「语音」里选择「听写麦克风 (Virtual)」，保持 macOS 默认设备不变。 |
+| 收音 | DJI Mic Mini → dji-vibe-mic → 独立虚拟输入 | 只在 ChatGPT 的「语音」里选择「dji-vibe-mic (Virtual)」，保持 macOS 默认设备不变。 |
 | 听写 | 配对键选择「听写」→ 模拟一次 ⌃⌥D → 桌面端开始或停止全局听写 | 两边的单击快捷键必须一致。「单击」指一次快捷键，实体键仍需先唤醒再确认。 |
 | 编辑 | 桌面端将转写结果写入当前输入框。撤销和发送分别触发 ⌘Z 和 Return | 先把光标放进 Codex。当前编辑器决定撤销范围，以及 Return 是发送还是换行。 |
 
-点击 **设备 → 配置 Codex ↗**，[新版 ChatGPT 桌面端](https://help.openai.com/zh-hans-cn/articles/20001276-moving-to-the-new-chatgpt-desktop-app)会打开设置首页，旁边会弹出可拖动的图文指引。请在侧栏手动选择 **语音**，再按下方两步设置。点击「查看截图」可离线对照原图。
+点击 **设备 → 配置 Codex ↗**，[新版 ChatGPT 桌面端](https://help.openai.com/zh-hans-cn/articles/20001276-moving-to-the-new-chatgpt-desktop-app)会打开设置首页，旁边会弹出可拖动的图文指引。请在侧栏手动选择 **语音**，再按下方两步设置。点击「查看截图」可离线对照单击快捷键原图。
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Guide-dark.png"><img src="Docs/Screenshots/Guide.png" width="380" alt="配置指引中的听写麦克风与单击快捷键"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Guide-dark.png"><img src="Docs/Screenshots/Guide.png" width="380" alt="配置指引中的虚拟麦克风与单击快捷键"></picture>
 </p>
 
-1. 在 **常规 → 麦克风** 中选择 **听写麦克风 (Virtual)**。这项设置同时用于 ChatGPT 听写和语音聊天。保持 macOS 默认输入和输出不变。
+1. 在 **常规 → 麦克风** 中选择 **dji-vibe-mic (Virtual)**。这项设置同时用于 ChatGPT 听写和语音聊天。保持 macOS 默认输入和输出不变。
 2. 找到 **听写 → 全局听写 → 单击快捷键**，点击这一行右侧的按钮，录入 **⌃⌥D**（Control + Option + D）。轻按一次开始，再按一次停止。上方的「ChatGPT 语音输入」和按住说话的快捷键都可以保持原样。
 
 回到 dji-vibe-mic，确认「快捷键 → 第一拍 · 听写」也是 **⌃⌥D**。更换快捷键时，两处要同步修改。录入时按 Esc 可取消。只在一个听写客户端注册这组按键。
 
-**排查顺序**　先按下面的方法直接用键盘测试。听写条没出现，先核对全局单击快捷键和冲突。听写条出现但没声音，检查客户端的麦克风选择、权限及虚拟输入状态。键盘听写正常而实体键无效，再检查校准、是否已结束试按和辅助功能授权。Agent 验证时请用空白文稿，避免在真实对话中触发发送。
+**排查顺序**　先点「测试听写」，必要时再用下方的键盘测试对照。听写条没出现，先核对全局单击快捷键和冲突。听写条出现但没声音，检查客户端的麦克风选择、权限及虚拟输入状态。键盘听写正常而实体键无效，再检查校准、是否已结束试按和辅助功能授权。Agent 验证时请用空白文稿，避免在真实对话中触发发送。
+
+打开「设备 → 诊断…」，可查看按键来源、校准、最近一次确认结果、系统发键权限、已加载驱动、电平和错误计数。电平只在音频实际传输时显示。当前通道没有可信电量数据时不估算百分比。Codex「运行中」只表示桌面端已打开，只有确认桌面端或其内置辅助进程正在读取此输入时，才显示「正在使用虚拟麦克风」。
+
+**设备 → 全局听写 → 测试听写** 会启动真实的全局听写。保持设置窗口在前，轻触麦克风即可。依次检查 Codex 听写条是否出现、Core Audio 能否确认 Codex 在读取「dji-vibe-mic」、写入该设备的音频是否有电平。声音由听写客户端处理，测试不检查转写文字。
+
+已有听写或录音时不会发送快捷键。系统允许发键时可自动测试 ⌃⌥D 等 Control–Option–字母组合，其他情况按界面提示用键盘测试。仅在自动启动后，原听写条和采集仍然有效、期间没有其他操作时尝试自动结束。若仍在听写，请再按一次快捷键结束。
+
+唤醒胶囊不需要发键权限。macOS 未允许发键或原焦点无法确认时，确认操作会显示「未发送」。可在「诊断…」查看原因，必要时核对「系统设置 → 隐私与安全性 → 辅助功能」。应用不会主动申请这项权限。
 
 <details>
-<summary>查看两处设置的截图（红框标注）</summary>
-
-<img src="Docs/Screenshots/Codex/Microphone.png" width="680" alt="语音设置的麦克风已选中「听写麦克风 (Virtual)」">
+<summary>查看单击快捷键截图（红框标注）</summary>
 
 <img src="Docs/Screenshots/Codex/SingleTap.png" width="680" alt="全局听写下方的「单击快捷键」已设为 ⌃⌥D">
 
@@ -118,12 +124,12 @@ brew install --cask misakago/tap/dji-vibe-mic
 </p>
 
 <table><tr>
-<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Device-dark.png"><img src="Docs/Screenshots/Device.png" width="320" alt="设备、权限、听写麦克风和软件更新"></picture></td>
+<td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Device-dark.png"><img src="Docs/Screenshots/Device.png" width="320" alt="设备、权限、虚拟麦克风和软件更新"></picture></td>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Shortcuts-dark.png"><img src="Docs/Screenshots/Shortcuts.png" width="320" alt="三组快捷键、高亮颜色与每拍时长"></picture></td>
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="用三维发射器试按"></picture></td>
 </tr></table>
 
-截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、未连接时的设备页和屏幕试按。
+截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、虚拟输入空闲时的设备页预览和屏幕试按。
 
 ## 音频和隐私
 
@@ -155,13 +161,13 @@ brew uninstall --cask dji-vibe-mic
 若同时要清除偏好，改用 `brew uninstall --cask --zap dji-vibe-mic`。系统可能在下次启动后才移除音频设备列表中的旧条目。
 
 <a id="repair"></a>
-## 修复听写麦克风
+## 修复虚拟麦克风
 
 | 设备页状态 | 建议 |
 | --- | --- |
-| 待机 | 已加载。确认在听写客户端中选择了「听写麦克风」。 |
-| 静音 | 检查监听是否暂停、发射器连接或 USB 权限。 |
-| 待加载、待重新加载 | 组件已在磁盘上，请在方便时重启 Mac。无需重复安装。 |
+| dji-vibe-mic | 已加载。确认在听写客户端中选择了「dji-vibe-mic」。 |
+| 读取中 · 静音 | 检查监听是否暂停、发射器连接或 USB 权限。 |
+| 待加载、待重新加载 | 无需重装。先停止播放、通话和录音，再点「重启音频…」。确认并授权后，所有应用的声音会短暂中断。也可以稍后重启 Mac。 |
 | 组件缺失、损坏、版本不匹配 | 结束听写，执行 `brew reinstall --cask misakago/tap/dji-vibe-mic`，再点「重新检查」。 |
 | 不可用 | 先点「重新检查」。若仍未恢复，查看[排查步骤](Docs/Hardware.md)。 |
 

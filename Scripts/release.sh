@@ -31,7 +31,7 @@ for guide in "${guides[@]}"; do
             exit 1
         fi
     done
-    for image in "$folder"/{Menu,Device,Shortcuts,Practice,Calibration,Guide}{,-dark}.png Docs/Screenshots/Codex/{Microphone,SingleTap}.png; do
+    for image in "$folder"/{Menu,Device,Shortcuts,Practice,Calibration,Guide}{,-dark}.png Docs/Screenshots/Codex/SingleTap.png; do
         if [[ ! -s "$image" ]] || ! grep -Fq "\"$image\"" "$guide"; then
             echo "Missing $image in $guide" >&2
             exit 1
