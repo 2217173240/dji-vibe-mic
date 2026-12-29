@@ -69,12 +69,10 @@ extension Shortcut {
 /// screen contents or clipboard is requested from any application.
 struct Focus {
     let pid: pid_t
-    let window: AXUIElement
-    let element: AXUIElement
+    let window: CGWindowID
 
     // Counts and elapsed time only. No key codes or mouse coordinates.
-    // This also catches edits inside one shared accessibility element.
-    private let inputStamp: [UInt32]
+    let inputStamp: [UInt32]
     private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
@@ -92,63 +90,52 @@ struct Focus {
         return interactions.allSatisfy { age($0) > elapsed }
     }
 
-    // Always check live access on the delivery path, including scoped grants.
-    static var authorized: Bool { canPost && AXIsProcessTrusted() }
-
-    static func requestAccessibility() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-    }
-    static var canPost: Bool { CGPreflightPostEventAccess() }
-
-    private static func canInspect(_ app: NSRunningApplication) -> Bool {
-        #if DVM_SDK_27_3 || (SWIFT_PACKAGE && compiler(>=6.4.4))
-            if #available(macOS 27.3, *) {
-                guard let id = app.bundleIdentifier else { return false }
-                let scope = kAXTrustedCheckOptionTargetBundleIdentifier as String
-                return AXIsProcessTrustedWithOptions([scope: id] as CFDictionary)
-            }
-        #endif
-        return AXIsProcessTrusted()
+    // Check permission at delivery as well as at the initial press.
+    enum Access: Equatable {
+        case denied, waitingForPost, allowed
     }
 
-    static func current(since arrival: Int? = nil) -> Focus? {
+    static var access: Access {
+        guard AXIsProcessTrusted() else { return .denied }
+        return CGPreflightPostEventAccess() ? .allowed : .waitingForPost
+    }
+
+    static var authorized: Bool { access == .allowed }
+
+    // Like a physical keyboard, leave field selection to the foreground app.
+    // Only compare process and normal window IDs, ignoring floating overlays.
+    static func foregroundWindow(pid: pid_t, windows: [[String: Any]]) -> CGWindowID? {
+        let front = windows.first {
+            $0[kCGWindowOwnerPID as String] as? pid_t == pid &&
+            $0[kCGWindowLayer as String] as? Int == 0
+        }
+        return front?[kCGWindowNumber as String] as? CGWindowID
+    }
+
+    static func current(since arrival: Int? = nil,
+                        blocked: (DeliveryStatus) -> Void) -> Focus? {
         let started = uptimeMS()
-        guard !IsSecureEventInputEnabled(),
-            let app = NSWorkspace.shared.frontmostApplication,
-            app.processIdentifier != getpid(), !app.isTerminated, canPost, canInspect(app),
-            CGEventSource.flagsState(.combinedSessionState).intersection(Shortcut.mask.union(.maskSecondaryFn))
-                .isEmpty
-        else { return nil }
+        guard authorized else { blocked(.denied); return nil }
+        guard !IsSecureEventInputEnabled() else { blocked(.secure); return nil }
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != getpid(), !app.isTerminated else { blocked(.window); return nil }
+        guard CGEventSource.flagsState(.combinedSessionState)
+            .intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty else { blocked(.activity); return nil }
         let stamp = activity()
-        if let arrival,
-            !quiet(
-                since: arrival, now: uptimeMS(),
-                age: {
-                    CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
-                })
-        {
-            return nil
+        if let arrival {
+            guard started - arrival < 170 else { blocked(.expired); return nil }
+            guard quiet(since: arrival, now: started, age: {
+                CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0)
+            }) else { blocked(.activity); return nil }
         }
-        let target = AXUIElementCreateApplication(app.processIdentifier)
-        AXUIElementSetMessagingTimeout(target, 0.04)
-        var trustworthy = true
-        func identity(_ name: String) -> AXUIElement? {
-            var ref: CFTypeRef?
-            let code = AXUIElementCopyAttributeValue(target, name as CFString, &ref)
-            if code == .apiDisabled || code == .cannotComplete || code == .invalidUIElement {
-                trustworthy = false
-            }
-            guard code == .success, let ref, CFGetTypeID(ref) == AXUIElementGetTypeID() else { return nil }
-            return (ref as! AXUIElement)
-        }
-        let window = identity(kAXFocusedWindowAttribute)
-        let element = identity(kAXFocusedUIElementAttribute)
-        guard trustworthy, let window, let element, stamp == activity(),
-            uptimeMS() - started < 100,
-            NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier
-        else { return nil }
-        return Focus(pid: app.processIdentifier, window: window, element: element, inputStamp: stamp)
+        let pid = app.processIdentifier
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        let window = foregroundWindow(pid: pid, windows: list as? [[String: Any]] ?? [])
+        guard stamp == activity() else { blocked(.activity); return nil }
+        guard uptimeMS() - started < 100 else { blocked(.expired); return nil }
+        guard let window, window != kCGNullWindowID,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { blocked(.window); return nil }
+        return Focus(pid: pid, window: window, inputStamp: stamp)
     }
 
     /// Construct the entire chord before posting anything, including releases.
@@ -168,30 +155,55 @@ struct Focus {
         return sequence
     }
 
+    // Only for the explicit diagnostic. Separate down and up in time so
+    // clients sampling key state can observe the press. Always release the
+    // chord, even if the test task is cancelled or the app quits.
+    private static var testReleases: [CGEvent] = []
+    static func releaseTestKeys() {
+        let releases = testReleases
+        testReleases = []
+        for event in releases {
+            event.timestamp = mach_absolute_time()
+            event.post(tap: .cghidEventTap)
+        }
+    }
+
     /// Only the settings window can initiate this test. Never target an editor.
     static func postTest(_ shortcut: Shortcut, in window: NSWindow?) -> Bool {
         guard DictationCheck.canAutomate(shortcut), authorized else { return false }
         let sequence = events(for: shortcut)
-        guard !sequence.isEmpty, NSApp.isActive, window?.isKeyWindow == true,
+        guard testReleases.isEmpty, let keyUp = sequence.firstIndex(where: { $0.type == .keyUp }),
+              NSApp.isActive, window?.isKeyWindow == true,
               NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid(),
               !IsSecureEventInputEnabled(),
               CGEventSource.flagsState(.combinedSessionState).intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty
         else { return false }
-        for event in sequence { event.post(tap: .cghidEventTap) }
+        testReleases = Array(sequence[keyUp...])
+        for event in sequence[..<keyUp] { event.post(tap: .cghidEventTap) }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(45))
+            releaseTestKeys()
+        }
         return true
     }
 
-    func send(_ shortcut: Shortcut) -> Bool {
+    func blockedReason(at end: Focus) -> DeliveryStatus? {
+        guard pid == end.pid, window == end.window else { return .window }
+        return inputStamp == end.inputStamp ? nil : .activity
+    }
+
+    func send(_ shortcut: Shortcut) -> DeliveryStatus {
         let started = uptimeMS()
-        guard let end = Self.current(), pid == end.pid, window == end.window, element == end.element,
-            inputStamp == end.inputStamp
-        else { return false }
+        var failure = DeliveryStatus.window
+        guard let end = Self.current(blocked: { failure = $0 }) else { return failure }
+        if let reason = blockedReason(at: end) { return reason }
         let sequence = Self.events(for: shortcut)
-        guard !sequence.isEmpty, Self.activity() == inputStamp,
-            NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-            uptimeMS() - started < 100
-        else { return false }
+        guard !sequence.isEmpty, Self.authorized else { return .denied }
+        guard !IsSecureEventInputEnabled() else { return .secure }
+        guard Self.activity() == inputStamp else { return .activity }
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return .window }
+        guard uptimeMS() - started < 100 else { return .expired }
         for event in sequence { event.post(tap: .cghidEventTap) }
-        return true
+        return .posted
     }
 }

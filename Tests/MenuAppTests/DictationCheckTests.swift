@@ -74,3 +74,150 @@ import Testing
         #expect(BeatPlacement.capsule(wrong, visible: visible, screen: screen, top: 900) == nil)
     }
 }
+
+@MainActor @Test func automaticTestWaitsThreeSecondsThenVerifiesSlowTeardownWithoutRetoggling() {
+    let live = DictationSample(bar: 7, input: .virtual, running: true)
+    let idle = DictationSample(bar: nil, input: .idle, running: true) // another client remains
+    var run = DictationTimeline()
+    var posts = 0
+    func step(_ sample: DictationSample?, _ time: Int) -> DictationTimeline.Step {
+        run.advance(sample, elapsed: time, automatic: true, requestStop: false, uninterrupted: true) {
+            posts += 1
+            return true
+        }
+    }
+    for time in stride(from: 200, through: 3000, by: 200) {
+        #expect(step(live, time) == .listening)
+        run.wrote(0.1)
+    }
+    #expect(posts == 0 && run.evidence.passed)
+    #expect(step(live, 3200) == .stopping)
+    #expect(posts == 1)
+    for time in stride(from: 3400, through: 7200, by: 200) {
+        #expect(step(live, time) == .stopping)
+    }
+    #expect(step(idle, 7400) == .stopping)
+    #expect(step(nil, 7600) == .stopping)
+    #expect(step(idle, 7800) == .stopping)
+    #expect(step(idle, 8000) == .stopping)
+    #expect(step(idle, 8200) == .stopped)
+    #expect(posts == 1)
+}
+
+@MainActor @Test func stopCanWaitForTransientAttributionOrModifierButNeverPostTwice() {
+    var run = DictationTimeline()
+    let live = DictationSample(bar: 7, input: .virtual, running: true)
+    let unknown = DictationSample(bar: 7, input: .ambiguous, running: true)
+    var attempts = 0
+    for time in stride(from: 200, through: 2000, by: 200) {
+        _ = run.advance(time == 800 ? unknown : live, elapsed: time, automatic: true,
+                        requestStop: time >= 800, uninterrupted: true) {
+            attempts += 1
+            #expect(time == 1200 || time == 1400)
+            return attempts == 2
+        }
+    }
+    #expect(attempts == 2 && run.stopPosted)
+    #expect(run.advance(live, elapsed: 9400, automatic: true, requestStop: true,
+                        uninterrupted: true, post: { Issue.record("duplicate toggle"); return true }) == .uncertain)
+}
+
+@MainActor @Test func manualStopOrDifferentSessionCannotStartAnotherDictation() {
+    let live = DictationSample(bar: 1, input: .virtual, running: true)
+    for replacement in [DictationSample(bar: 2, input: .virtual, running: true),
+                        DictationSample(bar: nil, input: .idle, running: false),
+                        DictationSample(bar: 1, input: .idle, running: false)] {
+        var run = DictationTimeline()
+        for time in stride(from: 200, through: 7400, by: 200) {
+            _ = run.advance(time == 1000 ? replacement : live, elapsed: time,
+                            automatic: true, requestStop: false, uninterrupted: true) {
+                Issue.record("must not toggle after losing session continuity")
+                return true
+            }
+        }
+    }
+    for automatic in [false, true] {
+        var run = DictationTimeline()
+        for time in stride(from: 200, through: 14000, by: 200) {
+            _ = run.advance(live, elapsed: time, automatic: automatic,
+                            requestStop: false, uninterrupted: !automatic) {
+                Issue.record("must not toggle a manual or interrupted session")
+                return true
+            }
+        }
+        #expect(!run.stopPosted)
+    }
+}
+
+@MainActor @Test func greenTestCanStopAfterOneIncompleteSampleWithoutReopening() {
+    let live = DictationSample(bar: 11, input: .virtual, running: true)
+    for gap in [DictationSample(bar: 11, input: .idle, running: true),
+                DictationSample(bar: 11, input: .ambiguous, running: true),
+                DictationSample(bar: nil, input: .virtual, running: true)] {
+        var run = DictationTimeline()
+        var posts = 0
+        for time in stride(from: 200, through: 5000, by: 200) {
+            _ = run.advance(time == 3200 ? gap : live, elapsed: time, automatic: true,
+                            requestStop: false, uninterrupted: true) {
+                posts += 1
+                #expect(time == 3600)
+                return true
+            }
+            run.wrote(0.4)
+        }
+        #expect(run.evidence.passed && posts == 1 && run.stopPosted)
+    }
+}
+
+@MainActor @Test func interruptedCaptureMustNotBeStoppedOnReappearance() {
+    let live = DictationSample(bar: 11, input: .virtual, running: true)
+    var run = DictationTimeline()
+    for time in stride(from: 200, through: 5000, by: 200) {
+        let sample = (1000...2000).contains(time) ? DictationSample(bar: 11, input: .idle, running: true) : live
+        _ = run.advance(sample, elapsed: time, automatic: true, requestStop: false, uninterrupted: true) {
+            Issue.record("must not take ownership of a later recording")
+            return true
+        }
+    }
+    #expect(run.stopBlock == "session" && !run.stopPosted)
+}
+
+@MainActor @Test func delayedKeyCountDoesNotLatchTheThreeSecondTestOpen() {
+    for level in [Float.zero, 0.3] {
+        for change in [0, 200, 400, 600, 800] {
+            var keys = TestKeyActivity()
+            var run = DictationTimeline()
+            var posts: [Int] = []
+            for time in stride(from: 0, through: 4200, by: 200) {
+                let capture = time >= 200 && time < 3400
+                let sample = DictationSample(bar: time < 3800 ? 7 : nil,
+                    input: capture ? .virtual : .idle, running: capture)
+                let step = run.advance(sample, elapsed: time, automatic: true, requestStop: false,
+                    uninterrupted: keys.quiet(time >= change ? 11 : 10, at: time)) {
+                        posts.append(time)
+                        return true
+                    }
+                run.wrote(level)
+                if time == 4200 { #expect(step == .stopped) }
+            }
+            #expect(posts == [3000])
+            #expect(run.evidence.reading && run.evidence.writes > 0)
+            #expect(run.evidence.signal == (level > 0))
+        }
+    }
+}
+
+@MainActor @Test func manualStopNearDeadlineIsNotToggledBackOn() {
+    var keys = TestKeyActivity()
+    var run = DictationTimeline()
+    for time in stride(from: 0, through: 5200, by: 200) {
+        let capture = time < 3600
+        let sample = DictationSample(bar: time < 4400 ? 7 : nil, input: capture ? .virtual : .idle, running: capture)
+        let step = run.advance(sample, elapsed: time, automatic: true, requestStop: false,
+            uninterrupted: keys.quiet(time >= 2800 ? 11 : 10, at: time)) {
+                Issue.record("A manual stop must not be repeated")
+                return true
+            }
+        if time == 4800 { #expect(step == .stopped) }
+    }
+}

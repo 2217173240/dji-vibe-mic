@@ -73,6 +73,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             GlassTabs(selection: $hub.section)
+                .disabled(hub.dictation.active && hub.dictation.automatic)
                 .padding(.top, 10)
                 .padding(.bottom, 10)
                 .zIndex(1)
@@ -130,7 +131,7 @@ private struct Devices: View {
                 } else if hub.requiresCalibration {
                     Button("校准…") { hub.startGuidedCalibration() }
                         .disabled(hub.update.installing)
-                } else if hub.radioState != .live && hub.radioState != .connecting &&
+                } else if hub.radioState != .busy && hub.radioState != .live && hub.radioState != .connecting && hub.radioState != .recovering &&
                             hub.radioState != .retrying && hub.radioState != .ambiguous {
                     Button("连接…") { hub.settings("com.apple.BluetoothSettings") }
                         .accessibilityLabel("打开蓝牙设置以连接发射器")
@@ -185,7 +186,15 @@ private struct Devices: View {
                     }
                 }
             } footer: {
-                if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
+                if let warning = hub.playbackWarning {
+                    HStack(spacing: 10) {
+                        Text(warning)
+                        Spacer(minLength: 0)
+                        Button("声音设置…") { hub.settings("com.apple.Sound-Settings.extension") }
+                            .buttonStyle(.link)
+                            .fixedSize()
+                    }
+                } else if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
                     Text(hint)
                 }
             }
@@ -217,12 +226,13 @@ private struct Devices: View {
                     }
                 }
                 LabeledContent("辅助功能") {
-                    if hub.shortcutAccess {
+                    if hub.shortcutAccess == .allowed {
                         Granted()
                     } else {
                         HStack(spacing: 9) {
-                            Text("发送快捷键必需").foregroundStyle(.secondary)
-                            Button(hub.requestedAccess ? "打开设置…" : "授权…") { hub.grantShortcutAccess() }
+                            Text(hub.shortcutAccess == .waitingForPost ? localized("发键尚未就绪") : localized("发送快捷键必需"))
+                                .foregroundStyle(.secondary)
+                            Button("打开设置…") { hub.grantShortcutAccess() }
                                 .accessibilityLabel("授权辅助功能")
                         }
                     }
@@ -242,10 +252,17 @@ private struct Devices: View {
                             .accessibilityLabel("配置 Codex")
                             .accessibilityHint(hub.codexHint(spoken: true))
                             .help(hub.codexHint())
-                            Button("测试听写") { hub.testDictation() }
-                                .help("将启动真实的全局听写，声音由听写客户端处理。")
+                            .disabled(hub.dictation.active)
+                            if hub.dictation.active && hub.dictation.automatic {
+                                Button("结束测试") { hub.dictation.requestStop() }
+                                    .disabled(hub.dictation.phase == .stopping)
+                            } else {
+                                Button("测试听写") { hub.testDictation() }
+                                    .disabled(hub.dictation.active)
+                                    .help("将启动真实的全局听写，声音由听写客户端处理。")
+                            }
                         }
-                        .disabled(hub.reloadingAudio || hub.dictation.active || hub.showingGuide || hub.update.installing)
+                        .disabled(hub.reloadingAudio || hub.showingGuide || hub.update.installing)
                     }
                 }
                 if hub.dictation.phase != .idle { DictationResult(hub: hub) }

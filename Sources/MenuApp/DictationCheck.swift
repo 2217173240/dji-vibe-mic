@@ -90,6 +90,99 @@ struct DictationEvidence {
     }
 }
 
+/// A counter is not evidence that a particular shortcut was pressed. Its
+/// update can even arrive after recording has begun. Let a possible manual
+/// toggle settle, then re-check bar and input ownership before acting.
+struct TestKeyActivity {
+    private var count: UInt32?
+    private var quietAt = 0
+
+    mutating func quiet(_ current: UInt32, at now: Int) -> Bool {
+        if let count, count != current { quietAt = now + 1200 }
+        count = current
+        return now >= quietAt
+    }
+}
+
+/// The shortcut is a toggle, not an idempotent stop command. Dispatch it at
+/// most once for a continuous capture, then *observe* teardown independently.
+struct DictationTimeline {
+    enum Step: Equatable { case waiting, listening, stopping, stopped, noSession, uncertain }
+    private(set) var evidence = DictationEvidence()
+    private(set) var stopPosted = false
+    private var observed = false
+    private var lostSession = false
+    private var startedAt: Int?
+    private var stopRequestedAt: Int?
+    private var idleSamples = 0
+    private var stable = 0
+    private var gaps = 0
+    private(set) var stopBlock = "none"
+
+    mutating func wrote(_ level: Float) {
+        if !lostSession && !stopPosted && gaps == 0 { evidence.wrote(level) }
+    }
+
+    mutating func advance(_ sample: DictationSample?, elapsed: Int, automatic: Bool,
+                          requestStop: Bool, uninterrupted: Bool, post: () -> Bool) -> Step {
+        if let sample {
+            observed = observed || sample.bar != nil || sample.input != .idle
+            // Other consumers can keep the virtual device running after Codex exits.
+            idleSamples = sample.bar == nil && sample.input == .idle ? idleSamples + 1 : 0
+            if observed && idleSamples >= 3 { return .stopped }
+            if !stopPosted && !lostSession {
+                // WindowServer and Core Audio are sampled separately. A brief
+                // missing observation from one must not permanently disarm
+                // stopping while the other still identifies this capture.
+                let sameBar = sample.bar != nil && sample.bar == evidence.bar
+                let incomplete = evidence.reading && sample.running &&
+                    ((sameBar && (sample.input == .idle || sample.input == .ambiguous)) ||
+                     (sample.bar == nil && sample.input == .virtual))
+                if incomplete {
+                    gaps += 1
+                    stable = 0
+                    if gaps > 4 { lostSession = true }
+                } else if evidence.observe(sample) {
+                    gaps = 0
+                    let live = evidence.mayStop(now: sample, automatic: automatic, uninterrupted: uninterrupted)
+                    stable = live ? stable + 1 : 0
+                    if startedAt == nil && sample.bar != nil { startedAt = elapsed }
+                } else {
+                    lostSession = true
+                }
+            }
+        } else {
+            gaps += 1
+            if gaps > 4 && observed { lostSession = true }
+            stable = 0
+            idleSamples = 0
+        }
+
+        let deadline = automatic ? (startedAt.map { $0 + 3000 } ?? 6000) : 12000
+        if !observed && elapsed >= deadline && idleSamples >= 3 { return .noSession }
+        if stopRequestedAt == nil && (requestStop || elapsed >= deadline || lostSession) {
+            stopRequestedAt = elapsed
+        }
+        guard let requested = stopRequestedAt else { return startedAt == nil ? .waiting : .listening }
+        guard elapsed - requested < 8000 else { return .uncertain }
+        if stopPosted { return .stopping }
+        if !automatic { stopBlock = "manual" }
+        else if !uninterrupted { stopBlock = "keyboard" }
+        else if lostSession { stopBlock = "session" }
+        else if stable < 2 { stopBlock = "pending" }
+        else if let sample, evidence.mayStop(now: sample, automatic: true, uninterrupted: true) {
+            if post() {
+                stopBlock = "none"
+                stopPosted = true
+                stopRequestedAt = elapsed
+            } else {
+                stopBlock = "postGuard"
+            }
+        }
+        return .stopping
+    }
+}
+
 @Observable final class DictationCheck {
     enum Phase { case idle, closed, unavailable, busy, paused, source, waiting, manual, listening, stopping, finished, interrupted }
     private(set) var phase = Phase.idle
@@ -98,7 +191,15 @@ struct DictationEvidence {
     private(set) var automatic = false
     private var keys = ""
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var session = DictationEvidence()
+    @ObservationIgnored private var session = DictationTimeline()
+    @ObservationIgnored private var stopRequested = false
+    private(set) var stopped = false
+
+    func requestStop() {
+        guard active, automatic else { return }
+        stopRequested = true
+        phase = .stopping
+    }
     var active: Bool { [.waiting, .manual, .listening, .stopping].contains(phase) }
 
     static func canAutomate(_ shortcut: Shortcut) -> Bool {
@@ -115,12 +216,18 @@ struct DictationEvidence {
     func dismiss() {
         guard !active else { return }
         phase = .idle
+        stopped = false
         needsStop = false
         evidence = DictationEvidence()
     }
 
+    func leaveTest() {
+        if automatic { requestStop() } else { interrupt() }
+    }
+
     func interrupt() {
         guard active else { return }
+        evidence = session.evidence
         task?.cancel()
         complete()
         needsStop = automatic || evidence.bar != nil
@@ -138,7 +245,9 @@ struct DictationEvidence {
     func start(_ hub: Hub, onEnd: @escaping () -> Void) {
         guard !active else { return }
         dismiss()
-        session = DictationEvidence()
+        session = DictationTimeline()
+        stopped = false
+        stopRequested = false
         automatic = false
         let shortcut = hub.bindings[.dictate]
         keys = shortcut.keycaps.joined()
@@ -157,57 +266,44 @@ struct DictationEvidence {
         phase = automatic ? .waiting : .manual
         let start = uptimeMS()
         task = Task { [weak self, weak hub] in
-            var stamp: [UInt32]?
+            var keys = TestKeyActivity()
             var previous = start
-            var seenAt: Int?
-            var stoppingAt: Int?
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
                 guard !Task.isCancelled, let self, let hub, self.active else { return }
+                let sample = DictationSample.read(app: app, device: device)
                 let now = uptimeMS()
-                guard now - previous < 1000, hub.settingsWindow?.isKeyWindow == true,
-                      hub.audio.virtualID == device, hub.audio.inputReady,
-                      let sample = DictationSample.read(app: app, device: device) else {
+                guard now - previous < 1000, hub.audio.virtualID == device, hub.audio.inputReady else {
                     self.interrupt()
                     return
                 }
                 previous = now
-                if let stoppingAt {
-                    if !sample.busy || now - stoppingAt >= 2600 { self.finish(sample); return }
-                    continue
+                let keysDown = CGEventSource.counterForEventType(.hidSystemState, eventType: .keyDown)
+                let quiet = keys.quiet(keysDown, at: now)
+                let next = self.session.advance(sample, elapsed: now - start, automatic: self.automatic,
+                    requestStop: self.stopRequested, uninterrupted: quiet) {
+                    guard CGEventSource.counterForEventType(.hidSystemState, eventType: .keyDown) == keysDown else { return false }
+                    return Focus.postTest(shortcut, in: hub.settingsWindow)
                 }
-                if self.automatic && stamp == nil { stamp = Focus.activity() }
-                guard self.session.observe(sample) else { self.finish(sample); return }
-                if self.evidence.bar != self.session.bar || self.evidence.reading != self.session.reading
-                    || self.evidence.signal != self.session.signal {
-                    self.evidence = self.session
+                let result = self.session.evidence
+                if self.evidence.bar != result.bar || self.evidence.reading != result.reading
+                    || self.evidence.signal != result.signal {
+                    self.evidence = result
                 }
-                if sample.bar != nil {
-                    self.phase = .listening
-                    if seenAt == nil { seenAt = now }
-                }
-                let elapsed = now - (seenAt ?? start)
-                let deadline = self.automatic ? (seenAt == nil ? 4600 : 4000) : 12000
-                guard elapsed >= deadline || (self.automatic && elapsed >= 2200 && self.evidence.passed)
-                        || (self.automatic && elapsed >= 800 && self.evidence.otherInput) else { continue }
-                if self.session.mayStop(now: sample, automatic: self.automatic,
-                    uninterrupted: stamp == Focus.activity()), Focus.postTest(shortcut, in: hub.settingsWindow) {
-                    self.phase = .stopping
-                    stoppingAt = now
-                } else {
-                    self.finish(sample)
+                switch next {
+                case .waiting: break
+                case .listening: self.phase = .listening
+                case .stopping: self.phase = .stopping
+                case .stopped, .noSession, .uncertain:
+                    self.evidence = result
+                    self.stopped = next == .stopped
+                    self.needsStop = next == .uncertain
+                    self.phase = .finished
+                    self.complete()
                     return
                 }
             }
         }
-    }
-
-    private func finish(_ sample: DictationSample) {
-        evidence = session
-        needsStop = sample.input != .idle || (sample.bar != nil && (sample.running || !evidence.virtualActive))
-            || (automatic && evidence.bar == nil)
-        phase = .finished
-        complete()
     }
 
     func message(_ hub: Hub) -> String {
@@ -224,7 +320,7 @@ struct DictationEvidence {
         case .manual: return Focus.authorized && !Self.canAutomate(hub.bindings[.dictate])
             ? localized("此组合键仅手动测试。请按 \(keys) 开始听写。")
             : localized("无法自动发键。请用键盘按 \(keys) 开始听写。")
-        case .listening: return automatic ? localized("已唤醒。可轻触麦克风检查电平，请保持窗口在前。")
+        case .listening: return automatic ? localized("保持窗口在前，轻触麦克风。约 3 秒后自动结束。")
             : localized("已唤醒。轻触麦克风检查电平，再按 \(keys) 结束。")
         case .stopping: return localized("正在确认听写已结束…")
         case .interrupted: return localized("检测已中断。请保持设备连接和设置窗口在前。")
@@ -241,7 +337,12 @@ struct DictationEvidence {
                 }
                 return localized("未确认 Codex 读取虚拟输入。请在「语音 → 麦克风」选择「\(VM_DEVICE_NAME) (Virtual)」。")
             }
+            if evidence.passed && stopped { return localized("测试通过，听写已结束。") }
+            if needsStop && automatic {
+                return session.stopPosted ? localized("已发出结束快捷键，未确认听写停止。") : localized("未发出结束快捷键。")
+            }
             if evidence.passed { return localized("已确认 Codex 读取虚拟麦克风，且有音频信号。") }
+            if stopped && evidence.writes > 0 { return localized("听写已结束。虚拟输入已收到音频帧，未检测到声音。") }
             if evidence.writes > 0 { return localized("音频已送达，电平过低。请检查静音，轻触麦克风后重试。") }
             if hub.usbAttached && !hub.microphoneAllowed && hub.link != .bluetooth { return hub.audioHint }
             return localized("没有收到音频帧。请检查 DJI 连接并重新连接。")
@@ -251,10 +352,10 @@ struct DictationEvidence {
     var summary: String {
         guard phase != .idle else { return "" }
         let status = [evidence.bar != nil, evidence.reading, evidence.signal].map { $0 ? "yes" : "-" }
-        return " · check \(phase) bar/input/signal " + status.joined(separator: "/")
+        return " · check \(phase) bar/input/signal " + status.joined(separator: "/") + " stopPosted \(session.stopPosted) block \(session.stopBlock) ended \(stopped)"
     }
 
-    var reminder: String { localized("若听写仍在进行，请按 \(keys) 结束。") }
+    var reminder: String { localized("仅当听写仍在进行时，按 \(keys) 结束。") }
 }
 
 struct DictationResult: View {

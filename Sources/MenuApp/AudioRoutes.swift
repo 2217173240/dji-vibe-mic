@@ -20,8 +20,8 @@ nonisolated struct AudioRoute: Equatable, Sendable {
     let source: Source
 }
 
-/// Only observes device inventory and whether the OS is actually running IO.
-/// There are no default-device selectors, setters, or restore operations here.
+/// Observe IO and detect whether macOS routes playback to a DJI headset.
+/// No system route is ever set or restored by the app.
 final class AudioRoutes {
     private var component = ComponentCache()
     private let system = AudioHardwareSystem.shared
@@ -29,7 +29,21 @@ final class AudioRoutes {
     private var watched: Set<AudioObjectID> = []
     var onChange: () -> Void = {}
     var onRestart: () -> Void = {}
-    var observingAll: Bool { observing.count == watched.count + 2 }
+    private var watchingOutputs = false
+    var observingAll: Bool { observing.count == watched.count + (watchingOutputs ? 4 : 2) }
+
+    nonisolated enum PlaybackRisk: String, Sendable {
+        case none, output, effects, both
+
+        static func detect(headsets: Set<AudioDeviceID>, output: AudioDeviceID?, effects: AudioDeviceID?) -> Self {
+            switch (output.map(headsets.contains) == true, effects.map(headsets.contains) == true) {
+            case (true, true): .both
+            case (true, false): .output
+            case (false, true): .effects
+            case (false, false): .none
+            }
+        }
+    }
 
     nonisolated struct Snapshot: Equatable, Sendable {
         var virtualID: AudioDeviceID?
@@ -39,6 +53,8 @@ final class AudioRoutes {
         var driverVersion: String?
         var receiver: Receiver?
         var hfpRunning = false
+        var headsetPlayback = false
+        var playbackRisk: PlaybackRisk = .none
         var component: InputComponent = .missing
         var inputReady: Bool { component == .ready && virtualID != nil && virtualWritable }
         var bluetoothAvailable: Bool { inputReady && !hfpRunning }
@@ -88,6 +104,11 @@ final class AudioRoutes {
         }
         observing.removeAll()
         watched = []
+        watchingOutputs = false
+    }
+
+    static func mayCapture(inputStreams: Int?) -> Bool {
+        inputStreams != 0 // unknown remains conservative
     }
 
     func update(observeChanges: Bool, force: Bool = false) {
@@ -106,7 +127,7 @@ final class AudioRoutes {
             else { return nil }
             return Receiver(uid: uid, name: name)
         }
-        let hfp = devices.filter {
+        let headset = devices.filter {
             guard let transport = try? $0.transportType,
                 [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE].contains(transport),
                 let name = try? $0.name
@@ -128,16 +149,36 @@ final class AudioRoutes {
             }
         }
         if receivers.count == 1 { updated.receiver = receivers[0] }
-        updated.hfpRunning = hfp.contains { (try? $0.isRunningInAProcess) == true }
+        // Playback can suspend serial reports without using the input.
+        // Observe both endpoints, but only an active input suppresses capture.
+        for endpoint in headset where (try? endpoint.isRunningInAProcess) == true {
+            if Self.mayCapture(inputStreams: try? endpoint.inputStreamConfiguration.count) {
+                updated.hfpRunning = true
+            } else {
+                updated.headsetPlayback = true
+            }
+        }
         updated.component = InputComponent.resolve(
             disk: component.disk(force: force), loaded: virtual != nil,
             version: updated.driverVersion, writable: updated.virtualWritable)
-        let watch = Set(hfp.map(\.id) + [virtual?.id].compactMap { $0 })
+        // Only keep the match, never another device name or ID.
+        let headsetIDs = Set(headset.map(\.id))
+        if !headsetIDs.isEmpty {
+            updated.playbackRisk = .detect(headsets: headsetIDs,
+                output: try? system.defaultOutputDevice?.id,
+                effects: try? system.defaultSoundEffectsDevice?.id)
+        }
+        let watch = headsetIDs.union([virtual?.id].compactMap { $0 })
         if !observeChanges {
             stop()
-        } else if !observingAll || watch != watched {
+        } else if !observingAll || watch != watched || watchingOutputs != !headsetIDs.isEmpty {
             stop()
             watched = watch
+            watchingOutputs = !headsetIDs.isEmpty
+            if watchingOutputs {
+                observe(system.id, selector: kAudioHardwarePropertyDefaultOutputDevice)
+                observe(system.id, selector: kAudioHardwarePropertyDefaultSystemOutputDevice)
+            }
             observe(system.id, selector: kAudioHardwarePropertyDevices)
             observe(system.id, selector: kAudioHardwarePropertyServiceRestarted)
             for id in watch { observe(id, selector: kAudioDevicePropertyDeviceIsRunningSomewhere) }

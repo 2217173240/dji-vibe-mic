@@ -45,7 +45,7 @@ import Testing
     var snapshots = 0
     var visible: Beat?
     var results = [TapAction]()
-    input.captureFocus = { _ in snapshots += 1; return nil }
+    input.captureFocus = { _, _ in snapshots += 1; return nil }
     input.canSend = { true }
     input.onBeat = { visible = $0 }
     input.selectorVisible = { visible != nil }
@@ -108,3 +108,43 @@ import Testing
     #expect(!hub.dictation.active && !hub.showingGuide)
 }
 #endif
+
+@MainActor @Test func firstClickOpensAccessibilityAndGrantRefreshesWithoutReactivation() async throws {
+    let domain = "permission." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    var reads = 0
+    hub.readAccess = {
+        reads += 1
+        return reads == 1 ? .denied : reads == 2 ? .waitingForPost : .allowed
+    }
+    var opened = [URL]()
+    hub.grantShortcutAccess { url in opened.append(url); return true }
+    #expect(opened.map(\.absoluteString) == ["x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"])
+    #expect(hub.shortcutAccess == .denied)
+    for _ in 0..<30 where hub.shortcutAccess != .allowed {
+        try await Task.sleep(for: .milliseconds(60))
+    }
+    #expect(hub.shortcutAccess == .allowed)
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(reads == 3)
+    hub.grantShortcutAccess { _ in Issue.record("already granted"); return false }
+    hub.readAccess = { .denied }
+    hub.checkShortcutAccess()
+    #expect(hub.shortcutAccess == .denied)
+}
+
+@MainActor @Test func closingPermissionsFlowCancelsChecks() async throws {
+    let domain = "permission." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    var reads = 0
+    hub.readAccess = { reads += 1; return .denied }
+    hub.section = .device
+    hub.grantShortcutAccess { _ in true }
+    hub.section = .shortcuts
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(reads == 1)
+}

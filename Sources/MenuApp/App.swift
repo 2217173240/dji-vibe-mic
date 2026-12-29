@@ -148,11 +148,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowDidBecomeKey(_ notification: Notification) {
         hub.refresh()
         hub.setSettingsVisible(true)
+        hub.checkShortcutAccess()
         hub.guideCalibration()
     }
 
+    func windowShouldClose(_ sender: NSWindow) -> Bool { hub.canCloseSettings() }
+
     func windowDidResignKey(_ notification: Notification) {
-        hub.dictation.interrupt()
+        hub.dictation.leaveTest()
         hub.cancelCalibration()
         hub.editing = nil
         hub.shortcutIssue = nil
@@ -163,11 +166,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        hub.stopAccessCheck()
         hub.setSettingsVisible(false)
         hub.cancelSetup()
         hub.editing = nil
         hub.practicing = false
     }
 
-    func applicationWillTerminate(_ notification: Notification) { hub.stop() }
+    func applicationWillTerminate(_ notification: Notification) {
+        Focus.releaseTestKeys()
+        hub.stop()
+    }
 }

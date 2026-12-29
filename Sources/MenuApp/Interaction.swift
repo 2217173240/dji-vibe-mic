@@ -46,7 +46,8 @@ final class Interaction {
     var directDictation: () -> DirectPress? = { nil }
     private var direct: DirectPress?
     var canSend: () -> Bool = { false }
-    var captureFocus: (Int) -> Focus? = { Focus.current(since: $0) }
+    var captureFocus: (Int, (DeliveryStatus) -> Void) -> Focus? = { Focus.current(since: $0, blocked: $1) }
+    private(set) var blockedReason: DeliveryStatus = .window
     var selectorVisible: () -> Bool = { true }
     var onBeat: (Beat?) -> Void = { _ in }
     private var beat: Beat? {
@@ -114,7 +115,8 @@ final class Interaction {
     private func progress(_ clicks: Clicks, first: Bool, arrived: Int) {
         if first, clicks.isDown {
             previewOnly = practicing || lastSource == .preview || !canSend()
-            focus = previewOnly ? nil : captureFocus(arrived)
+            blockedReason = .window
+            focus = previewOnly ? nil : captureFocus(arrived) { blockedReason = $0 }
         }
         guard let start = clicks.start else {
             onProgress(0)

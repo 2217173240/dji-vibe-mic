@@ -9,9 +9,8 @@ target=arm64-apple-macos26.0
 swift_flags=(-target "$target" -swift-version 6 -O -whole-module-optimization -gnone
              -module-cache-path "$PWD/.build/ReleaseModules.noindex")
 # A newer compiler can build against older SDKs that lack these declarations.
-IFS=. read -r major minor _ <<< "${2:?Missing SDK version}"
+IFS=. read -r major _ <<< "${2:?Missing SDK version}"
 if (( major >= 27 )); then swift_flags+=(-D DVM_SDK_27); fi
-if (( major > 27 || (major == 27 && ${minor:-0} >= 3) )); then swift_flags+=(-D DVM_SDK_27_3); fi
 
 # Use a new object directory per build. Wait for all children before the
 # caller removes it, even if one of the compilers fails.

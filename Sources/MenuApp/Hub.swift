@@ -65,12 +65,14 @@ final class Hub {
 
     var preference: Preference {
         didSet {
+            guard preference != oldValue else { return }
             defaults.set(preference.rawValue, forKey: "link")
             reconnect()
         }
     }
     var transmitter: String {
         didSet {
+            guard transmitter != oldValue else { return }
             defaults.set(transmitter, forKey: "transmitter")
             reconnect()
         }
@@ -281,14 +283,26 @@ final class Hub {
 
     let dictation = DictationCheck()
 
+    private var closeWhenStopped = false
+
+    func canCloseSettings() -> Bool {
+        guard dictation.active, dictation.automatic else { return true }
+        closeWhenStopped = true
+        dictation.requestStop()
+        return false
+    }
+
     func testDictation() {
         guard !dictation.active, !reloadingAudio, !suspended, settingsVisible, section == .device,
               settingsWindow?.isKeyWindow == true, !update.installing, !showingGuide, !menuVisible else { return }
         input.reset(pace, changedDevice: true)
         refresh(force: true)
+        closeWhenStopped = false
         dictation.start(self) { [weak self] in
             guard let self else { return }
             self.input.reset(self.pace, changedDevice: true)
+            if self.closeWhenStopped && self.dictation.stopped { self.settingsWindow?.close() }
+            self.closeWhenStopped = false
         }
     }
 
@@ -297,7 +311,7 @@ final class Hub {
     private var settingsVisible = false
     private var metersVisible: Bool { settingsVisible && (section == .device || practicing) }
     func setSettingsVisible(_ visible: Bool) {
-        if !visible { dictation.interrupt() }
+        if !visible { dictation.leaveTest() }
         settingsVisible = visible
         updateMeter()
     }
@@ -318,7 +332,8 @@ final class Hub {
     var section: Section {
         didSet {
             guard section != oldValue else { return }
-            dictation.interrupt()
+            if section != .device { stopAccessCheck() }
+            dictation.leaveTest()
             dictation.dismiss()
             cancelSetup()
             defaults.set(section.rawValue, forKey: "lastPane")
@@ -382,12 +397,13 @@ final class Hub {
     var bluetoothStatus: String {
         if paused { return localized("已暂停") }
         if !bluetoothAccess { return localized("未授权") }
-        if audio.hfpRunning { return localized("音频占用中") }
+        if audio.hfpRunning && radioState != .live { return localized("音频占用中") }
         switch radioState {
         case .needsAccess: return localized("未授权")
         case .poweredOff: return localized("蓝牙已关闭")
         case .ambiguous: return localized("请选择发射器")
         case .connecting: return localized("连接中…")
+        case .recovering: return localized("等待按键数据")
         case .retrying: return localized("重连中…")
         case .busy: return localized("音频占用中")
         case .unsupported: return localized("不支持此通道")
@@ -454,11 +470,24 @@ final class Hub {
         }
     }
 
+    var playbackWarning: String? {
+        guard !paused, preference != .usb, link != .usb else { return nil }
+        switch audio.playbackRisk {
+        case .none: return nil
+        case .output: return localized("DJI 正用作声音输出，可能中断按键。请改用扬声器或耳机。")
+        case .effects: return localized("提示音正通过 DJI 播放，可能中断按键。请改用扬声器或耳机。")
+        case .both: return localized("声音和提示音都通过 DJI 播放，可能中断按键。请改用扬声器或耳机。")
+        }
+    }
+
     var hint: String? {
         if paused { return nil }
         if let audioError { return localized("音频传输暂时中断（\(String(audioError))），将自动重试。") }
         if link == .usb, audio.receiver == nil { return localized("请检查接收器与 USB 数据线。") }
         if requiresCalibration { return localized("完成蓝牙校准后，才能用配对键发送快捷键。") }
+        if link == .bluetooth && audio.hfpRunning {
+            return localized("按键已连接。蓝牙麦克风被占用，空闲后自动恢复音频。")
+        }
         if link != nil { return nil }
         if preference != .bluetooth, let usbConnectionIssue { return usbConnectionIssue }
         if usbState == .needsAccess { return localized("允许输入监控，以便通过 USB 识别发射器上的配对键。") }
@@ -469,7 +498,7 @@ final class Hub {
         switch radioState {
         case .ambiguous: return localized("选择一枚发射器，或只保留一枚连接后重新启动监听。")
         case .poweredOff: return localized("打开系统蓝牙后会自动重连。")
-        case .connecting: return localized("正在确认发射器的配对键数据。")
+        case .connecting, .recovering: return localized("正在确认发射器的配对键数据。")
         case .retrying: return localized("请保持发射器开机，稍后会自动重连。")
         case .unsupported: return localized("只支持一代 DJI Mic Mini 的标准串口。")
         default: return localized("长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
@@ -554,14 +583,14 @@ final class Hub {
                     self.lastDelivery = .settings
                 } else if !Focus.authorized {
                     self.lastDelivery = .denied
-                } else if let focus, focus.send(self.bindings[gesture]) {
+                } else {
+                    self.lastDelivery = focus?.send(self.bindings[gesture]) ?? self.input.blockedReason
+                }
+                if self.lastDelivery == .posted {
                     // A toggle can take time to surface. Repeated presses
                     // during that transition must use the normal menu.
                     if gesture == .dictate { self.quickStartAfter = uptimeMS() + 2500 }
-                    self.lastDelivery = .posted
                     return
-                } else {
-                    self.lastDelivery = .focus
                 }
                 self.withheld &+= 1
                 self.displayBlocked()
@@ -593,7 +622,16 @@ final class Hub {
             }
         }
         routes.onChange = { [weak self] in self?.refresh() }
-        routes.onRestart = { [weak self] in self?.reconnect() }
+        routes.onRestart = { [weak self] in
+            guard let self else { return }
+            // Core Audio invalidates device handles, not the RFCOMM button link.
+            self.input.cancel()
+            self.dictation.interrupt()
+            self.audioError = nil
+            self.failedRoute = nil
+            self.resetStream()
+            self.refresh(force: true)
+        }
         bluetooth.received = { [weak self] event in
             guard let self, self.link == .bluetooth else { return }
             switch event {
@@ -686,6 +724,7 @@ final class Hub {
 
     func stop() {
         lifecycleActive = false
+        stopAccessCheck()
         update.stop()
         ticker?.invalidate()
         ticker = nil
@@ -765,7 +804,8 @@ final class Hub {
         loginEnabled = SMAppService.mainApp.status == .enabled
         if monitoring {
             if preference != .usb {
-                bluetooth.refresh(preferred: transmitter, hfpBusy: routes.state.hfpRunning)
+                bluetooth.refresh(preferred: transmitter, hfpBusy: routes.state.hfpRunning,
+                                  playback: routes.state.headsetPlayback)
             } else {
                 bluetooth.stop()
             }
@@ -801,7 +841,7 @@ final class Hub {
             audio = routes.state
         }
         let usbLive = usbState == .live
-        let btLive = radioState == .live && !audio.hfpRunning && (!usbLive || audio.inputReady)
+        let btLive = radioState == .live && (!usbLive || audio.bluetoothAvailable)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
         setControlLink(next, transmitter: bluetooth.liveTransmitter)
         updateStream()
@@ -813,11 +853,22 @@ final class Hub {
         let device = next == .bluetooth ? transmitter : nil
         guard link != next || profileDevice != device else { return false }
         input.reset(pace, changedDevice: true)
-        dictation.interrupt()
+        dictation.leaveTest()
         link = next
         profileDevice = device
         loadCalibration()
         return true
+    }
+
+    private func resetStream() {
+        guard let old = stream else { return }
+        stream = nil
+        meter.clear()
+        _ = writer.open(nil) { _ in }
+        switch old.source {
+        case .bluetooth: bluetooth.configureAudio(nil)
+        case .usb: receiver.configure(nil, feed: nil)
+        }
     }
 
     private func updateStream() {
@@ -907,27 +958,42 @@ final class Hub {
     }
 
     @ObservationIgnored private var quickStartAfter = 0
-    private(set) var shortcutAccess = false
-    private(set) var requestedAccess = false
+    private(set) var shortcutAccess: Focus.Access = .denied
+    @ObservationIgnored private var accessTask: Task<Void, Never>?
+    @ObservationIgnored var readAccess: () -> Focus.Access = { Focus.access }
 
     func checkShortcutAccess() {
         #if DEBUG
-            // Show the first-run permission affordance in the documentation.
             if CommandLine.arguments.contains("--snapshots") { return }
         #endif
-        shortcutAccess = Focus.authorized
+        let access = readAccess()
+        if shortcutAccess != access { shortcutAccess = access }
+        if access == .allowed { stopAccessCheck() }
     }
 
-    func grantShortcutAccess() {
+    func stopAccessCheck() {
+        accessTask?.cancel()
+        accessTask = nil
+    }
+
+    // The user stays in System Settings while granting access. Reactivation
+    // alone may miss the change. Poll only during this explicit, bounded flow.
+    func grantShortcutAccess(open: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         input.cancel()
         checkShortcutAccess()
-        guard !shortcutAccess else { return }
-        if requestedAccess || AXIsProcessTrusted() {
-            requestedAccess = true
-            settings("com.apple.preference.security?Privacy_Accessibility")
-        } else {
-            requestedAccess = true
-            Focus.requestAccessibility()
+        guard shortcutAccess != .allowed,
+              let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"),
+              open(url) else { return }
+        stopAccessCheck()
+        accessTask = Task { [weak self] in
+            for attempt in 0..<75 {
+                do { try await Task.sleep(for: .milliseconds(attempt < 25 ? 400 : 1000)) }
+                catch { return }
+                guard !Task.isCancelled, let self else { return }
+                self.checkShortcutAccess()
+                if self.shortcutAccess == .allowed { return }
+            }
+            self?.accessTask = nil
         }
     }
 
@@ -964,7 +1030,7 @@ final class Hub {
         let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
-            "Link \(paused ? "paused" : (link?.rawValue ?? "offline"))",
+            "Link \(paused ? "paused" : (link?.rawValue ?? "offline")) · DJI playback route \(audio.playbackRisk.rawValue)",
             "Input \(streamLabel) · loaded \(audio.driverVersion ?? "-") · expected \(VM_DRIVER_VERSION)",
             "Calibration \(calibrationLabel) · last shortcut \(lastDelivery.rawValue) · blocked \(withheld)",
             "PostEvent/Bluetooth/HID/USB audio " + permissions.joined(separator: "/"),
@@ -994,8 +1060,9 @@ final class Hub {
         }
 
         // Documentation fixture only. A developer may be running a different HAL.
-        func previewDevice() {
-            audio = .init(virtualID: 1, virtualWritable: true, driverVersion: VM_DRIVER_VERSION, component: .ready)
+        func previewDevice(playbackRisk: AudioRoutes.PlaybackRisk = .none) {
+            audio = .init(virtualID: 1, virtualWritable: true, driverVersion: VM_DRIVER_VERSION,
+                          playbackRisk: playbackRisk, component: .ready)
             codex = .running
         }
 

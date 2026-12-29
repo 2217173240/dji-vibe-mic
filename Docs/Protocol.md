@@ -21,7 +21,7 @@
 2. [Radio.swift](../Sources/RemoteCore/Radio.swift) 增量接收字节。外层以 `AA` 开始，跟着两字节大端长度，合法高 6 位为 0 到 8 个 125 字节帧，低 10 位为额外控制区长度，最后是 `A5`。只在完整包到齐后处理。尾部残片跨回调保留。
 3. 每帧从 0 开始计数。偏移 12 为循环序号，13 到 123 为 111 字节 LC3plus。偏移 6 和 10 应为 `55`、`10`，取偏移 11 组装状态。22 字节状态以 `55` 起始，长度低 7 位为 22，偏移 7、8 为 `01 77`。偏移 9 存储对 10 到 21 字节计算的 CRC-8（初值 0x77，反射多项式 0x8C）。偏移 12 仅接受 0 或 1。跳号、校验错误、丢失帧头均可中断当前手势。
 4. [StreamWorker.swift](../Sources/MenuApp/StreamWorker.swift) 始终处理已连接通道内的按键报告。待机时不创建解码器。客户端开始读取时，如果当前包已有一部分在缓冲区，只继续读取它的按键数据，下一整包才进入解码。一个 5 ms 的 LC3plus 帧解成 240 个浮点采样，一次跳号最多补入 4 个丢失帧。解码器自行处理损坏帧时还可能触发隐藏。满 16 帧立即提交，回调结束时一并提交剩余至少 4 帧的部分。
-5. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在收到校验通过且足够新的状态后才将串口标记为可用。接收端只读取数据，不向发射器发送控制指令。若其他应用在用 DJI 的原生蓝牙通话音频，放开串口，等待系统释放它。
+5. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在收到校验通过且足够新的状态后才将串口标记为可用。接收端只读取数据，不向发射器发送控制指令。当其他应用使用 DJI 原生通话输入时，停止蓝牙音频转接。仅播放声音不会单独禁用转接。若连续 850 ms 收不到按键状态，取消未完成操作并等待已有串口恢复。DJI 音频仍在运行时不强制重开已停报的串口，空闲后再给 5 秒恢复时间。真正收到断开通知时按退避策略重连。
 
 ## USB 接收器
 
@@ -37,7 +37,9 @@
 
 ## 独立听写输入
 
-[AudioRoutes.swift](../Sources/MenuApp/AudioRoutes.swift) 观察设备清单、服务重启和[设备运行状态](https://developer.apple.com/documentation/coreaudio/audiohardwaredevice/isrunninginaprocess)。程序没有读写系统默认输入、输出、提示音设备的逻辑。默认设备检查只存在于独立测试工具中。
+[AudioRoutes.swift](../Sources/MenuApp/AudioRoutes.swift) 观察设备清单、服务重启和[设备运行状态](https://developer.apple.com/documentation/coreaudio/audiohardwaredevice/isrunninginaprocess)。检测到蓝牙发射器时，只读比对[声音输出](https://developer.apple.com/documentation/coreaudio/audiohardwaresystem/defaultoutputdevice)和[提示音输出](https://developer.apple.com/documentation/coreaudio/audiohardwaresystem/defaultsoundeffectsdevice)的设备 ID，仅保留是否指向 DJI 的判断结果。应用不查询默认输入，不修改任何系统默认设备。
+
+**为什么提示音也会导致停报？** 本机实测，在虚拟输入空闲时，仅向原生 DJI 输出送约 0.55 秒全零数据就会启动 SCO 通话链路，随后按键串口停报并重连。改用内置扬声器，在两组共 6 轮「读取虚拟输入 3 秒 → 释放 → 静音播放」中均收到非零输入且未出现串口重连。两组为本地 Core Audio 对照实验，未调用在线听写。与 [MicFlow 的实机记录](https://github.com/Lucas-learner/MicFlow/blob/main/DEVELOPMENT.md)一致，不代表所有固件和系统版本。
 
 - **按需传输。** 虚拟设备的 UID 为 `local.dji-vibe-mic.input.v2`。只有设备已加载、写入属性可用且客户端正在读取时，才打开解码或 USB 转接。试按和电平表都不能独立启动声音处理。最后一位读取者退出后，释放源、解码器和暂存 PCM。
 - **回退顺序。** 蓝牙优先时，使用可用且未被通话音频占用的蓝牙链路，其次是获准的指定 USB 接收器，最后是静音。仅蓝牙和仅 USB 模式不跨链路。恢复时仍然使用同一个虚拟输入。不会更改系统设置、改变硬件配对或切到内置麦克风。

@@ -8,18 +8,20 @@ if [[ $# -gt 1 || ( $# -eq 1 && "${1:-}" != --full ) ]]; then
     exit 2
 fi
 export SANITIZE=0
-# The only property writer in the shipped code targets our virtual PCM
-# property. The read-only audit tool in Tests is intentionally separate.
-if grep -REn 'kAudioHardwarePropertyDefault|default(Input|Output|SystemOutput)Device|AVCaptureDevice\.default|setDefault(Input|Output)Device' Sources Driver; then
+# Only the read-only headset conflict check may inspect the two playback
+# defaults. Never read the default input or mutate a system route.
+if grep -REn 'kAudioHardwarePropertyDefaultInput|defaultInputDevice|AVCaptureDevice\.default|setDefault(Input|Output|SystemOutput|SoundEffects)Device|default(Output|SoundEffects)Device[[:space:]]*=' Sources Driver ||
+    grep -REn --exclude=AudioRoutes.swift 'kAudioHardwarePropertyDefault|default(Output|SystemOutput|SoundEffects)Device' Sources Driver; then
     echo 'Unexpected default audio device access' >&2
     exit 1
 fi
+test "$(grep -Ec 'kAudioHardwarePropertyDefault|default(Output|SoundEffects)Device' Sources/MenuApp/AudioRoutes.swift)" = 4
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c
 grep -q 'const AudioObjectPropertyAddress address = {VM_PCM,' Sources/MicAudio/MicAudio.c
 if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface|CGRequestPostEventAccess' Sources ||
-    grep -REn --exclude=Keyboard.swift 'kAXTrustedCheckOptionPrompt' Sources ||
-    grep -REn --exclude=Hub.swift 'Privacy_Accessibility|Focus\.requestAccessibility' Sources ||
+    grep -REn 'kAXTrustedCheckOptionPrompt|AXIsProcessTrustedWithOptions' Sources ||
+    grep -REn --exclude=Hub.swift 'Privacy_Accessibility' Sources ||
     grep -En 'AXUIElement|AXIsProcessTrusted|Focus\.|ApplicationServices' Sources/MenuApp/CodexSetup.swift; then
     echo 'Setup must use the public Settings link and local illustrations only.' >&2
     exit 1

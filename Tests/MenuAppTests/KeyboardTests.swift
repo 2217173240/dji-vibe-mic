@@ -46,3 +46,28 @@ import RemoteCore
     #expect(!Focus.quiet(since: 200, now: 185) { _ in 5 })
     #expect(!Focus.quiet(since: 100, now: 185) { _ in .nan })
 }
+
+@MainActor @Test func allShortcutsUseTheSameWindowWithoutAnEditorSnapshot() {
+    let start = Focus(pid: 23, window: 42, inputStamp: [1, 0, 0])
+    let stable = Focus(pid: 23, window: 42, inputStamp: [1, 0, 0])
+    #expect(start.blockedReason(at: stable) == nil)
+    #expect(start.blockedReason(at: Focus(pid: 24, window: 42, inputStamp: [1, 0, 0])) == .window)
+    #expect(start.blockedReason(at: Focus(pid: 23, window: 43, inputStamp: [1, 0, 0])) == .window)
+    #expect(start.blockedReason(at: Focus(pid: 23, window: 42, inputStamp: [2, 0, 0])) == .activity)
+    for action in TapAction.allCases {
+        let shortcut = Shortcut.standard(action)
+        let events = Focus.events(for: shortcut)
+        #expect(events.filter { $0.type == .keyDown }.count == 1)
+        #expect(events.filter { $0.type == .keyUp }.count == 1)
+        #expect(events.first { $0.type == .keyDown }?.getIntegerValueField(.keyboardEventKeycode) == Int64(shortcut.key))
+    }
+}
+
+@MainActor @Test func floatingDictationBarDoesNotChangeForegroundWindowIdentity() {
+    func entry(_ pid: pid_t, _ layer: Int, _ id: CGWindowID) -> [String: Any] {
+        [kCGWindowOwnerPID as String: pid, kCGWindowLayer as String: layer, kCGWindowNumber as String: id]
+    }
+    let windows = [entry(23, 3, 7), entry(24, 0, 3), entry(23, 0, 42), entry(23, 0, 43)]
+    #expect(Focus.foregroundWindow(pid: 23, windows: windows) == 42)
+    #expect(Focus.foregroundWindow(pid: 26, windows: windows) == nil)
+}

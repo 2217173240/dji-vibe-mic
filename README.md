@@ -69,12 +69,14 @@ To migrate a previous local build, stop dictation and use the same install comma
 
 Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. Select **dji-vibe-mic (Virtual)** in your dictation client. Driver 2.1.2 changes the display name and keeps the same device UID. If the previous name is still listed, restart your Mac when convenient and reopen the client.
 
-**Required for shortcuts** · Choose **Device → Accessibility → Allow…** and approve dji-vibe-mic in macOS. Return to Device and check for **Allowed**. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
+**Required for shortcuts** · Choose **Device → Accessibility → Open Settings…** and turn on dji-vibe-mic. If it’s missing, click **+** and select it in Applications. The status updates automatically. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
 
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. **Calibrate for the Bluetooth menu.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
 3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
 4. Leave **Practice** and focus a text field. When idle, **Virtual Mic** displays the device name **dji-vibe-mic**. If the name is missing, see [Repair](#repair).
+
+**If the button stops responding after dictation**, check **System Settings → Sound**. Choose speakers or headphones for both output and sound effects. Even a short sound sent to DJI Mic Mini can interrupt button reports. macOS may select it again after reconnection. Keep **dji-vibe-mic (Virtual)** as the dictation input. The app only warns about this conflict and never changes system defaults.
 
 <details>
 <summary>Bluetooth calibration preview with simulated button reports</summary>
@@ -92,7 +94,7 @@ Choose **Device → Language** to use English, Simplified Chinese, Japanese or K
 
 | Step | What happens | What to check |
 | --- | --- | --- |
-| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Leave the macOS defaults alone. |
+| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Keep your usual macOS input. |
 | Dictation | Choosing Dictate sends ⌃⌥D once to start or stop global dictation. | Match the single-tap shortcut in both apps. Single-tap refers to one keyboard shortcut. The physical button still wakes, then confirms. |
 | Editing | The desktop app inserts the transcript at the cursor. Undo sends ⌘Z and Send presses Return. | Focus the Codex composer first. The editor determines what Undo affects and whether Return sends or inserts a line break. |
 
@@ -102,7 +104,7 @@ Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Co
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Guide-dark.png"><img src="Docs/Screenshots/en/Guide.png" width="380" alt="Setup guide showing the virtual microphone and the single-tap shortcut"></picture>
 </p>
 
-1. Under **General → Microphone**, select **dji-vibe-mic (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
+1. Under **General → Microphone**, select **dji-vibe-mic (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Keep your usual macOS input.
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
 
 In dji-vibe-mic, check that **Shortcuts → Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
@@ -113,9 +115,9 @@ In dji-vibe-mic, check that **Shortcuts → Dictate** also shows **⌃⌥D**. If
 
 **Device → Global dictation → Test Dictation** starts real global dictation. Keep the settings window active and gently tap the mic. The three checks look for a new Codex dictation bar, Core Audio confirming that Codex is using **dji-vibe-mic**, and a signal written to that input. They cannot verify the transcript. Your dictation client processes the audio.
 
-The test leaves an existing session alone. With permission to post keys, it can send ⌃⌥D or another Control–Option–letter binding. Otherwise, follow the keyboard prompt. It only attempts to stop an automatically started session while the same bar and capture remain active without intervening input. If dictation is still running, press the shortcut once to stop it.
+The test leaves existing sessions alone. With permission, it can send ⌃⌥D or another Control–Option–letter shortcut. Otherwise, follow the keyboard prompt. Keep Settings in front. After about three seconds, or when you click **Stop Test**, the app checks that the same recording is active before sending the toggle once. It waits for the bar to disappear and Codex to release its input. If the stop is unconfirmed, use the shortcut only if dictation is still active.
 
-The app asks for Accessibility only when you click **Allow…**. If a shortcut is blocked, check **Device → Diagnostics… → Last confirmation**, then **System Settings → Privacy & Security → Accessibility**. Keep the intended text field in front from the first press until confirmation. Blocked actions are never replayed.
+If a shortcut is blocked, check **Device → Diagnostics… → Last confirmation**, then **System Settings → Privacy & Security → Accessibility**. Keep the intended text field in front from the first press until confirmation. Blocked actions are never replayed.
 
 <details>
 <summary>See the single-tap shortcut in the Chinese interface</summary>
@@ -146,11 +148,11 @@ These native screenshots follow your GitHub theme. They show the paused menu, a 
 
 - Bluetooth takes priority. While listening is enabled, the app watches the pairing button. It decodes or forwards audio only while a client reads the virtual input. Processing stops when the last client lets go. The input stays silent while paused.
 - On Bluetooth loss, the app can fall back to an authorized, matching DJI USB receiver and switch back on reconnection. Otherwise it supplies silence. The transmitter and receiver must already be paired. The app cannot change their pairing.
-- Bluetooth access is for the direct connection. Practice and Codex setup work without Accessibility. The guide never reads or clicks ChatGPT controls. Physical button shortcuts use Accessibility to check focus and send keystrokes. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
+- Bluetooth access is for the direct connection. Practice and Codex setup work without Accessibility. The guide never reads or clicks ChatGPT controls. Accessibility allows the app to send shortcuts. Codex inserts dictated text. Send and Undo work like pressing Return and ⌘Z on your keyboard. The app checks that the same window is in front without inspecting text fields. Return may insert a line break or activate a button, depending on the app. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
 - The app never selects a new default input, output or sound effects device, or falls back to the built-in mic. Any authorized audio client can read the virtual device. Its activity flag is shared across clients and cannot identify dictation.
 - The app does not save or upload audio, read text fields or the clipboard, or record system keystrokes. Your chosen client handles transcription. Network access is limited to checking for and installing updates. Right-click **Software Update** to copy a local diagnostic summary. Nothing is sent automatically.
 
-Detected packet loss, a focus change, other keyboard or pointer activity, or a device switch cancels a pending gesture. Use one transmitter per receiver because USB HID reports may not distinguish them. See the [protocol notes](Docs/Protocol.md) and [interface review](Docs/Interface.md).
+Detected packet loss, a change of window, other keyboard or pointer activity, or a device switch cancels a pending gesture. Use one transmitter per receiver because USB HID reports may not distinguish them. See the [protocol notes](Docs/Protocol.md) and [interface review](Docs/Interface.md).
 
 <a id="update"></a>
 ## Update or uninstall

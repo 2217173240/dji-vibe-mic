@@ -31,9 +31,30 @@ private nonisolated final class ChannelSink: NSObject, IOBluetoothRFCOMMChannelD
     }
 }
 
+/// Reports can pause for several seconds during an SCO audio transition,
+/// even after Core Audio reports that a short sound is over. Expire gestures
+/// promptly, but give an open serial channel time to resume by itself.
+struct ReportRecovery {
+    private var waitingSince: Int?
+    private var busy = false
+    var deadline: Int? { busy ? nil : waitingSince.map { $0 + 5000 } }
+    var waiting: Bool { waitingSince != nil }
+
+    mutating func audio(_ active: Bool, now: Int) {
+        if busy && !active && waiting { waitingSince = now }
+        busy = active
+    }
+
+    mutating func gap(at now: Int) {
+        if !waiting { waitingSince = now }
+    }
+
+    mutating func received() { waitingSince = nil }
+}
+
 final class Bluetooth: NSObject, CBCentralManagerDelegate {
     enum State: Equatable {
-        case off, needsAccess, notPaired, waiting, connecting, busy, unsupported, retrying, live, ambiguous, poweredOff
+        case off, needsAccess, notPaired, waiting, connecting, recovering, busy, unsupported, retrying, live, ambiguous, poweredOff
     }
 
     struct Transmitter: Identifiable, Equatable {
@@ -61,6 +82,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     private var retryAt = 0
     private var opened = 0
     private var lastReport = 0
+    private var recovery = ReportRecovery()
 
     static var allowed: Bool { CBManager.authorization == .allowedAlways }
 
@@ -92,6 +114,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     var checkAt: Int? {
         switch state {
         case .connecting: opened + 3_510
+        case .recovering: recovery.deadline
         case .retrying: retryAt
         default: nil
         }
@@ -121,6 +144,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         channel = nil
         address = nil
         lastReport = 0
+        recovery = ReportRecovery()
         state = reason
     }
 
@@ -139,7 +163,15 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     }
 
     func checkHealth() {
-        if state == .live, uptimeMS() - lastReport > 850 { deferRetry() }
+        let now = uptimeMS()
+        guard state == .live, now - lastReport > 850 else { return }
+        waitForReports(at: now)
+    }
+
+    private func waitForReports(at now: Int) {
+        recovery.gap(at: now)
+        lastReport = 0
+        state = .recovering
     }
 
     // Do not silently hand control to a second transmitter when the pinned
@@ -150,7 +182,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         return connected.count == 1 ? connected.first : nil
     }
 
-    func refresh(preferred: String, hfpBusy: Bool) {
+    func refresh(preferred: String, hfpBusy: Bool, playback: Bool) {
         guard Self.allowed else {
             devices.removeAll()
             stop(.needsAccess)
@@ -166,15 +198,24 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
                 forConnectNotifications: self, selector: #selector(connected(_:device:)))
         }
         let now = uptimeMS()
-        if hfpBusy {
-            if state != .busy { retryAt = now + 600; stop(.busy) }
-            return
-        }
+        recovery.audio(hfpBusy || playback, now: now)
         if channel != nil {
-            if lastReport != 0 && now - lastReport > 850 || lastReport == 0 && now - opened > 3_500 {
-                deferRetry()
+            checkHealth()
+            if state == .recovering {
+                if let deadline = recovery.deadline, now >= deadline { deferRetry() }
                 return
             }
+            if state == .connecting && now - opened > 3500 {
+                if hfpBusy || playback { waitForReports(at: now) }
+                else { deferRetry() }
+                return
+            }
+        }
+        // A real channel close can race a profile change. Don't reopen
+        // over active headset audio. The IO listener wakes us on release.
+        if hfpBusy || (playback && channel == nil) {
+            if channel == nil { state = .busy }
+            return
         }
         let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
         devices = paired.compactMap {
@@ -182,6 +223,10 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
             return Transmitter(id: id, name: name, connected: $0.isConnected())
         }.sorted { $0.name < $1.name }
         let eligible = devices.filter(\.connected)
+        // A fresh report from the pinned connection outranks a transient
+        // paired-device cache miss during a Bluetooth profile change.
+        if channel != nil, let address, address == (preferred.isEmpty ? automatic : preferred),
+           state == .live, now - lastReport <= 850 { return }
         let selector = Self.choose(connected: eligible.map(\.id), preferred: preferred, pinned: automatic)
         if selector == nil && !eligible.isEmpty && preferred.isEmpty {
             stop(.ambiguous)
@@ -198,6 +243,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         if preferred.isEmpty { automatic = target.id }
         guard let device = paired.first(where: { $0.addressString == target.id }) else { return }
         stop(.connecting)
+        recovery.audio(playback, now: now)
         name = target.name
         address = target.id
         // Standard Serial Port service on the first-generation transmitter only.
@@ -229,12 +275,13 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
             switch event {
             case .signal(.button, let time):
                 self.failures = 0
-                self.lastReport = time
-                if uptimeMS() - time < 170 { self.state = .live }
+                if uptimeMS() - time < 170 {
+                    self.recovery.received()
+                    self.lastReport = time
+                    self.state = .live
+                }
             case .stalled:
-                self.lastReport = 0
-                self.opened = uptimeMS()
-                self.state = .connecting
+                self.waitForReports(at: uptimeMS())
             default: break
             }
             self.received(event)

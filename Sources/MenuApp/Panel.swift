@@ -42,14 +42,21 @@ struct Panel: View {
                 Button {
                     show(.device)
                 } label: {
-                    Text(hub.status).font(.callout).foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        if hub.playbackWarning != nil {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange).accessibilityHidden(true)
+                        }
+                        Text(hub.status).foregroundStyle(.secondary)
+                    }
+                        .font(.callout)
                         .padding(.horizontal, 5)
                         .frame(height: 28)
                         .contentShape(.rect)
                 }
                 .accessibilityLabel("设备设置")
-                .accessibilityValue(hub.status)
-                .help(hub.hint ?? localized("设备设置"))
+                .accessibilityValue([hub.status, hub.playbackWarning].compactMap { $0 }.joined(separator: " · "))
+                .help(hub.playbackWarning ?? hub.hint ?? localized("设备设置"))
                 Spacer(minLength: 8)
                 Button {
                     show(hub.section)

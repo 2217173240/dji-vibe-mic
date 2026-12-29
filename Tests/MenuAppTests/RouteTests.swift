@@ -136,3 +136,97 @@ private let ready = AudioRoutes.Snapshot(
     #expect(!AudioReload.idle([false, nil]))
     #expect(!AudioReload.idle([true, false]))
 }
+
+@MainActor @Test func outputOnlyHeadsetCannotSuspendBluetoothInput() {
+    #expect(!AudioRoutes.mayCapture(inputStreams: 0))
+    #expect(AudioRoutes.mayCapture(inputStreams: 1))
+    #expect(AudioRoutes.mayCapture(inputStreams: nil))
+}
+
+@MainActor @Test func briefOutputCanPauseReportsLongerThanTheSoundItself() {
+    var monitor = ReportRecovery()
+    monitor.audio(true, now: 0)
+    monitor.audio(false, now: 500)
+    monitor.gap(at: 850)
+    #expect(monitor.waiting && monitor.deadline == 5850)
+    monitor.gap(at: 1700)
+    #expect(monitor.deadline == 5850)
+    // The measured SCO session lasted about 2.9 s. A resumed serial
+    // stream clears the recovery deadline instead of opening another one.
+    monitor.received()
+    #expect(!monitor.waiting && monitor.deadline == nil)
+    var route = ready
+    route.headsetPlayback = true
+    #expect(route.bluetoothAvailable)
+    #expect(route.route(preference: .bluetooth, bluetoothLive: true, usbAttached: false,
+                        microphoneAllowed: false, enabled: true)?.source == .bluetooth)
+    route.virtualRunning = false
+    #expect(route.route(preference: .bluetooth, bluetoothLive: true, usbAttached: false,
+                        microphoneAllowed: false, enabled: true) == nil)
+}
+
+@MainActor @Test func longHeadsetUseDefersSerialRecoveryUntilIdle() {
+    var monitor = ReportRecovery()
+    monitor.audio(true, now: 0)
+    monitor.gap(at: 850)
+    #expect(monitor.deadline == nil)
+    monitor.audio(true, now: 10000)
+    #expect(monitor.deadline == nil)
+    monitor.audio(false, now: 60000)
+    #expect(monitor.deadline == 65000)
+    monitor.audio(false, now: 63000)
+    #expect(monitor.deadline == 65000)
+}
+
+@Test func playbackRiskTracksOnlyTheTwoMatchedOutputRoutes() {
+    typealias Risk = AudioRoutes.PlaybackRisk
+    #expect(Risk.detect(headsets: [], output: 1, effects: 1) == .none)
+    #expect(Risk.detect(headsets: [1], output: nil, effects: 2) == .none)
+    #expect(Risk.detect(headsets: [1], output: 1, effects: 2) == .output)
+    #expect(Risk.detect(headsets: [1], output: 2, effects: 1) == .effects)
+    #expect(Risk.detect(headsets: [1, 2], output: 1, effects: 2) == .both)
+    var route = ready
+    route.playbackRisk = .both
+    #expect(route.route(preference: .bluetooth, bluetoothLive: true, usbAttached: false,
+                        microphoneAllowed: false, enabled: true)?.source == .bluetooth)
+}
+
+@MainActor @Test func repeatedSoundsRestartTheQuietPeriodOnlyAfterTheLastSound() {
+    var monitor = ReportRecovery()
+    monitor.gap(at: 850)
+    monitor.audio(true, now: 5500)
+    #expect(monitor.deadline == nil)
+    monitor.audio(false, now: 6050)
+    #expect(monitor.deadline == 11050)
+    monitor.received()
+    monitor.audio(true, now: 7000)
+    monitor.audio(false, now: 7550)
+    #expect(!monitor.waiting && monitor.deadline == nil)
+}
+
+#if DEBUG
+@MainActor @Test func routeWarningFollowsReconnectionAndStaysQuietOnUSBAndPause() throws {
+    let domain = "route." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    hub.paused = false
+    hub.previewDevice()
+    #expect(hub.playbackWarning == nil)
+    var warnings = Set<String>()
+    for risk in [AudioRoutes.PlaybackRisk.output, .effects, .both] {
+        hub.previewDevice(playbackRisk: risk)
+        warnings.insert(try #require(hub.playbackWarning))
+        hub.previewDevice()
+        #expect(hub.playbackWarning == nil)
+    }
+    #expect(warnings.count == 3)
+    hub.previewDevice(playbackRisk: .both)
+    hub.setControlLink(.usb, transmitter: nil)
+    #expect(hub.playbackWarning == nil)
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    #expect(hub.playbackWarning != nil)
+    hub.paused = true
+    #expect(hub.playbackWarning == nil)
+}
+#endif

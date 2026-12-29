@@ -10,14 +10,20 @@ enum DeliveryStatus: String {
     case denied = "系统未允许发键"
     case settings = "设置窗口在前台"
     case audio = "音频链路不可用"
-    case focus = "无法确认原焦点"
+    case secure = "安全输入已开启"
+    case expired = "按键已过期"
+    case activity = "检测到键鼠操作"
+    case window = "无法确认原窗口"
 
     var message: String {
         switch self {
         case .denied: localized("需要授权")
         case .settings: localized("请切回输入框")
         case .audio: localized("音频未就绪")
-        case .focus: localized("焦点未确认")
+        case .secure: localized("安全输入已开启")
+        case .expired: localized("按键已过期")
+        case .activity: localized("检测到键鼠操作")
+        case .window: localized("无法确认原窗口")
         case .none, .posted: localized("未发送")
         }
     }
@@ -132,7 +138,13 @@ extension AudioRoutes.Snapshot {
 
 struct Diagnostics: View {
     let hub: Hub
-    @ViewState private var allowed = false
+    private var permission: String {
+        switch hub.shortcutAccess {
+        case .allowed: localized("已允许")
+        case .waitingForPost: localized("发键尚未就绪")
+        case .denied: localized("未授权")
+        }
+    }
     @ViewState private var copied = false
 
     var body: some View {
@@ -142,7 +154,7 @@ struct Diagnostics: View {
                 LabeledContent(localized("按键来源"), value: hub.link == .bluetooth ? "Bluetooth" : hub.link == .usb ? "USB" : "—")
                 LabeledContent(localized("蓝牙校准"), value: hub.calibrationLabel)
                 LabeledContent(localized("最近一次确认"), value: localizedKey(hub.lastDelivery.rawValue))
-                LabeledContent(localized("系统发键权限"), value: allowed ? localized("已允许") : localized("未授权"))
+                LabeledContent(localized("系统发键权限"), value: permission)
                 Divider()
                 LabeledContent("Codex", value: localizedKey(hub.codex.rawValue))
                 LabeledContent(localized("已加载驱动"), value: hub.audio.driverVersion ?? "—")
@@ -157,7 +169,7 @@ struct Diagnostics: View {
                 LabeledContent(localized("音频错误"), value: String(hub.audioFailures))
             }
             .font(.callout)
-            if !allowed {
+            if hub.shortcutAccess == .denied {
                 Text(localized("试按和唤醒不受影响。要发送快捷键，请在「系统设置 → 隐私与安全性 → 辅助功能」中允许此应用。"))
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -184,7 +196,6 @@ struct Diagnostics: View {
     private func refresh() {
         hub.refresh(force: true)
         hub.checkShortcutAccess()
-        allowed = hub.shortcutAccess
         copied = false
     }
 }
