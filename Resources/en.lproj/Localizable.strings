@@ -138,8 +138,8 @@
 "音频传输暂时中断（%@），将自动重试。" = "Audio interrupted (%@). Retrying automatically.";
 "请检查接收器与 USB 数据线。" = "Check the receiver and the USB data cable.";
 "允许向当前输入框发送快捷键。" = "Allow shortcuts to be sent to the active text field.";
-"允许输入监控以读取接收器的配对键。" = "Allow Input Monitoring to use the receiver’s pairing button.";
-"其他程序正在使用接收器的配对键，稍后自动重试。" = "Another app is using the pairing button. Retrying automatically.";
+"允许输入监控，以便通过 USB 识别发射器上的配对键。" = "Allow Input Monitoring to use the transmitter’s pairing button over USB.";
+"接收器按键暂时不可用，稍后自动重试。" = "Button input from the receiver is unavailable. Retrying automatically.";
 "用数据线将接收器接入这台 Mac。" = "Connect the receiver to your Mac with a USB data cable.";
 "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。" = "Another app is using DJI Bluetooth audio. Reconnecting when it’s free.";
 "允许蓝牙访问，以连接 DJI Mic Mini。" = "Allow Bluetooth access to connect your DJI Mic Mini.";
@@ -207,3 +207,8 @@
 "向上" = "Up Arrow";
 "，" = ", ";
 "键 %@" = "Key %@";
+"请只接入一个 USB 接收器。" = "Connect just one USB receiver.";
+"只开一枚一代发射器，按发射器上的配对键。" = "Use one first-generation transmitter. Press its linking button.";
+"请保持发射器指示灯开启，以免漏掉第一击。" = "Keep the transmitter LED on to avoid missing the first press.";
+"多个 USB 接收器" = "Multiple USB receivers";
+"请检查 USB 连接" = "Check USB connection";

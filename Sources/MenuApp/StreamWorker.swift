@@ -16,8 +16,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
     private var codec: VoiceDecoder?
     private var feed: PCMFeed?
     private var lastPacket: Int?
-    private var pending: [Float] = []
-    private var firstSample: UInt64 = 0
+    private var pending = VoiceBatch()
     private let makeDecoder: @Sendable () -> VoiceDecoder?
     private let deliver: @MainActor @Sendable (Event) -> Void
     enum Event: Sendable {
@@ -41,7 +40,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
     func configure(_ output: PCMFeed?) {
         queue.async { [self] in
             radio.markAudioBoundary()
-            pending = []
+            pending = VoiceBatch()
             feed = output
             codec = nil
         }
@@ -57,7 +56,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
                 publish(.stalled)
                 queue.async { [self] in
                     radio = Radio()
-                    pending = []
+                    pending = VoiceBatch()
                     codec = nil
                     feed = nil
                     lastPacket = nil
@@ -70,38 +69,31 @@ nonisolated final class StreamWorker: @unchecked Sendable {
             defer { capacity.signal() }
             guard !overloaded.withLock({ $0 }) else { return }
             let late = abs(uptimeMS() - time) >= 170
-            if late || lastPacket.map({ time - $0 > 260 }) == true {
+            if late || lastPacket.map({ time - $0 > Int(VM_STREAM_GAP_MS) }) == true {
                 publish(.stalled)
                 radio = Radio()
-                pending = []
+                pending = VoiceBatch()
                 codec = nil
                 feed = nil
             }
             lastPacket = time
             guard !late else { return }
-            var samples: [Float] = []
             radio.ingest(
                 data,
                 audio: { sequence, payload in
-                    guard feed != nil else { return }
+                    guard let output = feed else { return }
                     if codec == nil {
                         codec = makeDecoder()
                         if codec == nil { feed = nil; publish(.audioError(-1)); return }
                     }
-                    codec?.decode(sequence: sequence, payload: payload, into: &samples)
+                    if let codec {
+                        pending.decode(codec, sequence: sequence, payload: payload, stamp: stamp, emit: output)
+                    }
                 },
                 signal: { signal in
                     publish(.signal(signal, arrived: time))
                 })
-            guard let feed, !samples.isEmpty else { return }
-            if pending.isEmpty { firstSample = stamp }
-            pending.append(contentsOf: samples)
-            while pending.count >= 960 {
-                let count = min(Int(VM_MAX_SAMPLES), pending.count)
-                feed(Array(pending.prefix(count)), firstSample)
-                pending.removeFirst(count)
-                firstSample = stamp
-            }
+            if let feed { pending.finishRead(emit: feed) }
         }
     }
 }

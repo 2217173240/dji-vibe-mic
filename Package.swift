@@ -19,7 +19,7 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(name: "RadioFixtures", dependencies: ["LC3"], path: "Tests/RadioFixtures"),
-        .testTarget(name: "RemoteCoreTests", dependencies: ["RemoteCore", "RadioFixtures", "LC3"]),
+        .testTarget(name: "RemoteCoreTests", dependencies: ["RemoteCore", "RadioFixtures", "LC3", "MicAudio"]),
         .testTarget(name: "MenuAppTests", dependencies: ["MenuApp", "RemoteCore", "RadioFixtures"]),
     ],
     cLanguageStandard: .c11

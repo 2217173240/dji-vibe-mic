@@ -122,3 +122,56 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
     #expect(clicks.resolve(at:810) == .send)
     for now in 810...1210 { #expect(clicks.resolve(at:now) == nil) }
 }
+
+@Test func oldHIDEventsCannotRearmReturn() {
+    var interrupted = Clicks()
+    tap(&interrupted, 100, duration: 20)
+    interrupted.interrupt(at: 400)
+    tap(&interrupted, 300, duration: 20)
+    tap(&interrupted, 830, duration: 20) // still inside the 400...910 guard
+    tap(&interrupted, 1050, duration: 20)
+    #expect(interrupted.resolve(at: 1560) == nil)
+
+    var resolved = Clicks()
+    tap(&resolved, 80, duration: 320)
+    #expect(resolved.resolve(at: 558) == .dictate)
+    tap(&resolved, 430, duration: 20)
+    tap(&resolved, 620, duration: 20)
+    #expect(resolved.resolve(at: 1130) == nil)
+
+    var staleTimer = Clicks()
+    tap(&staleTimer, 0)
+    staleTimer.update(pressed: false, at: 650)
+    #expect(staleTimer.resolve(at: 400) == nil)
+    #expect(staleTimer.deadline == nil)
+}
+
+@Test func sampledWindowsAndFinalTickPriority() {
+    for (pace, ticks) in [(Pace.fast, 3), (.normal, 4), (.relaxed, 6)] {
+        #expect(Clicks.reportMS == 110)
+        #expect(pace.reportWindow == ticks * 110)
+        for third in [false, true] {
+            var radio = RadioClicks(pace: pace)
+            var actions = [TapAction]()
+            let deadline = 3 + ticks + 1
+            for index in 0...(deadline + ticks + 2) {
+                let positive = index == 1 || index == 3 || (third && index == deadline)
+                if let action = radio.consume(.button(pressed: positive, milliseconds: (index + 1) * 110)) {
+                    actions.append(action)
+                    #expect(index == (third ? deadline + ticks : deadline))
+                }
+            }
+            #expect(actions == (third ? [.undo] : [.send]))
+        }
+    }
+}
+
+@Test func firstGenerationDiscoveryNames() {
+    for name in ["DJI Mic Mini", "DJIMicMini-123ABC", " DJI Mic Mini - 82C069 ", "DJI Mic Mini (123xyz)"] {
+        #expect(MiniName.matches(name))
+    }
+    for name in ["DJI Mic Mini 2", "DJI Mic Mini 2S - 012345", "DJIMicMini-2S", "DJI Mic Mini (2)",
+                 "DJI Mic Mini - 2 - 123ABC", "DJI Mic Mini-", "DJI Mic Mini_12345", "DJI Mic Mini-1234 5"] {
+        #expect(!MiniName.matches(name))
+    }
+}

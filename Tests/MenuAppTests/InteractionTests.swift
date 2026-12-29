@@ -200,3 +200,21 @@ import RemoteCore
     #expect(!report.contains("http"))
     #expect(report.split(separator:"\n").count == 5)
 }
+
+@MainActor @Test func cancelThenResetCannotTurnTailOfTripleIntoSend() async throws {
+    let control = Interaction()
+    var actions: [TapAction] = []
+    control.onResult = { action, _ in actions.append(action) }
+    for index in 0..<3 {
+        control.usb(true, at: uptimeMS())
+        control.usb(false, at: uptimeMS())
+        if index == 0 {
+            control.cancel()
+            control.reset(.normal)
+        }
+        try await Task.sleep(for: .milliseconds(200))
+    }
+    try await Task.sleep(for: .milliseconds(360))
+    #expect(actions.isEmpty)
+    #expect(!control.isPending)
+}

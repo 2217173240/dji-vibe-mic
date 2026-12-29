@@ -84,6 +84,31 @@ static void verifySilence(void) {
         assert(buffer[i] == 0);
 }
 
+static void warmUp(void) {
+    // Give the first burst a full render plus its scheduling margin.
+    // This cycle consumes no queued PCM. The following 512-frame render
+    // can begin immediately, including for the repeated-read ramp below.
+    float buffer[1024];
+    consume(buffer, 1024);
+    for (int i = 0; i < 1024; ++i) assert(buffer[i] == 0);
+}
+
+static void checkLateFlush(void) {
+    assert(!(*driver)->StartIO(driver, device, 1));
+    float pcm[2048], out[512];
+    for (int i = 0; i < 2048; ++i) pcm[i] = .25f;
+    assert(!sendData(pcm, 960 * sizeof(float)));
+    uint64_t boundary = mach_absolute_time();
+    usleep(180000); // Older than the PCM freshness limit, within the writer lease.
+    assert(!sendAt(NULL, 0, boundary));
+    for (int i = 0; i < 2048; ++i) pcm[i] = -.25f;
+    assert(!sendData(pcm, sizeof(pcm)));
+    warmUp();
+    consume(out, 512);
+    for (int i = 0; i < 512; ++i) assert(out[i] == -.25f);
+    assert(!(*driver)->StopIO(driver, device, 1));
+}
+
 static void checkRepeatedReads(void) {
     assert(!(*driver)->StartIO(driver, device, 1));
     assert(!(*driver)->StartIO(driver, device, 2));
@@ -91,6 +116,7 @@ static void checkRepeatedReads(void) {
     for (int i = 0; i < 3072; ++i)
         ramp[i] = (float)i / 4096;
     assert(!sendData(ramp, sizeof(ramp)));
+    warmUp();
     AudioServerPlugInIOCycleInfo cycle = {.mInputTime = {.mFlags = kAudioTimeStampSampleTimeValid}};
     for (int i = 0; i < 4; ++i) {
         cycle.mInputTime.mSampleTime = i * 512;
@@ -136,7 +162,7 @@ static void checkConcurrency(void) {
     } while (!atomic_load(&done));
     assert(!pthread_join(thread, NULL));
     assert(!(*driver)->StopIO(driver, device, 1));
-    verifySilence();
+    for (int pass = 0; pass < 3; ++pass) verifySilence();
 }
 
 static void simulate(int block, double drift) {
@@ -231,7 +257,7 @@ int main(int argc, char **argv) {
     assert(clock && seed && sample >= 0);
     assert(!sendAt(pcm, 2048 * sizeof(float), stale));
     assert(!sendAt(pcm, 2048 * sizeof(float), UINT64_MAX));
-    verifySilence();
+    for (int pass = 0; pass < 3; ++pass) verifySilence();
     assert(!sendData(pcm, 2048 * sizeof(float)));
     // A second process cannot inject or clear in-flight samples.
     assert(sendAs(NULL, 0, mach_absolute_time(), getpid() + 1) == kAudioHardwareIllegalOperationError);
@@ -248,17 +274,18 @@ int main(int argc, char **argv) {
                                     &cycle, heard, NULL) == kAudioHardwareBadPropertySizeError);
     assert((*driver)->GetZeroTimeStamp(driver, stream, 1, &sample, &clock, &seed) ==
            kAudioHardwareIllegalOperationError);
+    warmUp();
     consume(heard, 512);
     assert(heard[0] == .5 && heard[511] == .5);
     stale = mach_absolute_time();
     usleep(100);
     assert(!sendData(NULL, 0));
     assert(!sendAt(pcm, 2048 * sizeof(float), stale));
-    verifySilence();
+    for (int pass = 0; pass < 3; ++pass) verifySilence();
     assert(!sendData(pcm, 2048 * sizeof(float)));
     assert(!(*driver)->StopIO(driver, device, 1));
     assert(!(*driver)->StartIO(driver, device, 1));
-    verifySilence();
+    for (int pass = 0; pass < 3; ++pass) verifySilence();
     assert(!(*driver)->StopIO(driver, device, 1));
     assert(!(*driver)->StartIO(driver, device, 1));
     assert(!(*driver)->StartIO(driver, device, 2));
@@ -268,12 +295,14 @@ int main(int argc, char **argv) {
     pcm[2] = 5;
     pcm[3] = -3;
     assert(!sendData(pcm, 2048 * sizeof(float)));
+    warmUp();
     consume(heard, 512);
     assert(heard[0] == 0 && fabsf(heard[1]) < .001 && heard[2] > .99 && heard[3] < -.99);
     for (int i = 0; i < 512; i++)
         assert(isfinite(heard[i]) && fabsf(heard[i]) <= 1);
     assert(!(*driver)->StopIO(driver, device, 2));
-    verifySilence();
+    for (int pass = 0; pass < 3; ++pass) verifySilence();
+    checkLateFlush();
     checkRepeatedReads();
     checkConcurrency();
     for (int block = 128; block <= 4096; block *= 2) {

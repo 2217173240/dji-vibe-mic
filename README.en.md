@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 | Double press | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 | Triple press | ⌘Z | Undo the editor’s last operation. |
 
-**The first-generation transmitter and USB receiver still need hardware testing.** Try the timing in Practice, then in a blank local document. If the entire third press goes unreported, the app may interpret the first two as a double press.
+**The first-generation transmitter and USB receiver still need hardware testing.** Use one first-generation transmitter with its LED enabled. Press its linking button three times in Practice and check for Undo before testing in a blank document. A completely missing press can turn a triple into Send.
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
