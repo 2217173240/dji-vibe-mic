@@ -21,7 +21,7 @@ extension Hub {
                 (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
                     + (showTransmitterPicker ? 42 : 0) - (showsShortcutAccess ? 0 : 42)
             case .shortcuts: 464
-            case .practice: 464
+            case .practice: 424
             }
         return NSSize(width: 480, height: height)
     }
@@ -316,13 +316,6 @@ private struct Practice: View {
                 ProgressView(value: Double(hub.previewLevel))
                     .frame(width: 130).tint(.green)
                     .accessibilityLabel("听写麦克风电平")
-            }
-            if let link = hub.link {
-                Text(link == .usb
-                    ? String(localized: "只开一枚一代发射器，按发射器上的配对键。")
-                    : String(localized: "请保持发射器指示灯开启，以免漏掉第一击。"))
-                    .font(.callout).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             }
             Button("结束试按") { hub.section = .shortcuts }
                 .controlSize(.large)

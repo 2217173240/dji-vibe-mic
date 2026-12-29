@@ -1,6 +1,6 @@
 # 验证范围
 
-下文保留上游历史记录。当前分支的驱动已改为 2.1.1，尚未在 Mac 安装或加载。新增 [Linux 回归与性能测试](Validation.md)单列。
+驱动 2.1.1 的 [Mac 独立宿主与 Linux 回归结果](Validation.md)单列。系统安装、Core Audio 加载和真机联调仍待验证。下文为此前版本的历史记录。
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 

@@ -208,7 +208,5 @@
 "，" = ", ";
 "键 %@" = "Key %@";
 "请只接入一个 USB 接收器。" = "Connect just one USB receiver.";
-"只开一枚一代发射器，按发射器上的配对键。" = "Use one first-generation transmitter. Press its linking button.";
-"请保持发射器指示灯开启，以免漏掉第一击。" = "Keep the transmitter LED on to avoid missing the first press.";
 "多个 USB 接收器" = "Multiple USB receivers";
 "请检查 USB 连接" = "Check USB connection";

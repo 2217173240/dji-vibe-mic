@@ -1,6 +1,12 @@
 # 一代 Mic Mini 的优化与验证记录
 
-基于上游 `67f106d3ca49e69e69028d16cd04aae610a4eb51`，含蓝牙重连时的双时钟检查。音频对比使用 `v0.3.3`（`6e6e709`），两版驱动相同。本轮在 Linux x86-64 运行，测试的是修改后的源码。上游的 [Mac 记录](Verification.md)涉及旧驱动。**新驱动 2.1.1 尚未在 macOS 编译、签名、加载或与真机联调。**
+基于上游 `67f106d3ca49e69e69028d16cd04aae610a4eb51`，含蓝牙重连时的双时钟检查。音频对比使用 `v0.3.3`（`6e6e709`），两版驱动相同。[PR #3](https://github.com/Misakago/dji-vibe-mic/pull/3) 的 Linux 数据对应提交 `4e1ceab`。下列 Mac 回归另含合入时的修复。[历史系统实测](Verification.md)涉及旧驱动。**2.1.1 仅在独立宿主加载，尚未安装到系统或与真机联调。**
+
+## 合入前的 Mac 回归
+
+在 Apple 芯片、macOS 27.4、Swift 6.4.4 上用 `./Scripts/verify.sh --full` 检查本地构建、签名、安装与回滚夹具，以及独立 HAL 宿主。对共享读缓存也在复制后复核代次，若检测到交接则静音。84 组缓冲对照结果与 [BufferTiming.csv](BufferTiming.csv) 逐字节一致。合成音频结果不能说明真实听写延迟。
+
+[蓝牙回放](../Tests/MenuAppTests/ReconnectTests.swift)在第 10、13、16 个报告周期按下，第 11 个周期分别插入断点或连续按下的电平，再重建识别器。3 × 3 种节奏组合共 18 组，`4e1ceab` 均判为发送。修复后全部取消，空闲后的下一次单击均正常。另用 [USB 回放](../Tests/MenuAppTests/InteractionTests.swift)确认抖动引发的保护期也能跨重置保留。以上回放均关闭快捷键投递。
 
 ## 实际使用
 
@@ -60,4 +66,4 @@ SANITIZE=thread ./Scripts/test-buffer.sh
 
 在含 Git 历史的工作区运行 `./Scripts/compare-buffer.sh > compare.csv` 可重新生成 84 组对照记录。脚本读取固定提交中的旧缓冲代码，使用与当前驱动相同的采样常量和合成输入。已核对本机输出与 [BufferTiming.csv](BufferTiming.csv) 逐字节一致。
 
-在 Apple 芯片 Mac 上另跑 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.1`。源码包不含可直接安装的 Mac 二进制。
+在 Apple 芯片 Mac 上复测请运行 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.1`。源码包不含可直接安装的 Mac 二进制。
