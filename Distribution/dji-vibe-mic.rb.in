@@ -40,7 +40,7 @@ cask "dji-vibe-mic" do
   caveats <<~EOS
     In Device, click Set Up Codex for a visual guide. Leave system audio defaults unchanged.
     Press once to wake, then again when the action lights up. Avoid rapid double presses.
-    For Bluetooth, choose Calibrate in Practice to tune the timing.
+    For Bluetooth shortcuts, complete calibration in Practice and save the timing.
     If Dictation Mic shows "Not loaded" or "Reload pending", restart your Mac when convenient.
   EOS
 end
