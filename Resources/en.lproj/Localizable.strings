@@ -240,6 +240,8 @@
 "短按一次配对键，等选择条自行消失。" = "Press the pairing button once and let the bar disappear.";
 "短按配对键唤醒，目标亮起时再短按一次。" = "Press the pairing button once, then again when the target lights up.";
 "校准进度" = "Calibration progress";
-"恢复默认节奏" = "Reset Timing";
+"需要校准" = "Calibration needed";
+"完成蓝牙校准后，才能用配对键发送快捷键。" = "Calibrate Bluetooth before using the pairing button for shortcuts.";
+"清除校准" = "Clear Calibration";
 "使用此节奏" = "Use This Timing";
 "用蓝牙直连发射器后，校准配对键的响应时间。" = "Connect the transmitter over Bluetooth to calibrate the pairing button.";

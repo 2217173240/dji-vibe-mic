@@ -67,9 +67,20 @@ struct BeatDial: View {
     var tint: BeatTint = .standard
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         let active = beat.active(at: time)
+        let dark = scheme == .dark
+        let ink: Color = dark ? .white : .black
+        let surface: Color = dark ? .black : .white
+        let increased = contrast == .increased
+        // Keep the selected swatch intact. Use a neutral outline when the
+        // tint itself has less than 3:1 contrast with the capsule.
+        let subtle = dark ? tint.luminance < 0.10 : tint.luminance > 0.30
+        let outline = increased || subtle || beat.selection != nil
+            ? ink.opacity(increased ? 0.90 : 0.62) : tint.color
         HStack(spacing: -2) {
             ForEach(TapAction.sequence, id: \.self) { action in
                 let highlighted = action == active
@@ -77,10 +88,10 @@ struct BeatDial: View {
                     .font(.system(size: 12, weight: .semibold))
                     .frame(width: 36, height: 22)
                 let fraction = reduced ? 1 : beat.progress(for: action, at: time)
-                icon.foregroundStyle(.white.opacity(highlighted ? 1 : 0.76))
+                icon.foregroundStyle(ink.opacity(highlighted || increased ? 1 : 0.76))
                     .background {
                         if highlighted {
-                            Capsule().fill(tint.luminance < 0.10 ? .white.opacity(0.20) : tint.color.opacity(0.30))
+                            Capsule().fill(subtle ? ink.opacity(0.14) : tint.color.opacity(dark ? 0.30 : 0.19))
                         }
                     }
                     .overlay {
@@ -92,10 +103,7 @@ struct BeatDial: View {
                                 .mask(alignment: .leading) {
                                     Rectangle().frame(width: 36 * fraction)
                                 }
-                            Capsule(style: .circular).strokeBorder(
-                                tint.luminance < 0.10 || beat.selection != nil
-                                    ? .white.opacity(0.65) : tint.color.opacity(0.85),
-                                lineWidth: 1)
+                            Capsule(style: .circular).strokeBorder(outline, lineWidth: 1)
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -104,8 +112,8 @@ struct BeatDial: View {
             }
         }
         .frame(width: 112, height: 30)
-        .background(.black.opacity(opaque ? 1 : 0.97), in: .capsule)
-        .overlay(Capsule(style: .circular).strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
+        .background(surface.opacity(opaque || increased ? 1 : 0.97), in: .capsule)
+        .overlay(Capsule(style: .circular).strokeBorder(ink.opacity(increased ? 0.65 : 0.22), lineWidth: increased ? 1 : 0.5))
         .environment(\.layoutDirection, .leftToRight)
     }
 }

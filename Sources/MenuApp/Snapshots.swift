@@ -34,6 +34,7 @@
                     let root: AnyView
                     let isMenu = index == 4
                     if isMenu {
+                        hub.setControlLink(nil, transmitter: nil)
                         hub.practicing = false
                         hub.paused = true
                         root = AnyView(

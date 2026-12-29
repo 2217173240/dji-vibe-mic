@@ -125,6 +125,9 @@ private struct Devices: View {
                 } else if !hub.bluetoothAccess {
                     Button("允许访问…") { hub.grantBluetooth() }
                         .accessibilityLabel("允许蓝牙访问")
+                } else if hub.requiresCalibration {
+                    Button("校准…") { hub.startGuidedCalibration() }
+                        .disabled(hub.update.installing)
                 } else if hub.radioState == .live || hub.radioState == .retrying || hub.radioState == .ambiguous {
                     Button {
                         hub.reconnect()
@@ -377,7 +380,12 @@ private struct Shortcuts: View {
                     Button("恢复默认快捷键") { hub.resetBindings() }
                         .disabled(hub.bindings == Bindings() || hub.editing != nil)
                     Spacer()
-                    Button("试按…") { hub.section = .practice }
+                    if hub.requiresCalibration {
+                        Button("校准…") { hub.startGuidedCalibration() }
+                            .disabled(hub.update.installing)
+                    } else {
+                        Button("试按…") { hub.section = .practice }
+                    }
                 }
             } footer: {
                 Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
@@ -485,6 +493,10 @@ struct CalibrationPane: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            if hub.requiresCalibration {
+                Text("完成蓝牙校准后，才能用配对键发送快捷键。")
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
             ProgressView(value: Double(session.phase == .complete ? 7 : session.round), total: 7)
                 .frame(width: 168)
                 .accessibilityLabel("校准进度")
@@ -505,7 +517,7 @@ struct CalibrationPane: View {
             Spacer(minLength: 0)
             HStack(spacing: 12) {
                 if hub.calibratedDelay != nil {
-                    Button("恢复默认节奏") { hub.resetCalibration() }
+                    Button("清除校准") { hub.resetCalibration() }
                 }
                 Button("取消") { hub.cancelCalibration() }.keyboardShortcut(.cancelAction)
                 if session.phase == .failed {

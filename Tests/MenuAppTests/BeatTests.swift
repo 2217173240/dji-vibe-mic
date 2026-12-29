@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import RemoteCore
 import Testing
 @testable import MenuApp
@@ -331,4 +332,29 @@ import Testing
         input.receive(.button(pressed: tick == 1 || tick == 33, milliseconds: clock.time), arrived: clock.time)
     }
     #expect(selected == .send && !input.isPending)
+}
+
+@MainActor @Test func selectorFollowsAppearanceWithoutChangingTheChosenFill() throws {
+    let beat = Beat(start: 0, timing: BeatTiming(pace: .normal, bluetoothDelay: 550),
+                    armed: true, selection: .dictate)
+    for scheme in [ColorScheme.light, .dark] {
+        for preset in BeatTint.presets {
+            let dial = BeatDial(beat: beat, time: 0, tint: preset.tint)
+                .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: dial)
+            renderer.scale = 2
+            let pixels = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+            #expect(pixels.pixelsWide == 224 && pixels.pixelsHigh == 60)
+            let shell = try #require(pixels.colorAt(x: 112, y: 5)?.usingColorSpace(.sRGB))
+            #expect(scheme == .light ? shell.redComponent > 0.9 : shell.redComponent < 0.1)
+            let fill = try #require(pixels.colorAt(x: 23, y: 30)?.usingColorSpace(.sRGB))
+            // Compare in the same renderer color space, including on wide-gamut displays.
+            let swatch = ImageRenderer(content: preset.tint.color.frame(width: 8, height: 8))
+            let reference = NSBitmapImageRep(cgImage: try #require(swatch.cgImage))
+            let expected = try #require(reference.colorAt(x: 4, y: 4)?.usingColorSpace(.sRGB))
+            #expect(abs(fill.redComponent - expected.redComponent) < 0.02)
+            #expect(abs(fill.greenComponent - expected.greenComponent) < 0.02)
+            #expect(abs(fill.blueComponent - expected.blueComponent) < 0.02)
+        }
+    }
 }

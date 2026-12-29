@@ -22,7 +22,9 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 | Beat 2 | ⌘Z | Undo the editor’s last operation. |
 | Beat 3 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 
-**A rapid double press can disconnect Bluetooth on a first-generation transmitter.** If its LED starts flashing green, stop and [reconnect](#setup).
+**Why drop rapid clicks?** The first-generation DJI Mic Mini firmware can interpret two quick presses of the pairing button as a command to switch to receiver mode. [DJI documents this with a blinking blue LED](https://repair.dji.com/help/content?customId=01700007737&spaceId=17&re=CN&lang=zh-CN&documentType=&paperDocType=ARTICLE). We also saw a Mac with a steady blue connection disconnect and the LED blink green. The Mac cannot intercept this firmware action. Press once, wait for the highlight, then press again. If the LED blinks green, stop and [reconnect](#setup).
+
+**Why calibrate?** You might press during Dictate but the Bluetooth report can reach your Mac during Undo. Timing varies with the transmitter and the way you press. Calibration estimates that offset from your own selections and applies it in both Practice and everyday use. It cannot change the firmware’s behavior.
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
@@ -54,9 +56,9 @@ To migrate a previous local build, stop dictation and use the same install comma
 Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. The audio device is always named **听写麦克风**.
 
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
-2. Try the pairing button or the 3D mic in **Practice**. Release fully, then press near the middle of a highlight. The first beat starts at 550 ms. The gaps cancel the selection. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Practice sends no shortcuts.
-3. For a direct Bluetooth connection, choose **Practice → Calibrate…**. Select the requested action six times at your natural pace. On the final prompt, press once and let the selector disappear. Click **Use This Timing** to save it for this transmitter and beat length. Calibration sends no shortcuts. Try all three actions in Practice before sending anything.
-4. Leave **Practice**. Once a transmitter or receiver connects, **Accessibility** appears under **Device**. Grant access when you want the physical button to send shortcuts. Close the menu and check that **Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
+2. **Calibrate before using Bluetooth shortcuts.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
+3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
+4. Leave **Practice** and grant **Device → Accessibility** to send shortcuts. Close the menu and check that **Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
 
 <details>
 <summary>Bluetooth calibration preview with simulated button reports</summary>
@@ -70,6 +72,14 @@ Choose **Device → Language** to use English, Simplified Chinese, Japanese or K
 <a id="codex"></a>
 ### Set up Codex
 
+**How the pieces fit together.** Codex uses global dictation in the desktop app. Whether you set it up yourself or with an agent, match the microphone and shortcut below. No API key, extension or `config.toml` change is required.
+
+| Step | What happens | What to check |
+| --- | --- | --- |
+| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **听写麦克风 (Virtual)** in ChatGPT’s Voice settings only. Leave the macOS defaults alone. |
+| Dictation | Choosing Dictate sends ⌃⌥D once to start or stop global dictation. | Match the single-tap shortcut in both apps. Single-tap refers to one keyboard shortcut. The physical button still wakes, then confirms. |
+| Editing | The desktop app inserts the transcript at the cursor. Undo sends ⌘Z and Send presses Return. | Focus the Codex composer first. The editor determines what Undo affects and whether Return sends or inserts a line break. |
+
 Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app) opens its main Settings page. A small, movable guide shows where to go. Choose **Voice** in the sidebar, then follow the two steps below. **View Screenshots** opens the original Chinese examples offline.
 
 <p align="center">
@@ -80,6 +90,8 @@ Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Co
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
 
 In dji-vibe-mic, check that **Shortcuts → Beat 1 · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
+
+**Troubleshooting for users and agents.** Start with the keyboard test below. No dictation bar? Check the single-tap shortcut and conflicts. No audio? Check the selected mic, microphone permission and virtual input status. If only the physical button fails, check calibration, exit Practice and verify Accessibility access. Use a blank document to avoid submitting a real message.
 
 <details>
 <summary>See both settings in the Chinese interface</summary>

@@ -38,7 +38,8 @@ final class Hub {
     @ObservationIgnored private var promptedForAccessibility = false
     private var guide: CodexSetup?
     var showingGuide: Bool { guide != nil }
-    var showsShortcutAccess: Bool { link != nil && !paused && !suspended }
+    var requiresCalibration: Bool { link == .bluetooth && calibratedDelay == nil }
+    var showsShortcutAccess: Bool { link != nil && !paused && !suspended && !requiresCalibration }
     let update: SoftwareUpdate
     private(set) var reconnects = 0
     private(set) var audioFailures = 0
@@ -78,6 +79,7 @@ final class Hub {
             defaults.set(pace.rawValue, forKey: "pace")
             input.reset(pace)
             loadCalibration()
+            if lifecycleActive { refreshShortcutAccess() }
         }
     }
     var paused: Bool = false {
@@ -120,16 +122,47 @@ final class Hub {
     @ObservationIgnored private var profileDevice: String?
     var canCalibrate: Bool { practicing && link == .bluetooth && !paused && !suspended && !update.installing }
 
+    // A background connection alone must never take focus. The first clean
+    // wake can open settings, but cannot also count as a calibration sample.
+    @ObservationIgnored var openCalibration: () -> Void = {}
+
+    func guideCalibration(onWake: Bool = false) {
+        guard requiresCalibration, let profile, calibration == nil else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.requiresCalibration, self.profile == profile,
+                  self.calibration == nil, !self.paused, !self.suspended, !self.update.installing,
+                  !self.menuVisible, !self.showingGuide, self.editing == nil, self.notice == nil,
+                  self.profileDevice == self.bluetooth.liveTransmitter else { return }
+            if onWake {
+                guard !self.practicing, self.taps == 1 else { return }
+                if self.settingsWindow?.isKeyWindow != true { self.openCalibration() }
+            }
+            guard self.settingsWindow?.isKeyWindow == true else { return }
+            self.startGuidedCalibration()
+        }
+    }
+
+    func startGuidedCalibration() {
+        guard requiresCalibration, calibration == nil, !paused, !suspended, !update.installing,
+              profile != nil, !showingGuide, editing == nil else { return }
+        section = .practice
+        if !practicing { practicing = true }
+        beginCalibration()
+    }
+
     private func loadCalibration() {
         cancelCalibration()
-        profileDevice = link == .bluetooth ? bluetooth.liveTransmitter : nil
         profile = profileDevice.map { CalibrationProfile(transmitter: $0, pace: pace, defaults: defaults) }
         calibratedDelay = profile?.load(defaults)
         input.setBluetoothDelay(calibratedDelay ?? BeatTiming.defaultDelay)
+        if requiresCalibration {
+            accessibility = false
+            guideCalibration()
+        }
     }
 
     func beginCalibration() {
-        guard canCalibrate, profile != nil, profileDevice == bluetooth.liveTransmitter else { return }
+        guard canCalibrate, profile != nil, !lifecycleActive || profileDevice == bluetooth.liveTransmitter else { return }
         cancelCalibration()
         input.reset(pace, changedDevice: true)
         result = nil
@@ -220,7 +253,7 @@ final class Hub {
         }
     }
 
-    var ready: Bool { !paused && !suspended && link != nil && accessibility && hasAudioPath }
+    var ready: Bool { showsShortcutAccess && accessibility && hasAudioPath }
 
     /// Connection status stays separate from permissions and audio readiness.
     var bluetoothStatus: String {
@@ -242,6 +275,7 @@ final class Hub {
 
     var status: String {
         if paused { return localized("已暂停") }
+        if requiresCalibration { return localized("需要校准") }
         if let link { return link == .usb ? localized("USB 已连接") : localized("蓝牙已连接") }
         if preference != .bluetooth {
             switch usbInventory {
@@ -291,6 +325,7 @@ final class Hub {
         if paused { return nil }
         if let audioError { return localized("音频传输暂时中断（\(String(audioError))），将自动重试。") }
         if link == .usb, audio.receiver == nil { return localized("请检查接收器与 USB 数据线。") }
+        if requiresCalibration { return localized("完成蓝牙校准后，才能用配对键发送快捷键。") }
         if link != nil {
             if !accessibility { return localized("允许向当前输入框发送快捷键。") }
             return nil
@@ -368,6 +403,7 @@ final class Hub {
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
             self.taps = count
+            if count == 1 && !self.practicing { self.guideCalibration(onWake: true) }
             if count > 0 { self.result = nil }
         }
         input.onResult = { [weak self] gesture, focus in
@@ -375,7 +411,7 @@ final class Hub {
             if self.practicing {
                 self.result = gesture
                 self.resultIndex += 1
-            } else if let focus {
+            } else if self.ready, let focus {
                 _ = focus.send(self.bindings[gesture])
             }
         }
@@ -442,7 +478,7 @@ final class Hub {
             observers.append(token)
         }
         listen(NSWorkspace.didActivateApplicationNotification) { hub in
-            hub.cancelCalibration()
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier != getpid() { hub.cancelCalibration() }
             hub.input.cancel()
             guard hub.showingGuide, let front = NSWorkspace.shared.frontmostApplication,
                 front.processIdentifier != getpid(), front.bundleIdentifier != CodexSetup.bundleID
@@ -610,14 +646,20 @@ final class Hub {
         let usbLive = usbState == .live
         let btLive = radioState == .live && !audio.hfpRunning && (!usbLive || audio.inputReady)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
-        let changed = link != next || (next == .bluetooth && profileDevice != bluetooth.liveTransmitter)
-        if changed {
-            input.reset(pace, changedDevice: true)
-            link = next
-            loadCalibration()
-        }
+        let changed = setControlLink(next, transmitter: bluetooth.liveTransmitter)
         if changed || refreshAccess || !showsShortcutAccess { refreshShortcutAccess() }
         updateStream()
+    }
+
+    @discardableResult
+    func setControlLink(_ next: Link?, transmitter: String?) -> Bool {
+        let device = next == .bluetooth ? transmitter : nil
+        guard link != next || profileDevice != device else { return false }
+        input.reset(pace, changedDevice: true)
+        link = next
+        profileDevice = device
+        loadCalibration()
+        return true
     }
 
     // A physical link can become ready during practice or setup. Defer
@@ -775,6 +817,7 @@ final class Hub {
     #if DEBUG
         // Documentation only. No device connection, saved profile or shortcuts.
         func previewCalibration() {
+            setControlLink(.bluetooth, transmitter: "preview")
             final class Clock { var value = 0 }
             let clock = Clock()
             let session = Calibration(pace: pace, now: { clock.value }, windowVisible: { true })

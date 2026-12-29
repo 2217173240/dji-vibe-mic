@@ -65,6 +65,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             guard let self else { return }
             self.beat.present(state, tint: self.hub.beatTint)
         }
+        hub.openCalibration = { [weak self] in self?.show(.practice) }
         hub.start()
         // Opening from Finder must also work if the menu item is hidden.
         // A login launch stays in the menu bar without taking focus.
@@ -142,6 +143,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func windowDidBecomeKey(_ notification: Notification) {
         hub.refresh()
+        hub.guideCalibration()
     }
 
     func windowDidResignKey(_ notification: Notification) {
