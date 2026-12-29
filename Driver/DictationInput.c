@@ -383,6 +383,11 @@ static OSStatus run(Driver d, AudioObjectID obj, AudioObjectID stream, UInt32 cl
             memcpy(lastRead.samples, buffer, frames * sizeof(float));
         }
     }
+    // A handover can also race a shared, cached read after its initial check.
+    if (queue.observedEpoch != atomic_load_explicit(&queue.epoch, memory_order_acquire)) {
+        lastRead.count = 0;
+        memset(buffer, 0, frames * sizeof(float));
+    }
     atomic_flag_clear_explicit(&rendering, memory_order_release);
     return noErr;
 }
