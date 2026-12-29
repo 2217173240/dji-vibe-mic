@@ -24,13 +24,26 @@ final class Interaction {
 
     init(now: @escaping @MainActor () -> Int = uptimeMS) { self.now = now }
 
+    private func quarantine(at time: Int, pace: Pace) {
+        // Device ticks round the window up naturally. The host may have
+        // slight jitter and must independently establish the full interval.
+        let requested = max(self.pace.rawValue, pace.rawValue) + Clicks.reportMS
+        let quiet = max(warmup?.quiet ?? 0, requested)
+        interruptedUntil = max(interruptedUntil, time + quiet)
+        warmup = RadioWarmup(quiet: quiet)
+    }
+
     func reset(_ pace: Pace, changedDevice: Bool = false) {
         // A new receiver or a wake-up may expose only the tail of a triple.
         // Wait out one quiet interval before arming a physical source.
-        if changedDevice || timed.deadline != nil || radio.clicks.deadline != nil {
-            let quiet = max(self.pace.rawValue, pace.rawValue) + 110
-            interruptedUntil = max(interruptedUntil, now() + quiet)
-            warmup = RadioWarmup(quiet: quiet)
+        // A cancel followed by a slower preset must also extend the guard.
+        // A faster preset cannot release the tail of a slower gesture.
+        // Gaps, ambiguous levels and HID bounce clear the deadline before
+        // reset. Rebuilding must not discard their remaining quiet interval.
+        let time = now()
+        let rejected = radio.isBlocked || (lastSource == .usb && timed.isBlocked(at: time))
+        if changedDevice || isPending || rejected || (warmup != nil && self.pace != pace) {
+            quarantine(at: time, pace: pace)
         }
         self.pace = pace
         pending?.cancel()
@@ -43,6 +56,9 @@ final class Interaction {
     }
 
     func cancel() {
+        // Closing settings can also rebuild the recognizers. A later reset
+        // cannot infer the quiet period from an already cancelled gesture.
+        if isPending { quarantine(at: now(), pace: pace) }
         radioStart = nil
         if timed.deadline != nil { timed.interrupt(at: now()) }
         if radio.clicks.deadline != nil { radio.interrupt() }
@@ -115,11 +131,14 @@ final class Interaction {
     func usb(_ pressed: Bool, at time: Int) {
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.usb)
-        if time < interruptedUntil {
-            if pressed { interruptedUntil = max(interruptedUntil, time + pace.rawValue + 110) }
+        if time <= interruptedUntil {
+            if pressed { quarantine(at: time, pace: pace) }
             return
         }
         guard abs(now() - time) < 170 else { reset(pace, changedDevice: true); return }
+        // The HID timestamp has satisfied the host guard. A physical
+        // handover starts a fresh guard for the next radio connection.
+        warmup = nil
         timedEdge(pressed, time)
     }
 
@@ -160,8 +179,8 @@ private struct RadioWarmup {
             last = nil
             return false
         }
-        if let last, device - last.device != 110 || arrived < last.host
-            || abs((arrived - last.host) - 110) >= 170
+        if let last, device - last.device != Clicks.reportMS || arrived < last.host
+            || abs((arrived - last.host) - Clicks.reportMS) >= 170
         {
             firstIdle = nil
         }

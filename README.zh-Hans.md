@@ -20,9 +20,9 @@ https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
 | 双击 | Return ↩ | 当前应用决定是发送、换行还是确认 |
 | 三击 | ⌘Z | 撤销编辑器的上一步操作 |
 
-**首代发射器和 USB 接收器尚待实机验证。** 请先在「试按」和空白本地文稿中确认节奏。漏报整个第三击对软件不可见，可能被判为双击。
+**首代发射器和 USB 接收器尚待实机验证。** 只开一枚一代发射器，保持指示灯开启，按发射器上的配对键。先在「试按」里确认三击稳定显示「撤销」，再用空白文稿测试。三击中若有整次按压未上报，可能误触双击发送。
 
-[本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md)
+[本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [硬件对照](Docs/HardwareFamily.md) · [回归与音频测试](Docs/Validation.md)
 
 <a id="install"></a>
 ## 用 Homebrew 安装

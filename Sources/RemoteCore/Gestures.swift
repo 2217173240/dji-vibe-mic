@@ -1,3 +1,5 @@
+import MicAudio
+
 /// Milliseconds on a monotonic clock. Bluetooth advances on checked status reports,
 /// USB advances on HID timestamps plus a one-shot timer. No wall-clock deadlines.
 public enum TapAction: Int, Sendable, CaseIterable, Codable {
@@ -6,6 +8,11 @@ public enum TapAction: Int, Sendable, CaseIterable, Codable {
 
 public enum Pace: Int, Sendable, CaseIterable, Codable {
     case fast = 320, normal = 400, relaxed = 600
+
+    public var reportWindow: Int {
+        let tick = Clicks.reportMS
+        return ((rawValue + tick - 1) / tick) * tick
+    }
 }
 
 public struct Clicks: Sendable {
@@ -17,15 +24,22 @@ public struct Clicks: Sendable {
     private var blockedUntil = -1
     private let interval: Int
 
+    public static let reportMS = Int(VM_REPORT_MS)
+
     public init(pace: Pace = .normal, sampled: Bool = false) {
-        interval = sampled ? ((pace.rawValue + 109) / 110) * 110 : pace.rawValue
+        interval = sampled ? pace.reportWindow : pace.rawValue
     }
+
+    /// A rejected gesture can still be in its quiet interval with no deadline.
+    public func isBlocked(at time: Int) -> Bool { time <= blockedUntil }
 
     /// An interruption may amputate the first press of a triple. Require a
     /// complete quiet interval so its last two presses cannot become Return.
     public mutating func interrupt(at now: Int) {
         reset()
-        blockedUntil = max(lastTime, now) + interval + 110
+        // A delayed HID edge must never shorten an existing quiet interval.
+        lastTime = max(lastTime, now)
+        blockedUntil = lastTime + interval + Self.reportMS
     }
 
     private mutating func reset() {
@@ -39,7 +53,7 @@ public struct Clicks: Sendable {
     public mutating func update(pressed: Bool, at now: Int) {
         guard now >= lastTime else { interrupt(at: lastTime); return }
         lastTime = now
-        if now <= blockedUntil {
+        if isBlocked(at: now) {
             if pressed { interrupt(at: now) }
             return
         }
@@ -63,17 +77,18 @@ public struct Clicks: Sendable {
             count += 1
             // Count from the leading edge, but always leave room after release.
             // One extra entire DJI status cycle protects the double/triple boundary.
-            let grace = count == 2 ? 110 : 0
+            let grace = count == 2 ? Self.reportMS : 0
             deadline = max(downTime + interval, now + 140) + grace
         }
     }
 
     public mutating func resolve(at now: Int) -> TapAction? {
         guard let deadline, now >= deadline else { return nil }
-        guard !isDown, now - deadline <= 150 else {
+        guard now >= lastTime, !isDown, now - deadline <= 150 else {
             interrupt(at: now)
             return nil
         }
+        lastTime = now
         defer { reset() }
         return TapAction(rawValue: count)
     }
@@ -117,6 +132,9 @@ public struct RadioClicks: Sendable {
         clicks = Clicks(pace: pace, sampled: true)
     }
 
+    // Only device reports can establish quiet on the sampled path.
+    public var isBlocked: Bool { clicks.isBlocked(at: lastTime) }
+
     public mutating func interrupt() {
         clicks.interrupt(at: lastTime)
         ready = false
@@ -128,7 +146,7 @@ public struct RadioClicks: Sendable {
             lastTime = time
             interrupt()
         case .button(let pressed, let time):
-            let gap = lastTime != 0 && time - lastTime != 110
+            let gap = lastTime != 0 && time - lastTime != Clicks.reportMS
             lastTime = time
             if gap { interrupt() }
             guard ready else {

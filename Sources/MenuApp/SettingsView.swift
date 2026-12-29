@@ -8,7 +8,7 @@ extension Hub {
         get { loginEnabled }
         set { setLogin(newValue) }
     }
-    var showUSB: Bool { preference == .usb || (preference == .automatic && usbAttached) }
+    var showUSB: Bool { preference == .usb || (preference == .automatic && usbInventory != .missing) }
     var showTransmitterPicker: Bool {
         preference != .usb && (transmitters.count > 1 || !transmitter.isEmpty || radioState == .ambiguous)
     }
@@ -120,6 +120,8 @@ private struct Devices: View {
                         if hub.paused && hub.preference == .usb {
                             Text("已暂停").foregroundStyle(.secondary)
                             Button("启动监听") { hub.paused = false }
+                        } else if let issue = hub.usbConnectionIssue {
+                            Text(issue).foregroundStyle(.secondary)
                         } else if !hub.usbAttached {
                             Text("未连接").foregroundStyle(.secondary)
                         } else if !hub.usbAccess {
@@ -144,7 +146,7 @@ private struct Devices: View {
                     }
                 }
             } footer: {
-                if let hint = hub.hint {
+                if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
                     Text(hint).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -175,7 +177,7 @@ private struct Devices: View {
                         }
                     }
                 }
-                if hub.showUSB {
+                if hub.showUSB && hub.usbInventory != .multiple {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
                             Granted()

@@ -107,3 +107,19 @@ private let ready = AudioRoutes.Snapshot(
         }
     }
 }
+
+@MainActor @Test func multipleUSBReceiversCannotStartAudio() {
+    for inventory in [USB.Inventory.missing, .multiple, .single(location: nil), .single(location: 0x14200000)] {
+        let route = ready.route(
+            preference: .usb, bluetoothLive: false, usbAttached: inventory.attached,
+            microphoneAllowed: true, enabled: true)
+        switch inventory {
+        case .missing, .multiple:
+            #expect(route == nil)
+        case .single:
+            // HID needs the port identity. A uniquely resolved audio UID
+            // remains usable independently of access to button reports.
+            #expect(route?.source == .usb(receiver))
+        }
+    }
+}

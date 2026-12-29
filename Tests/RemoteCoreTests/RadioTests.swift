@@ -174,3 +174,69 @@ private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
         #expect(!replay(reordered,chunk:281).1.contains(.send))
     }
 }
+
+@Test func wireEnvelopeAndAudioSizeAreTight() {
+    #expect(lc3_frame_samples(5000, 48000) == 240)
+    #expect(lc3_resolve_bitrate(5000, 111) == 177_600)
+    #expect(lc3_delay_samples(5000, 48000) == 120)
+    var radio = Radio()
+    var envelope = packets([UInt8](repeating: 0, count: 8), group: 8)
+    envelope.replaceSubrange(1..<3, with: [0x23, 0xff])
+    envelope.insert(contentsOf: [UInt8](repeating: 0, count: 1020), at: envelope.count - 1)
+    #expect(envelope.count == 2027)
+    radio.ingest(envelope.dropLast()) { _ in Issue.record("Incomplete packet") }
+    #expect(radio.bufferedBytes == 2026)
+    var sizes: [Int] = []
+    radio.ingest(envelope.suffix(1), audio: { _, payload in sizes.append(payload.count) }) { _ in }
+    #expect(sizes == Array(repeating: 111, count: 8))
+    #expect(radio.bufferedBytes == 0)
+}
+
+@Test func allProtectedSingleBitErrorsInvalidateStatus() {
+    for version in 0...2 {
+        for pressed in [true, false] {
+            let good = report(pressed, version: version)
+            for bit in 0..<(12 * 8) {
+                var bad = good
+                bad[10 + bit / 8] ^= UInt8(1 << (bit % 8))
+                let (state, actions) = replay(packets(report(false) + bad), chunk: 201)
+                #expect(state.validReports == 1)
+                #expect(state.interruptions == 1)
+                #expect(actions.isEmpty)
+            }
+        }
+    }
+}
+
+@Test func coalescedPCMIsBoundedAndPreservesEverySample() throws {
+    let reference = try #require(VoiceDecoder())
+    let decoder = try #require(VoiceDecoder())
+    var radio = Radio()
+    var packets = VoiceBatch()
+    var expected = [Float]()
+    var received = [Float]()
+    var stamps = [UInt64]()
+    func emit(_ samples: [Float], _ stamp: UInt64) {
+        #expect((960...3840).contains(samples.count) && samples.count.isMultiple(of: 240))
+        received.append(contentsOf: samples)
+        stamps.append(stamp)
+    }
+    // Exactly 15 frames followed by a step of 5 spans the 16-frame write
+    // limit. Continue through sequence wrap and a final short batch.
+    var index = 0
+    radio.ingest(sinePackets("0100100100000000"), audio: { seq, bytes in
+        defer { index += 1 }
+        let sequence = index < 15 ? seq : seq &+ 4
+        let stamp: UInt64 = index < 3 ? 10 : 20
+        reference.decode(sequence: sequence, payload: bytes, into: &expected)
+        packets.decode(decoder, sequence: sequence, payload: bytes, stamp: stamp, emit: emit)
+        if index == 2 { packets.finishRead(emit: emit) }
+        #expect(packets.buffered < 3840)
+        if index == 15 { #expect(packets.buffered == 4 * 240) }
+    }) { _ in }
+    packets.finishRead(emit: emit)
+    #expect(stamps.first == 10 && stamps.dropFirst().allSatisfy { $0 == 20 })
+    #expect(received == expected)
+    #expect(packets.buffered == 0)
+    #expect(decoder.concealed == 4)
+}

@@ -4,11 +4,20 @@ import IOKit
 import IOKit.hid
 import RemoteCore
 
-/// One consumer-control collection. No keyboard, microphone or receiver control
-/// endpoint is seized. A second receiver cannot contribute taps to the first.
+/// Scope the HID manager to the unique USB port and consumer-control
+/// collection. Input value filters alone do not limit exclusive access.
 final class USB {
     enum State: Equatable { case off, waiting, needsAccess, busy, live }
+    enum Inventory: Equatable {
+        case missing, multiple, single(location: UInt32?)
+        var attached: Bool {
+            if case .single = self { return true }
+            return false
+        }
+    }
     var changed: () -> Void = {}
+    var invalidTime: () -> Void = {}
+    private var location: UInt32?
     var edge: (Bool, Int) -> Void = { _, _ in }
     private var manager: IOHIDManager?
     private var source: IOHIDDevice?
@@ -29,26 +38,32 @@ final class USB {
 
     static func request() { _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent) }
 
-    static var attached: Bool {
-        guard let description = IOServiceMatching("IOUSBHostDevice") else { return false }
+    static var inventory: Inventory {
+        guard let description = IOServiceMatching("IOUSBHostDevice") else { return .missing }
         let identifiers = ["idVendor": Shutter.vendor, "idProduct": Shutter.product] as CFDictionary
         let key = kIOPropertyMatchKey as CFString
         CFDictionarySetValue(
             description, Unmanaged.passUnretained(key).toOpaque(),
             Unmanaged.passUnretained(identifiers).toOpaque())
         var iterator: io_iterator_t = IO_OBJECT_NULL
-        guard IOServiceGetMatchingServices(kIOMainPortDefault,description,&iterator) == KERN_SUCCESS else { return false }
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, description, &iterator) == KERN_SUCCESS else {
+            return .missing
+        }
         defer { IOObjectRelease(iterator) }
         let first = IOIteratorNext(iterator)
-        guard first != IO_OBJECT_NULL else { return false }
-        IOObjectRelease(first)
+        guard first != IO_OBJECT_NULL else { return .missing }
+        defer { IOObjectRelease(first) }
         let another = IOIteratorNext(iterator)
-        if another != IO_OBJECT_NULL { IOObjectRelease(another); return false }
-        return IOIteratorIsValid(iterator) != 0
+        if another != IO_OBJECT_NULL { IOObjectRelease(another); return .multiple }
+        let port = IORegistryEntryCreateCFProperty(
+            first, "locationID" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
+        guard IOIteratorIsValid(iterator) != 0 else { return .missing }
+        return .single(location: port?.uint32Value == 0 ? nil : port?.uint32Value)
     }
 
-    func refresh(attached: Bool) {
-        guard attached else { stop(.waiting); return }
+    func refresh(_ inventory: Inventory) {
+        guard case .single(let port?) = inventory, port != 0 else { stop(.waiting); return }
+        if let location, location != port { stop(.waiting) }
         guard Self.allowed else { stop(.needsAccess); return }
         guard uptimeMS() >= retryAt else { return }
         // A callback can report an error after IOHIDManagerOpen succeeded.
@@ -61,7 +76,7 @@ final class USB {
             [
                 kIOHIDVendorIDKey: Shutter.vendor, kIOHIDProductIDKey: Shutter.product,
                 kIOHIDPrimaryUsagePageKey: 12, kIOHIDPrimaryUsageKey: 1,
-                kIOHIDTransportKey: "USB",
+                kIOHIDTransportKey: "USB", kIOHIDLocationIDKey: port,
             ] as CFDictionary)
         IOHIDManagerSetInputValueMatchingMultiple(
             m,
@@ -104,6 +119,7 @@ final class USB {
                     usb.handle(value)
                 }
             }, context)
+        location = port
         manager = m
         state = .waiting
         IOHIDManagerScheduleWithRunLoop(m, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
@@ -126,7 +142,8 @@ final class USB {
         let usage = IOHIDElementGetUsage(element)
         if let pressed = shutter.edge(page: page, usage: usage, pressed: IOHIDValueGetIntegerValue(value) != 0) {
             let ticks = IOHIDValueGetTimeStamp(value)
-            let ms = ticks == 0 ? uptimeMS() : Int(AudioConvertHostTimeToNanos(ticks) / 1_000_000)
+            guard ticks != 0 else { invalidTime(); return }
+            let ms = Int(AudioConvertHostTimeToNanos(ticks) / 1_000_000)
             edge(pressed, ms)
         }
     }
@@ -138,6 +155,7 @@ final class USB {
             IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
             IOHIDManagerClose(manager, IOOptionBits(kIOHIDOptionsTypeNone))
         }
+        location = nil
         source = nil
         shutter = Shutter()
         state = reason

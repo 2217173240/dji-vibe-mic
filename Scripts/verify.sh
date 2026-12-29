@@ -112,6 +112,7 @@ echo 'PASS: archived application, driver, package layout and dependencies'
 # timing fixtures do not contend with another test process.
 if [[ "${1:-}" == --full ]]; then
     ./Scripts/release.sh --check
+    ./Scripts/test-buffer.sh
     SANITIZE=address ./Scripts/test-driver.sh
     SANITIZE=thread ./Scripts/test-driver.sh
     swift test --disable-keychain --no-parallel -c release

@@ -201,15 +201,26 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         address = target.id
         // Standard Serial Port service on the first-generation transmitter only.
         // Do not probe alternative RFCOMM endpoints (especially 10 or 11).
-        let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
-        if let uuid, let records = device.services as? [IOBluetoothSDPServiceRecord],
-            let spp = records.first(where: { $0.hasService(from: [uuid]) })
-        {
-            var port: BluetoothRFCOMMChannelID = 0
-            if spp.getRFCOMMChannelID(&port) == kIOReturnSuccess && port != 12 {
-                stop(.unsupported)
-                return
-            }
+        guard let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
+        else { stop(.unsupported); return }
+        let records = device.services as? [IOBluetoothSDPServiceRecord] ?? []
+        let ports = records.filter { $0.hasService(from: [uuid]) }.map { service -> UInt8? in
+            var channel: BluetoothRFCOMMChannelID = 0
+            return service.getRFCOMMChannelID(&channel) == kIOReturnSuccess ? channel : nil
+        }
+        let port: BluetoothRFCOMMChannelID
+        switch Radio.SerialService.select(ports, canRefresh: records.isEmpty || failures == 0) {
+        case .refresh:
+            // The paired-device cache may initially contain only HFP.
+            // Retry a partial cache once and back off on empty results.
+            _ = device.performSDPQuery(nil)
+            deferRetry()
+            return
+        case .unsupported:
+            stop(.unsupported)
+            return
+        case .open(let channelID):
+            port = channelID
         }
         let token = generation
         let worker = StreamWorker { [weak self] event in
@@ -234,7 +245,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         sink = delegate
         opened = now
         var pending: IOBluetoothRFCOMMChannel?
-        let result = device.openRFCOMMChannelAsync(&pending, withChannelID: 12, delegate: delegate)
+        let result = device.openRFCOMMChannelAsync(&pending, withChannelID: port, delegate: delegate)
         guard result == kIOReturnSuccess, let pending else { deferRetry(); return }
         channel = pending
     }
