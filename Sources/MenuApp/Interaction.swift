@@ -4,6 +4,7 @@ import RemoteCore
 /// The physical and practice paths share the recognizers. Only physical input
 /// can take a snapshot, and a practice session can never use an old snapshot.
 final class Interaction {
+    private let now: @MainActor () -> Int
     private var radio = RadioClicks()
     private var timed = Clicks()
     private var pending: Task<Void, Never>?
@@ -12,6 +13,7 @@ final class Interaction {
     private var lastSource: Source?
     private var pace = Pace.normal
     private var interruptedUntil = 0
+    private var warmup: RadioWarmup?
     private var radioStart: (host: Int, device: Int)?
     var isPending: Bool { timed.deadline != nil || radio.clicks.deadline != nil }
 
@@ -20,11 +22,15 @@ final class Interaction {
     var onProgress: (Int) -> Void = { _ in }
     var onResult: (TapAction, Focus?) -> Void = { _, _ in }
 
+    init(now: @escaping @MainActor () -> Int = uptimeMS) { self.now = now }
+
     func reset(_ pace: Pace, changedDevice: Bool = false) {
         // A new receiver or a wake-up may expose only the tail of a triple.
         // Wait out one quiet interval before arming a physical source.
         if changedDevice || timed.deadline != nil || radio.clicks.deadline != nil {
-            interruptedUntil = uptimeMS() + max(self.pace.rawValue, pace.rawValue) + 110
+            let quiet = max(self.pace.rawValue, pace.rawValue) + 110
+            interruptedUntil = max(interruptedUntil, now() + quiet)
+            warmup = RadioWarmup(quiet: quiet)
         }
         self.pace = pace
         pending?.cancel()
@@ -38,7 +44,7 @@ final class Interaction {
 
     func cancel() {
         radioStart = nil
-        if timed.deadline != nil { timed.interrupt(at: uptimeMS()) }
+        if timed.deadline != nil { timed.interrupt(at: now()) }
         if radio.clicks.deadline != nil { radio.interrupt() }
         pending?.cancel()
         focus = nil
@@ -71,13 +77,22 @@ final class Interaction {
         // Idle telemetry must not cancel clicks on the on-screen test button.
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.bluetooth)
-        if arrived < interruptedUntil {
-            if case .button(true, _) = event { interruptedUntil = arrived + pace.rawValue + 110 }
-            return
-        }
-        guard abs(uptimeMS() - arrived) < 170 else {
+        guard abs(now() - arrived) < 170 else {
             reset(pace, changedDevice: true)
             return
+        }
+        if var window = warmup {
+            // Prime the recognizer with real releases during the guard.
+            // A blocked press is never replayed or used to capture focus.
+            guard window.accepts(event, arrived: arrived, notBefore: interruptedUntil) else {
+                warmup = window
+                // Only the last verified release can be a baseline. The
+                // window already accounts for gaps and rejected presses.
+                radio = RadioClicks(pace: pace)
+                if case .button(false, _) = event { _ = radio.consume(event) }
+                return
+            }
+            warmup = nil
         }
         let first = radio.clicks.deadline == nil
         if case .button(let pressed, let device) = event {
@@ -101,16 +116,16 @@ final class Interaction {
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.usb)
         if time < interruptedUntil {
-            if pressed { interruptedUntil = time + pace.rawValue + 110 }
+            if pressed { interruptedUntil = max(interruptedUntil, time + pace.rawValue + 110) }
             return
         }
-        guard abs(uptimeMS() - time) < 170 else { reset(pace, changedDevice: true); return }
+        guard abs(now() - time) < 170 else { reset(pace, changedDevice: true); return }
         timedEdge(pressed, time)
     }
 
     func previewTap() {
         begin(.preview)
-        let time = uptimeMS()
+        let time = now()
         timedEdge(true, time)
         timedEdge(false, time)
     }
@@ -121,11 +136,46 @@ final class Interaction {
         timed.update(pressed: pressed, at: time)
         progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
-        pending = Task { [weak self] in
+        pending = Task { [weak self, now] in
             // Let queued USB input stamped just before the deadline run first.
-            do { try await Task.sleep(for: .milliseconds(max(1, deadline + 18 - uptimeMS()))) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(max(1, deadline + 18 - now()))) } catch { return }
             guard let self, !Task.isCancelled else { return }
-            if let result = self.timed.resolve(at: uptimeMS()) { self.finish(result) } else { self.cancel() }
+            if let result = self.timed.resolve(at: now()) { self.finish(result) } else { self.cancel() }
         }
+    }
+}
+
+/// Both clocks must see an uninterrupted quiet interval. Device time alone
+/// can race through a backlog, while host time alone can span a radio gap.
+private struct RadioWarmup {
+    let quiet: Int
+    private var firstIdle: (host: Int, device: Int)?
+    private var last: (host: Int, device: Int)?
+
+    init(quiet: Int) { self.quiet = quiet }
+
+    mutating func accepts(_ signal: Radio.Signal, arrived: Int, notBefore: Int) -> Bool {
+        guard case .button(let down, let device) = signal else {
+            firstIdle = nil
+            last = nil
+            return false
+        }
+        if let last, device - last.device != 110 || arrived < last.host
+            || abs((arrived - last.host) - 110) >= 170
+        {
+            firstIdle = nil
+        }
+        last = (arrived, device)
+        if let start = firstIdle {
+            let hostSpan = arrived - start.host
+            let deviceSpan = device - start.device
+            if abs(hostSpan - deviceSpan) >= 170 {
+                firstIdle = nil
+            } else if arrived >= notBefore && hostSpan >= quiet && deviceSpan >= quiet {
+                return true
+            }
+        }
+        if down { firstIdle = nil } else if firstIdle == nil { firstIdle = last }
+        return false
     }
 }
