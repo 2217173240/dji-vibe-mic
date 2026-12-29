@@ -78,7 +78,7 @@ private func prepare(_ bits: String) async -> Data {
     #expect(result.energy / Double(max(result.samples, 1)) > 0.009)
     #expect(metered)
     #expect(reports == bits.count)
-    #expect(actions == [.dictate, .send, .undo])
+    #expect(actions == [.dictate, .undo, .send])
 }
 
 @MainActor @Test func stalledOutputDoesNotBlockButtonReports() async throws {
@@ -152,7 +152,7 @@ private func prepare(_ bits: String) async -> Data {
     writer.showMeter(true)
     try await feed(0)
     #expect(events == bits.count)
-    #expect(results == [.undo])
+    #expect(results == [.send])
     #expect(creations.withLock { $0 } == 0)
     #expect(submitted.withLock { $0 } == 0)
     worker.configure(writer.open(7))
@@ -169,7 +169,7 @@ private func prepare(_ bits: String) async -> Data {
     worker.configure(writer.open(7))
     try await feed(3)
     try await awaitDelivery { submitted.withLock { $0 > active } }
-    #expect(results == [.undo, .undo, .undo, .undo])
+    #expect(results == [.send, .send, .send, .send])
     #expect(creations.withLock { $0 } == 2)
     #expect(submitted.withLock { $0 } > active)
 }

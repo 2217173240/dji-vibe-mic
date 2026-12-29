@@ -5,14 +5,18 @@ import RemoteCore
 
 @MainActor private final class CalibrationRun {
     let pace: Pace
+    let order: BeatOrder
     var time = 8000
     var device = 38500
     var hidden = false
     var displayedActions: [TapAction] = []
-    lazy var session = Calibration(pace: pace, now: { [unowned self] in self.time },
+    lazy var session = Calibration(pace: pace, order: order, now: { [unowned self] in self.time },
                                    windowVisible: { [unowned self] in !self.hidden })
 
-    init(_ pace: Pace = .normal) { self.pace = pace }
+    init(_ pace: Pace = .normal, order: BeatOrder = .standard) {
+        self.pace = pace
+        self.order = order
+    }
 
     func report(_ pressed: Bool = false, late: Int = 0) {
         let previous = session.beat?.selection
@@ -26,7 +30,7 @@ import RemoteCore
 
     func select(_ action: TapAction, delay: Int) {
         idle(20)
-        let timing = BeatTiming(pace: pace, bluetoothDelay: delay)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: delay, order: order)
         let gap = timing.window(action).lowerBound + timing.slot / 2 + delay
         report(true)
         idle((gap + 55) / 110 - 1)
@@ -35,23 +39,26 @@ import RemoteCore
     }
 }
 
-@MainActor @Test func calibrationUsesIndependentChecksThenWaitsForTimeout() {
+@MainActor @Test(arguments: BeatOrder.choices)
+func calibrationUsesIndependentChecksThenWaitsForTimeout(order: BeatOrder) {
+    let actions = order.actions
+    let verification = [actions[1], actions[2], actions[0]]
     for pace in Pace.allCases {
         for delay in [0, 220, 550, 880] {
-            let run = CalibrationRun(pace)
-            for action in TapAction.sequence {
+            let run = CalibrationRun(pace, order: order)
+            for action in actions {
                 run.select(action, delay: delay)
                 #expect(run.session.phase == .resting)
                 #expect(run.session.approvedDelay == nil)
                 #expect(run.displayedActions.isEmpty)
             }
-            for action in [TapAction.undo, .send, .dictate] {
+            for action in verification {
                 #expect(run.session.target == action)
                 run.select(action, delay: delay)
                 #expect(run.session.recognized == action)
                 #expect(run.session.approvedDelay == nil)
             }
-            #expect(run.displayedActions == [.undo, .send, .dictate])
+            #expect(run.displayedActions == verification)
             run.idle(20)
             #expect(run.session.target == nil)
             run.report(true)
@@ -71,16 +78,16 @@ import RemoteCore
     for fault in ["outlier", "wrong", "timeout press", "stale", "loss", "duplicate", "bounce", "hidden", "extra", "early", "cancel"] {
         let run = CalibrationRun()
         run.select(.dictate, delay: 550)
-        run.select(.undo, delay: 550)
-        run.select(.send, delay: fault == "outlier" ? 1000 : 550)
+        run.select(.send, delay: 550)
+        run.select(.undo, delay: fault == "outlier" ? 1000 : 550)
         run.idle(20)
         switch fault {
         case "outlier": break
         case "wrong":
-            run.select(.send, delay: 550)
-            #expect(run.session.recognized == .send)
+            run.select(.undo, delay: 550)
+            #expect(run.session.recognized == .undo)
         case "timeout press":
-            for action in [TapAction.undo, .send, .dictate] { run.select(action, delay: 550) }
+            for action in [TapAction.send, .undo, .dictate] { run.select(action, delay: 550) }
             run.select(.dictate, delay: 550)
         case "stale": run.report(true, late: 180)
         case "loss":
@@ -183,8 +190,8 @@ import RemoteCore
     run.report()
     #expect(run.session.beat?.start == start)
     #expect(run.session.beat?.active(at: start + 950) == .dictate)
-    #expect(run.session.beat?.active(at: start + 1950) == .undo)
-    #expect(run.session.beat?.active(at: start + 2950) == .send)
+    #expect(run.session.beat?.active(at: start + 1950) == .send)
+    #expect(run.session.beat?.active(at: start + 2950) == .undo)
     run.idle(12)
     run.report(true)
     #expect(run.session.beat == nil)

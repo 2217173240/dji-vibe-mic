@@ -23,10 +23,11 @@ struct Keycaps: View {
 
 struct ActionLabel: View {
     let gesture: TapAction
+    let order: BeatOrder
     var body: some View {
         HStack(spacing: 9) {
             Image(systemName: gesture.symbol).frame(width: 22).accessibilityHidden(true)
-            Text(gesture.label).foregroundStyle(.secondary)
+            Text(order.label(gesture)).foregroundStyle(.secondary)
             Text(gesture.name).fontWeight(.medium)
         }
     }

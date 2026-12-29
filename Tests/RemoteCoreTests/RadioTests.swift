@@ -7,7 +7,7 @@ import RadioFixtures
 
 private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
     var radio = Radio()
-    var clicks = RadioClicks()
+    var clicks = RadioClicks(order: .legacy)
     var gestures: [TapAction] = []
     for position in stride(from: 0, to: data.count, by: chunk) {
         radio.ingest(data[position..<min(position + chunk, data.count)]) { signal in
@@ -100,7 +100,7 @@ private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
     let bits = "01000000000000100000"
     let data = sinePackets(bits)
     var radio = Radio()
-    var clicks = RadioClicks()
+    var clicks = RadioClicks(order: .legacy)
     var gestures: [TapAction] = []
     var pcm: [Float] = []
     let decoder = try #require(VoiceDecoder())

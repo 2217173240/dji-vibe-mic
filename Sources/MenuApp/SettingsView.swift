@@ -335,9 +335,9 @@ private struct Shortcuts: View {
     var body: some View {
         SettingsGroups {
             Section {
-                ForEach(TapAction.sequence, id: \.self) { gesture in
+                ForEach(hub.order.actions, id: \.self) { gesture in
                     HStack {
-                        ActionLabel(gesture: gesture)
+                        ActionLabel(gesture: gesture, order: hub.order)
                         Spacer()
                         Button {
                             hub.shortcutIssue = nil
@@ -351,7 +351,7 @@ private struct Shortcuts: View {
                                 Keycaps(shortcut: hub.bindings[gesture]).padding(.vertical, 4)
                             }
                         }
-                        .accessibilityLabel(localized("更改\(gesture.label)\(gesture.name)快捷键"))
+                        .accessibilityLabel(localized("更改\(hub.order.label(gesture))\(gesture.name)快捷键"))
                         .accessibilityValue(
                             hub.editing == gesture
                                 ? localized("请按下快捷键，按 Esc 取消") : hub.bindings[gesture].spoken
@@ -381,6 +381,13 @@ private struct Shortcuts: View {
                 }
             }
             Section {
+                Picker("节拍顺序", selection: $hub.order) {
+                    ForEach(BeatOrder.choices, id: \.self) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
+                .buttonStyle(.borderless)
+                .disabled(hub.editing != nil)
                 LabeledContent("高亮颜色") {
                     BeatPalette(selection: $hub.beatTint)
                 }
@@ -439,7 +446,7 @@ private struct Practice: View {
         .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
-                AccessibilityNotification.Announcement(localized("识别为\(result.label)，\(result.name)")).post()
+                AccessibilityNotification.Announcement(localized("识别为\(hub.order.label(result))，\(result.name)")).post()
             }
         }
     }
@@ -451,11 +458,11 @@ private struct PracticeCards: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            ForEach(TapAction.sequence, id: \.self) { gesture in
+            ForEach(hub.order.actions, id: \.self) { gesture in
                 let selected = result == gesture
                 VStack(spacing: 8) {
                     Image(systemName: gesture.symbol).foregroundStyle(selected ? Color.accentColor : .secondary).accessibilityHidden(true)
-                    Text(gesture.label + " · " + gesture.name).fontWeight(.medium)
+                    Text(hub.order.label(gesture) + " · " + gesture.name).fontWeight(.medium)
                     Keycaps(shortcut: hub.bindings[gesture])
                 }
                 .padding(.vertical, 12)

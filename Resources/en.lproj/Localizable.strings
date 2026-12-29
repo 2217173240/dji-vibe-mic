@@ -66,6 +66,7 @@
 "配对键" = "Pairing button";
 "按下组合键，或轻点一个修饰键。按 Esc 取消。" = "Press a key combination or tap a modifier. Press Esc to cancel.";
 "点击右侧按键更改。请将全局听写快捷键也设为 %@，选择按一次开始、再按一次结束。" = "Click a shortcut to change it. Set global dictation to %@. Press once to start and again to stop.";
+"节拍顺序" = "Beat order";
 "高亮颜色" = "Highlight color";
 "绿色" = "Green";
 "薄荷色" = "Mint";

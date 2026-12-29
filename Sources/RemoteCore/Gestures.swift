@@ -5,7 +5,26 @@ import MicAudio
 public enum TapAction: Int, Sendable, CaseIterable, Codable {
     // Stored shortcut IDs must remain stable across presentation changes.
     case dictate = 1, send, undo
-    public static let sequence: [Self] = [.dictate, .undo, .send]
+}
+
+/// A complete permutation. Shortcut IDs never depend on display position.
+public struct BeatOrder: Hashable, Sendable {
+    public let actions: [TapAction]
+
+    private init(_ actions: [TapAction]) { self.actions = actions }
+
+    public static let standard = Self([.dictate, .send, .undo])
+    public static let legacy = Self([.dictate, .undo, .send])
+    public static let choices: [Self] = TapAction.allCases.flatMap { first in
+        let rest = TapAction.allCases.filter { $0 != first }
+        return [Self([first] + rest), Self([first] + rest.reversed())]
+    }
+
+    public var stored: [Int] { actions.map(\.rawValue) }
+
+    public static func restored(_ ids: [Int]?, upgrading: Bool) -> Self {
+        choices.first { $0.stored == ids } ?? (upgrading ? legacy : standard)
+    }
 }
 
 public enum Pace: Int, Sendable, CaseIterable, Codable {
@@ -38,13 +57,15 @@ public enum Pace: Int, Sendable, CaseIterable, Codable {
 /// uses the same profile in Practice and normal operation.
 public struct BeatTiming: Equatable, Sendable {
     fileprivate let quiet: Int
+    public let order: BeatOrder
     public let slot: Int
     public let confirmationDelay: Int
 
     public static let defaultDelay = 550
     public static let allowedDelay = 0...1100
 
-    public init(pace: Pace, bluetoothDelay: Int? = nil) {
+    public init(pace: Pace, bluetoothDelay: Int? = nil, order: BeatOrder = .standard) {
+        self.order = order
         quiet = pace.rawValue + Clicks.reportMS
         slot = pace.slot + (bluetoothDelay == nil ? 0 : 350)
         confirmationDelay = bluetoothDelay.map { Self.allowedDelay.contains($0) ? $0 : Self.defaultDelay } ?? 0
@@ -54,13 +75,13 @@ public struct BeatTiming: Equatable, Sendable {
     public var duration: Int { Clicks.minimumSpacing + 3 * slot + 2 * Self.gap }
 
     public func window(_ action: TapAction) -> Range<Int> {
-        let index = TapAction.sequence.firstIndex(of: action)!
+        let index = order.actions.firstIndex(of: action)!
         let start = Clicks.minimumSpacing + index * (slot + Self.gap)
         return start..<(start + slot)
     }
 
     public func action(at elapsed: Int) -> TapAction? {
-        TapAction.sequence.first { window($0).contains(elapsed) }
+        order.actions.first { window($0).contains(elapsed) }
     }
 }
 
@@ -78,9 +99,9 @@ public struct Clicks: Sendable {
     private var blockedUntil = -1
     public let timing: BeatTiming
 
-    public init(pace: Pace = .normal, bluetoothPreview: Bool = false) {
+    public init(pace: Pace = .normal, bluetoothPreview: Bool = false, order: BeatOrder = .standard) {
         // A mouse click needs the same visual windows, without radio latency.
-        timing = BeatTiming(pace: pace, bluetoothDelay: bluetoothPreview ? 0 : nil)
+        timing = BeatTiming(pace: pace, bluetoothDelay: bluetoothPreview ? 0 : nil, order: order)
     }
     fileprivate init(timing: BeatTiming) { self.timing = timing }
 
@@ -182,8 +203,8 @@ public struct RadioClicks: Sendable {
     public private(set) var ready = false
     private var lastTime = 0
 
-    public init(pace: Pace = .normal, bluetoothDelay: Int? = nil) {
-        clicks = Clicks(timing: BeatTiming(pace: pace, bluetoothDelay: bluetoothDelay))
+    public init(pace: Pace = .normal, bluetoothDelay: Int? = nil, order: BeatOrder = .standard) {
+        clicks = Clicks(timing: BeatTiming(pace: pace, bluetoothDelay: bluetoothDelay, order: order))
     }
 
     // Only device reports can establish quiet on the sampled path.

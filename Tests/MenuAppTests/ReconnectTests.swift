@@ -14,8 +14,9 @@ import Testing
     private lazy var interaction = Interaction(now: { [unowned self] in self.host })
     private let pace: Pace
 
-    init(_ pace: Pace = .normal) {
+    init(_ pace: Pace = .normal, order: BeatOrder = .standard) {
         self.pace = pace
+        interaction.setOrder(order)
         interaction.reset(pace)
         interaction.canSend = { [unowned self] in self.checks += 1; return false }
         interaction.onResult = { [unowned self] action, _ in self.actions.append(action) }
@@ -67,7 +68,7 @@ import Testing
 
 @MainActor @Test func firstEligibleReportAfterReconnect() {
     for (pace, firstTick) in [(Pace.fast, 8), (.normal, 9), (.relaxed, 11)] {
-        for action in TapAction.sequence {
+        for action in BeatOrder.standard.actions {
             let replay = Replay(pace)
             replay.idle(firstTick)
             replay.choose(action)
@@ -160,16 +161,21 @@ import Testing
     }
 }
 
-@MainActor @Test func firstSendThroughPacketDecoder() {
+@MainActor @Test(arguments: BeatOrder.choices)
+func firstSendThroughPacketDecoder(order: BeatOrder) {
+    let timing = BeatTiming(pace: .normal, bluetoothDelay: 550, order: order)
+    let midpoint = timing.window(.send).lowerBound + timing.slot / 2
+    let confirm = 9 + (midpoint + timing.confirmationDelay) / Clicks.reportMS
     // A single missing frame or a whole lost report must never produce Send.
     for version in 0...2 {
-        let stream = (0...46).flatMap { report($0 == 9 || $0 == 41, version: version) }
+        let stream = (0...46).flatMap { report($0 == 9 || $0 == confirm, version: version) }
         let bytes = packets(stream, group: 1)
         let packet = 132
         for lost in [0, 1, 22] {
-            for start in 0...43 {
+            // Loss after the second idle report cannot revoke an already confirmed action.
+            for start in 0...(confirm + 2) {
                 var radio = Radio()
-                let replay = Replay()
+                let replay = Replay(order: order)
                 for index in stream.indices {
                     if (start * 22..<(start * 22 + lost)).contains(index) { continue }
                     let offset = index * packet

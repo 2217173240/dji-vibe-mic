@@ -45,8 +45,8 @@ import Testing
         var actions: [TapAction] = []
         input.onResult = { action, _ in actions.append(action) }
         for tick in 0...40 {
-            clock.value = 5000 + tick * 110 + (tick == 30 ? jitter : 0)
-            input.receive(.button(pressed: tick == 1 || tick == 30, milliseconds: 1000 + tick * 110), arrived: clock.value)
+            clock.value = 5000 + tick * 110 + (tick == 21 ? jitter : 0)
+            input.receive(.button(pressed: tick == 1 || tick == 21, milliseconds: 1000 + tick * 110), arrived: clock.value)
         }
         #expect(actions == (jitter < 0 ? [] : [.send]))
     }
@@ -57,7 +57,7 @@ import Testing
         let beat = Beat(start: 4000, timing: BeatTiming(pace: pace), armed: true, selection: nil)
         for t in 0...pace.duration {
             #expect(beat.active(at: 4000 + t) == pace.action(at: t))
-            for action in TapAction.sequence {
+            for action in BeatOrder.standard.actions {
                 let window = pace.window(action)
                 let fraction = beat.progress(for: action, at: 4000 + t)
                 if !window.contains(t) || t == window.lowerBound {
@@ -76,7 +76,7 @@ import Testing
     let wake = Beat(start: 0, timing: BeatTiming(pace: .normal), armed: false, selection: nil)
     let locked = Beat(start: 0, timing: BeatTiming(pace: .normal), armed: true, selection: .undo)
     for time in [0, 550, 800, 1150, 1450, 2100, 2500] {
-        for action in TapAction.sequence {
+        for action in BeatOrder.standard.actions {
             #expect(wake.progress(for: action, at: time) == 0)
             #expect(locked.progress(for: action, at: time) == (action == .undo ? 1 : 0))
         }
@@ -142,7 +142,7 @@ import Testing
 }
 
 @MainActor @Test func usbConfirmsOnlyTheSelectedActionAfterRelease() async throws {
-    for action in TapAction.sequence {
+    for action in BeatOrder.standard.actions {
         final class Clock { var value = 5_000 }
         let clock = Clock()
         let input = Interaction(now: { clock.value })
@@ -226,8 +226,8 @@ import Testing
                 let at = gap * 110 - delay
                 let expected: TapAction? = switch at {
                 case 550..<(550 + slot): .dictate
-                case (700 + slot)..<(700 + 2 * slot): .undo
-                case (850 + 2 * slot)..<duration: .send
+                case (700 + slot)..<(700 + 2 * slot): .send
+                case (850 + 2 * slot)..<duration: .undo
                 default: nil
                 }
                 #expect(results == (expected.map { [$0] } ?? []))
@@ -271,15 +271,15 @@ import Testing
         let input = Interaction(now: { clock.value })
         input.practicing = true
         input.onResult = { _, _ in Issue.record("Unexpected action after \(fault)") }
-        // Standard Bluetooth Practice Send starts at 2550 ms, or 3100 ms on the report clock.
+        // Standard Bluetooth Practice Send starts at 1550 ms, or 2100 ms on the report clock.
         for tick in -1...42 {
             let device = 80_000 + tick * 110
             clock.value = 10_000 + tick * 110
-            if tick == 28 && fault == "exit" { input.practicing = false }
-            if tick == 29 && fault == "clock disagreement" { clock.value -= 100 }
-            if tick == 30 && fault == "exit after selection" { input.practicing = false }
-            let pressed = tick == 0 || (tick == 29 && fault != "timeout")
-            let event: Radio.Signal = tick == 28 && fault == "gap"
+            if tick == 19 && fault == "exit" { input.practicing = false }
+            if tick == 20 && fault == "clock disagreement" { clock.value -= 110 }
+            if tick == 21 && fault == "exit after selection" { input.practicing = false }
+            let pressed = tick == 0 || (tick == 20 && fault != "timeout")
+            let event: Radio.Signal = tick == 19 && fault == "gap"
                 ? .discontinuity(milliseconds: device) : .button(pressed: pressed, milliseconds: device)
             input.receive(event, arrived: clock.value)
         }
@@ -314,7 +314,7 @@ import Testing
     input.previewTap(bluetooth: true)
     clock.time += 1975
     input.previewTap(bluetooth: true)
-    #expect(beat?.selection == .undo)
+    #expect(beat?.selection == .send)
     input.cancel()
 }
 
@@ -328,8 +328,8 @@ import Testing
     input.onResult = { _, _ in Issue.record("Hidden choice was committed") }
     for tick in 0...38 {
         clock.time = 10_000 + tick * 110
-        clock.visible = tick <= 33
-        input.receive(.button(pressed: tick == 1 || tick == 33, milliseconds: clock.time), arrived: clock.time)
+        clock.visible = tick <= 24
+        input.receive(.button(pressed: tick == 1 || tick == 24, milliseconds: clock.time), arrived: clock.time)
     }
     #expect(selected == .send && !input.isPending)
 }
@@ -355,6 +355,63 @@ import Testing
             #expect(abs(fill.redComponent - expected.redComponent) < 0.02)
             #expect(abs(fill.greenComponent - expected.greenComponent) < 0.02)
             #expect(abs(fill.blueComponent - expected.blueComponent) < 0.02)
+        }
+    }
+}
+
+@MainActor @Test func beatOrderMigratesOnceAndPreservesBindings() {
+    let domain = "beat." + UUID().uuidString
+    let defaults = UserDefaults(suiteName: domain)!
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    #expect(hub.order.actions == [.dictate, .send, .undo])
+    #expect(Set(BeatOrder.choices).count == 6)
+    hub.save(Shortcut(13, [.maskControl, .maskShift]), for: .send)
+    for order in BeatOrder.choices {
+        hub.order = order
+        let restored = Hub(defaults: defaults)
+        #expect(restored.order == order)
+        #expect(restored.bindings[.send].key == 13)
+        #expect(restored.bindings[.undo] == Shortcut.standard(.undo))
+    }
+    defaults.removeObject(forKey: "beatOrder")
+    #expect(Hub(defaults: defaults).order.actions == [.dictate, .undo, .send])
+    for invalid in [[1, 1, 3], [3, 4, 2], [1, 2]] {
+        #expect(BeatOrder.restored(invalid, upgrading: true) == .legacy)
+    }
+}
+
+@MainActor @Test(arguments: BeatOrder.choices)
+func visualAndPhysicalSlotsFollowOrder(order: BeatOrder) {
+    final class Clock { var time = 1000 }
+    for (slot, action) in order.actions.enumerated() {
+        for source in [Interaction.Source.preview, .usb, .bluetooth] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            input.setOrder(order)
+            input.practicing = true
+            var beat: Beat?
+            input.onBeat = { beat = $0 }
+            input.onResult = { _, _ in Issue.record("Reordering must cancel a pending choice") }
+            if source == .bluetooth {
+                let tickToConfirm = [14, 23, 32][slot]
+                for tick in -1...tickToConfirm {
+                    clock.time = 1000 + tick * 110
+                    input.receive(.button(pressed: tick == 0 || tick == tickToConfirm,
+                                          milliseconds: clock.time), arrived: clock.time)
+                    if tick == 1 { #expect(beat?.active(at: 1975 + slot * 1000) == action) }
+                }
+            } else {
+                for t in [1000, 1800 + slot * 650] {
+                    clock.time = t
+                    if source == .preview { input.previewTap() }
+                    else { input.usb(true, at: t); input.usb(false, at: t) }
+                    if t == 1000 { #expect(beat?.active(at: 1800 + slot * 650) == action) }
+                }
+            }
+            #expect(beat?.selection == action)
+            input.setOrder(order == .standard ? .legacy : .standard)
+            #expect(!input.isPending && beat == nil)
         }
     }
 }

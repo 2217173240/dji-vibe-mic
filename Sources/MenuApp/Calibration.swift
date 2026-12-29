@@ -37,8 +37,9 @@ final class Calibration {
     private(set) var phase = Phase.resting
     private(set) var round = 0
     private(set) var recognized: TapAction?
-    private static let targets = TapAction.sequence + [.undo, .send, .dictate]
-    var target: TapAction? { round < Self.targets.count ? Self.targets[round] : nil }
+    private let order: BeatOrder
+    private let targets: [TapAction]
+    var target: TapAction? { round < targets.count ? targets[round] : nil }
     var sampling: Bool { round < 3 }
     var approvedDelay: Int? { phase == .complete ? candidate : nil }
     private let pace: Pace
@@ -57,7 +58,7 @@ final class Calibration {
     private var candidate: Int?
     private var samples: [Sample] = []
     private var timing: BeatTiming {
-        BeatTiming(pace: pace, bluetoothDelay: candidate ?? BeatTiming.allowedDelay.upperBound)
+        BeatTiming(pace: pace, bluetoothDelay: candidate ?? BeatTiming.allowedDelay.upperBound, order: order)
     }
 
     private struct Sample {
@@ -80,13 +81,17 @@ final class Calibration {
     @ObservationIgnored private var wake: Report?
     @ObservationIgnored private var confirmation: Sample?
 
-    init(pace: Pace, now: @escaping @MainActor () -> Int = uptimeMS,
+    init(pace: Pace, order: BeatOrder = .standard, now: @escaping @MainActor () -> Int = uptimeMS,
          windowVisible: @escaping () -> Bool) {
         self.pace = pace
+        self.order = order
+        // Visit every slot twice, starting verification on the second beat.
+        targets = order.actions + order.actions.dropFirst() + order.actions.prefix(1)
         self.now = now
         self.windowVisible = windowVisible
         verifier = Interaction(now: now)
         verifier.practicing = true
+        verifier.setOrder(order)
         verifier.reset(pace)
         verifier.selectorVisible = { [weak self] in self?.visible() == true }
         verifier.onBeat = { [weak self] in self?.beat = $0 }

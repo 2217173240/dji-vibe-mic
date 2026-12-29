@@ -8,6 +8,14 @@ final class Interaction {
     private var radio = RadioClicks(bluetoothDelay: BeatTiming.defaultDelay)
     private var bluetoothDelay = BeatTiming.defaultDelay
 
+    private var order = BeatOrder.standard
+
+    func setOrder(_ value: BeatOrder) {
+        guard order != value else { return }
+        order = value
+        reset(pace)
+    }
+
     func setBluetoothDelay(_ delay: Int) {
         guard bluetoothDelay != delay else { return }
         bluetoothDelay = delay
@@ -67,8 +75,8 @@ final class Interaction {
         focus = nil
         radioStart = nil
         lastSource = nil
-        timed = Clicks(pace: pace)
-        radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay)
+        timed = Clicks(pace: pace, order: order)
+        radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay, order: order)
         beat = nil
         onProgress(0)
     }
@@ -136,7 +144,7 @@ final class Interaction {
                 warmup = window
                 // Only the last verified release can be a baseline. The
                 // window already accounts for gaps and rejected presses.
-                radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay)
+                radio = RadioClicks(pace: pace, bluetoothDelay: bluetoothDelay, order: order)
                 if case .button(false, _) = event { _ = radio.consume(event) }
                 return
             }
@@ -187,11 +195,11 @@ final class Interaction {
 
     func previewTap(bluetooth: Bool = false) {
         begin(.preview)
-        let timing = BeatTiming(pace: pace, bluetoothDelay: bluetooth ? 0 : nil)
+        let timing = BeatTiming(pace: pace, bluetoothDelay: bluetooth ? 0 : nil, order: order)
         if timed.timing != timing {
             let inFlight = isPending
             cancel()
-            timed = Clicks(pace: pace, bluetoothPreview: bluetooth)
+            timed = Clicks(pace: pace, bluetoothPreview: bluetooth, order: order)
             if inFlight { return }
         }
         let time = now()

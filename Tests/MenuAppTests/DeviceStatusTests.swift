@@ -55,7 +55,7 @@ import Testing
     }
     for tick in 0...45 {
         clock.time = 1000 + tick * 110
-        input.receive(.button(pressed: tick == 1 || tick == 33, milliseconds: tick * 110),
+        input.receive(.button(pressed: tick == 1 || tick == 24, milliseconds: tick * 110),
                       arrived: clock.time)
         if tick == 2 { #expect(visible?.armed == true) }
     }

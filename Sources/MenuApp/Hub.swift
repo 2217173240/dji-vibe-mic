@@ -14,14 +14,18 @@ extension TapAction {
         case .undo: localized("撤销")
         }
     }
-    var label: String {
-        switch self {
-        case .dictate: localized("第一拍")
-        case .send: localized("第三拍")
-        case .undo: localized("第二拍")
+}
+
+extension BeatOrder {
+    var title: String { actions.map(\.name).joined(separator: " → ") }
+
+    func label(_ action: TapAction) -> String {
+        switch actions.firstIndex(of: action) {
+        case 0: localized("第一拍")
+        case 1: localized("第二拍")
+        default: localized("第三拍")
         }
     }
-
 }
 
 @Observable
@@ -75,6 +79,15 @@ final class Hub {
     @ObservationIgnored var displayBeat: (Beat?) -> Void = { _ in }
     var beatTint: BeatTint {
         didSet { defaults.set(beatTint.rgb, forKey: "beatTint") }
+    }
+    var order: BeatOrder {
+        didSet {
+            guard order != oldValue else { return }
+            cancelCalibration()
+            result = nil
+            input.setOrder(order)
+            defaults.set(order.stored, forKey: "beatOrder")
+        }
     }
     var pace: Pace {
         didSet {
@@ -163,7 +176,7 @@ final class Hub {
         cancelCalibration()
         input.reset(pace, changedDevice: true)
         result = nil
-        calibration = Calibration(pace: pace) { [weak settingsWindow] in
+        calibration = Calibration(pace: pace, order: order) { [weak settingsWindow] in
             guard let window = settingsWindow else { return false }
             return window.isKeyWindow && window.isVisible && !window.isMiniaturized
                 && window.occlusionState.contains(.visible)
@@ -298,6 +311,14 @@ final class Hub {
     init(defaults: UserDefaults = .standard, input: Interaction = Interaction()) {
         self.input = input
         self.defaults = defaults
+        // Upgrades must never silently exchange Undo and Send. Persist the
+        // initial choice before other settings make a fresh install look old.
+        let existing = ["beatCalibrationSalt", "lastPane", "pace", "paused", "link", "shortcuts", "releaseLastAttempt"]
+            .contains { defaults.object(forKey: $0) != nil }
+        let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
+        order = initial
+        defaults.set(initial.stored, forKey: "beatOrder")
+        input.setOrder(initial)
         update = SoftwareUpdate(defaults: defaults)
         section = Section(rawValue: defaults.string(forKey: "lastPane") ?? "") ?? .device
         preference = Preference(rawValue: defaults.string(forKey: "link") ?? "") ?? .automatic
@@ -896,7 +917,7 @@ final class Hub {
             setControlLink(.bluetooth, transmitter: "preview")
             final class Clock { var value = 0 }
             let clock = Clock()
-            let session = Calibration(pace: pace, now: { clock.value }, windowVisible: { true })
+            let session = Calibration(pace: pace, order: order, now: { clock.value }, windowVisible: { true })
             let wake = uptimeMS() - 530
             for index in -16...3 {
                 clock.value = wake + index * Clicks.reportMS

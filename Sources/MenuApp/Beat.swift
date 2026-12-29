@@ -82,7 +82,7 @@ struct BeatDial: View {
         let outline = increased || subtle || beat.selection != nil
             ? ink.opacity(increased ? 0.90 : 0.62) : tint.color
         HStack(spacing: -2) {
-            ForEach(TapAction.sequence, id: \.self) { action in
+            ForEach(beat.timing.order.actions, id: \.self) { action in
                 let highlighted = action == active
                 let icon = Image(systemName: action.symbol)
                     .font(.system(size: 12, weight: .semibold))
@@ -128,7 +128,7 @@ struct BeatAnimation: View {
             BeatDial(beat: beat, time: uptimeMS(), tint: tint)
         } else if reduced {
             let now = uptimeMS()
-            let edges = TapAction.sequence.flatMap { action in
+            let edges = beat.timing.order.actions.flatMap { action in
                 let range = beat.timing.window(action)
                 return [beat.start + range.lowerBound, beat.start + range.upperBound]
             }

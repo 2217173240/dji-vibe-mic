@@ -65,8 +65,8 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
         tap(&clicks, elapsed)
         let expected: TapAction? = switch elapsed {
         case 550..<1050: .dictate
-        case 1200..<1700: .undo
-        case 1850..<2350: .send
+        case 1200..<1700: .send
+        case 1850..<2350: .undo
         default: nil
         }
         #expect(clicks.selection == expected)
@@ -103,7 +103,7 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
 
 @Test func sampledChoiceNearCenterSurvivesEveryReportPhase() {
     for pace in Pace.allCases {
-        for action in TapAction.sequence {
+        for action in BeatOrder.standard.actions {
             let gap = pace.window(action).lowerBound + pace.slot / 2
             for phase in 0..<Clicks.reportMS {
                 let second = 1 + (gap + phase) / Clicks.reportMS

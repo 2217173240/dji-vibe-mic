@@ -25,7 +25,7 @@ import RemoteCore
         control.receive(.button(pressed: false, milliseconds: index * 110), arrived: uptimeMS())
         try await Task.sleep(for: .milliseconds(index == 1 ? 1400 : 250))
     }
-    #expect(fired == [.undo])
+    #expect(fired == [.send])
 }
 
 @MainActor @Test func usbCancelDuringSendConfirmation() async throws {
@@ -34,7 +34,7 @@ import RemoteCore
     control.onResult = { _, _ in fired = true }
     control.usb(true, at: uptimeMS())
     control.usb(false, at: uptimeMS())
-    try await Task.sleep(for: .milliseconds(2030))
+    try await Task.sleep(for: .milliseconds(1450))
     control.usb(true, at: uptimeMS())
     control.usb(false, at: uptimeMS())
     #expect(control.isPending)

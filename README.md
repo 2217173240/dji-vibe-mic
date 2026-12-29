@@ -21,15 +21,17 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 **How to press** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel.
 
-| Button | Shortcut | Action |
+| Default beat | Shortcut | Action |
 | --- | --- | --- |
 | Beat 1 | ⌃⌥D | Start or stop dictation. |
-| Beat 2 | ⌘Z | Undo the editor’s last operation. |
-| Beat 3 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
+| Beat 2 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
+| Beat 3 | ⌘Z | Undo the editor’s last operation. |
+
+The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts → Beat order**. Upgrading keeps your current order. Shortcuts stay with their actions.
 
 **Why drop rapid clicks?** The first-generation DJI Mic Mini firmware can interpret two quick presses of the pairing button as a command to switch to receiver mode. [DJI documents this with a blinking blue LED](https://repair.dji.com/help/content?customId=01700007737&spaceId=17&re=CN&lang=zh-CN&documentType=&paperDocType=ARTICLE). We also saw a Mac with a steady blue connection disconnect and the LED blink green. The Mac cannot intercept this firmware action. Press once, wait for the highlight, then press again. If the LED blinks green, stop and [reconnect](#setup).
 
-**Why calibrate?** You might press during Dictate but the Bluetooth report can reach your Mac during Undo. Timing varies with the transmitter and the way you press. Calibration estimates that offset from your own selections and applies it in both Practice and everyday use. It cannot change the firmware’s behavior.
+**Why calibrate?** You might press during Dictate but the Bluetooth report can reach your Mac on the next beat. Timing varies with the transmitter and the way you press. Calibration estimates that offset from your own selections and applies it in both Practice and everyday use. It cannot change the firmware’s behavior.
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
@@ -94,7 +96,7 @@ Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Co
 1. Under **General → Microphone**, select **dji-vibe-mic (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
 
-In dji-vibe-mic, check that **Shortcuts → Beat 1 · Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
+In dji-vibe-mic, check that **Shortcuts → Dictate** also shows **⌃⌥D**. If you change it, update both settings. Press Esc to cancel shortcut recording. Register the shortcut in just one dictation client.
 
 **Troubleshooting for users and agents.** Start with **Test Dictation**. If necessary, compare with the keyboard test below. No dictation bar? Check the single-tap shortcut and conflicts. No audio? Check the selected mic, microphone permission and virtual input status. If only the physical button fails, check calibration, exit Practice and verify Accessibility access. Use a blank document to avoid submitting a real message.
 
