@@ -75,10 +75,10 @@ struct Focus {
     // Counts and elapsed time only. No key codes or mouse coordinates.
     // This also catches edits inside one shared accessibility element.
     private let inputStamp: [UInt32]
-    nonisolated private static let interactions: [CGEventType] = [
+    private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
-    nonisolated static func activity() -> [UInt32] {
+    private static func activity() -> [UInt32] {
         interactions.map {
             CGEventSource.counterForEventType(.combinedSessionState, eventType: $0)
         }

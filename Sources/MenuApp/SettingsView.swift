@@ -19,7 +19,7 @@ extension Hub {
                 // A paused connection has no status footer. USB-only replaces
                 // the Bluetooth row instead of adding a second connection.
                 (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
-                    + (showTransmitterPicker ? 42 : 0)
+                    + (showTransmitterPicker ? 42 : 0) - (showsShortcutAccess ? 0 : 42)
             case .shortcuts: 464
             case .practice: 424
             }
@@ -132,12 +132,15 @@ private struct Devices: View {
                         }
                     }
                 }
-                LabeledContent("辅助功能") {
-                    if hub.accessibility {
-                        Granted()
-                    } else {
-                        Button("允许访问…") { hub.grantAccessibility() }
-                            .accessibilityLabel("允许辅助功能访问")
+                if hub.showsShortcutAccess {
+                    LabeledContent("辅助功能") {
+                        if hub.accessibility {
+                            Granted()
+                        } else {
+                            Button("允许访问…") { hub.grantAccessibility() }
+                                .accessibilityLabel("允许辅助功能访问")
+                                .disabled(hub.showingGuide)
+                        }
                     }
                 }
             } footer: {
@@ -163,7 +166,7 @@ private struct Devices: View {
                             .accessibilityLabel("配置 Codex")
                             .accessibilityHint(hub.codexHint(spoken: true))
                             .help(hub.codexHint())
-                            .disabled(hub.openingCodex || hub.update.installing)
+                            .disabled(hub.showingGuide || hub.update.installing)
                         } else {
                             Button("重新检查") { hub.refresh(force: true) }
                             if hub.audio.component != .unloaded && hub.audio.component != .stale {
@@ -186,11 +189,6 @@ private struct Devices: View {
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {
                     Text("更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。")
-                } else if hub.codexUnavailable && hub.audio.inputReady {
-                    HStack {
-                        Text("无法打开 ChatGPT 设置。")
-                        Link("查看配置指南", destination: ProjectLinks.codex)
-                    }
                 } else {
                     Text(hub.audioHint).fixedSize(horizontal: false, vertical: true)
                 }

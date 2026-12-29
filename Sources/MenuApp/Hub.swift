@@ -36,9 +36,9 @@ final class Hub {
     @ObservationIgnored private var lockTokens: [NSObjectProtocol] = []
     @ObservationIgnored private var lifecycleActive = false
     @ObservationIgnored private var promptedForAccessibility = false
-    private var codexTask: Task<Void, Never>?
-    private(set) var codexUnavailable = false
-    var openingCodex: Bool { codexTask != nil }
+    private var guide: CodexSetup?
+    var showingGuide: Bool { guide != nil }
+    var showsShortcutAccess: Bool { link != nil && !paused && !suspended }
     let update: SoftwareUpdate
     private(set) var reconnects = 0
     private(set) var audioFailures = 0
@@ -109,6 +109,7 @@ final class Hub {
             result = nil
             previewLevel = 0
             writer.showMeter(practicing)
+            if oldValue && !practicing { refreshShortcutAccess() }
         }
     }
     var taps = 0
@@ -256,36 +257,30 @@ final class Hub {
         if audio.virtualRunning && stream == nil {
             return String(localized: "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
         }
-        if !ready { return codexHint() }
         return String(localized: "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
     }
 
     func configureCodex() {
-        guard section == .device, audio.inputReady, !suspended, !openingCodex, !update.installing else { return }
+        guard section == .device, audio.inputReady, !suspended, !showingGuide, !update.installing else { return }
         input.cancel()
-        codexUnavailable = false
-        codexTask = Task { [weak self] in
+        let window = CodexSetup(shortcut: bindings[.dictate]) { [weak self] in
             guard let self else { return }
-            defer {
-                self.input.cancel()
-                self.codexTask = nil
-            }
-            guard !Task.isCancelled else { return }
-            let opened = await CodexSetup.open()
-            if !Task.isCancelled { self.codexUnavailable = !opened }
+            self.guide = nil
+            // Discard any button sequence that started while configuring.
+            self.input.reset(self.pace, changedDevice: true)
+            self.refreshShortcutAccess()
         }
+        guide = window
+        window.show()
     }
 
-    func cancelSetup() {
-        codexTask?.cancel()
-        codexUnavailable = false
-    }
+    func cancelSetup() { guide?.close() }
 
     func prepareControls() {
         input.reset(pace)
         input.canSend = { [weak self] in
             guard let self else { return false }
-            return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.openingCodex
+            return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
         }
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
@@ -310,7 +305,7 @@ final class Hub {
         update.safeToReplace = { [weak self] in
             guard let self else { return false }
             return !self.suspended && !self.input.isPending && self.editing == nil && self.stream == nil
-                && !self.openingCodex
+                && !self.showingGuide
         }
         update.start(paused: paused)
         bluetooth.changed = { [weak self] in
@@ -351,9 +346,10 @@ final class Hub {
         }
         listen(NSWorkspace.didActivateApplicationNotification) { hub in
             hub.input.cancel()
-            if hub.openingCodex && NSWorkspace.shared.frontmostApplication?.bundleIdentifier != CodexSetup.bundleID {
-                hub.cancelSetup()
-            }
+            guard hub.showingGuide, let front = NSWorkspace.shared.frontmostApplication,
+                front.processIdentifier != getpid(), front.bundleIdentifier != CodexSetup.bundleID
+            else { return }
+            hub.cancelSetup()
         }
         // Locking the console need not put a display to sleep. These
         // notifications complement the workspace sleep and session events.
@@ -393,6 +389,8 @@ final class Hub {
                 if !hub.suspended { hub.refresh() }
             }
         }
+        // A background upgrade can relaunch us after the sleep event.
+        if CGDisplayIsAsleep(CGMainDisplayID()) != 0 { suspensions.insert(.displays) }
         refresh()
     }
 
@@ -441,8 +439,8 @@ final class Hub {
     }
 
     private func stopDevices() {
-        cancelSetup()
         closingDevices = true
+        cancelSetup()
         refreshing = true
         routes.stop()
         input.reset(pace)
@@ -467,8 +465,6 @@ final class Hub {
         refreshing = true
         lastInventory = uptimeMS()
         routes.update(observeChanges: monitoring, force: force)
-        let trusted = Focus.allowed
-        if accessibility != trusted { input.cancel(); accessibility = trusted }
         bluetoothAccess = Bluetooth.allowed
         usbAccess = USB.allowed
         usbAttached = USB.attached
@@ -487,10 +483,10 @@ final class Hub {
             }
         }
         refreshing = false
-        sync()
+        sync(refreshAccess: true)
     }
 
-    private func sync() {
+    private func sync(refreshAccess: Bool = false) {
         guard !refreshing else { return }
         if !routes.state.inputReady { cancelSetup() }
         if (radioState != .retrying && bluetooth.state == .retrying)
@@ -514,11 +510,25 @@ final class Hub {
         let usbLive = usbState == .live
         let btLive = radioState == .live && !audio.hfpRunning && (!usbLive || audio.inputReady)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
-        if link != next {
+        let changed = link != next
+        if changed {
             input.reset(pace, changedDevice: true)
             link = next
         }
+        if changed || refreshAccess || !showsShortcutAccess { refreshShortcutAccess() }
         updateStream()
+    }
+
+    // A physical link can become ready during practice or setup. Defer
+    // even the non-prompting check until shortcuts can be used again.
+    private func refreshShortcutAccess() {
+        guard showsShortcutAccess else {
+            if accessibility { accessibility = false }
+            return
+        }
+        guard !showingGuide, !practicing, !closingDevices else { return }
+        let trusted = Focus.allowed
+        if accessibility != trusted { input.cancel(); accessibility = trusted }
     }
 
     private func updateStream() {
@@ -610,6 +620,7 @@ final class Hub {
     }
 
     func grantAccessibility() {
+        guard showsShortcutAccess, !accessibility, !showingGuide, !practicing else { return }
         if promptedForAccessibility {
             settings("com.apple.preference.security?Privacy_Accessibility")
         } else {
@@ -639,7 +650,8 @@ final class Hub {
 
     var diagnosticSummary: String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        let permissions = [accessibility, bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
+        let shortcutAccess = showsShortcutAccess ? (accessibility ? "yes" : "no") : "inactive"
+        let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
             "Link \(paused ? "paused" : (link?.rawValue ?? "offline"))",

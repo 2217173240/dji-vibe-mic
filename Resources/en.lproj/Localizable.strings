@@ -42,6 +42,16 @@
 "在「语音」中选择「%@」，将全局听写的「单击快捷键」设为 %@。" = "In Voice, use “%@”. Set Global dictation → Single-tap shortcut to %@.";
 "无法打开 ChatGPT 设置。" = "Couldn’t open ChatGPT settings.";
 "查看配置指南" = "View Setup Guide";
+"在设置侧栏中选择「语音」" = "Choose Voice in the Settings sidebar";
+"在「常规」中选择麦克风" = "Choose the microphone under General";
+"麦克风" = "Microphone";
+"在「听写」中设置单击快捷键" = "Set the single-tap shortcut under Dictation";
+"全局听写" = "Global dictation";
+"单击快捷键" = "Single-tap shortcut";
+"当前听写快捷键" = "Your dictation shortcut";
+"返回步骤" = "Back to Steps";
+"查看截图" = "View Screenshots";
+"完成" = "Done";
 "重新检查" = "Check Again";
 "修复说明" = "Repair Guide";
 "USB 音频转接" = "USB Audio";

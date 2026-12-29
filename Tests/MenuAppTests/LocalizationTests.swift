@@ -30,6 +30,8 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         let prompts = try table(language, name: "InfoPlist")
         #expect(Set(prompts.keys) == Set(usage.keys))
         #expect(prompts.values.allSatisfy { !$0.isEmpty })
+        let shortcutAccess = try #require(prompts["NSAccessibilityUsageDescription"])
+        #expect(!shortcutAccess.contains("Codex") && !shortcutAccess.contains("ChatGPT"))
         if language == "en" { #expect(prompts == usage) }
     }
 }
@@ -54,6 +56,8 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         if language != "zh-Hans" { #expect(Set(titles).isDisjoint(with: tabs)) }
         for key in [
             "检查更新", "更新", "重试", "待机", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue,
+            "在设置侧栏中选择「语音」", "在「常规」中选择麦克风", "麦克风", "在「听写」中设置单击快捷键", "全局听写",
+            "单击快捷键", "当前听写快捷键", "返回步骤", "查看截图", "完成",
             "配置 Codex", "无法打开 ChatGPT 设置。", "查看配置指南", "在「语音」中选择「%@」，将全局听写的「单击快捷键」设为 %@。",
         ] {
             #expect(strings[key] != nil, "\(language): \(key)")

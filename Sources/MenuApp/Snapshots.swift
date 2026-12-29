@@ -83,6 +83,15 @@
                     window.contentView = nil
                     window.close()
                 }
+                let setup = CodexSetup(shortcut: hub.bindings[.dictate], onClose: {})
+                let panel = setup.preview(examples: false)
+                panel.setFrameOrigin(NSPoint(x: -3000, y: -3000))
+                panel.ignoresMouseEvents = true
+                panel.orderBack(nil)
+                try await Task.sleep(for: .milliseconds(300))
+                let guide = folder.appendingPathComponent(dark ? "Guide-dark.png" : "Guide.png")
+                try await export(panel, to: guide)
+                setup.close()
             }
         }
 

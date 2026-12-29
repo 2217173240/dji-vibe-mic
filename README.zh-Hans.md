@@ -53,12 +53,16 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 1. 如果「设备」页显示「启动监听」，点一下即可。先取出一枚发射器，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
 2. 打开「试按」，完全松开后再按下一次，每次约间隔 0.3 秒。试按只显示结果，不发送快捷键。没有设备时也可点按三维麦克风，观察侧键和下方卡片的反馈。
-3. 结束「试按」，给 dji-vibe-mic 授予「辅助功能」权限，收起菜单。确认「设备」中的「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
+3. 结束「试按」。发射器或接收器连上后，「设备」页才会显示「辅助功能」。需要用实体键发送快捷键时再授权。收起菜单，确认「听写麦克风」显示「待机」。找不到设备时，参见[修复听写麦克风](#repair)。
 
 <a id="codex"></a>
 ### 配置 Codex
 
-在 dji-vibe-mic 里点击 **设备 → 配置 Codex ↗**，打开[新版 ChatGPT 桌面端](https://help.openai.com/zh-hans-cn/articles/20001276-moving-to-the-new-chatgpt-desktop-app)的设置。若未直接进入「语音」，请在侧栏选择 **语音**。以下两项由你手动设置。
+点击 **设备 → 配置 Codex ↗**，[新版 ChatGPT 桌面端](https://help.openai.com/zh-hans-cn/articles/20001276-moving-to-the-new-chatgpt-desktop-app)会打开设置首页，旁边会弹出可拖动的图文指引。请在侧栏手动选择 **语音**，再按下方两步设置。点击「查看截图」可离线对照原图。
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Guide-dark.png"><img src="Docs/Screenshots/Guide.png" width="380" alt="配置指引中的听写麦克风与单击快捷键"></picture>
+</p>
 
 1. 在 **常规 → 麦克风** 中选择 **听写麦克风 (Virtual)**。这项设置同时用于 ChatGPT 听写和语音聊天。保持 macOS 默认输入和输出不变。
 2. 找到 **听写 → 全局听写 → 单击快捷键**，点击这一行右侧的按钮，录入 **⌃⌥D**（Control + Option + D）。轻按一次开始，再按一次停止。上方的「ChatGPT 语音输入」和按住说话的快捷键都可以保持原样。
@@ -90,13 +94,13 @@ brew install --cask misakago/tap/dji-vibe-mic
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="点按三维发射器后高亮三击撤销"></picture></td>
 </tr></table>
 
-截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、授权前的设备页和屏幕试按。短片中的连接状态、实体按键动作和 Codex 文稿仅用于演示。
+截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、未连接时的设备页和屏幕试按。短片中的连接状态、实体按键动作和 Codex 文稿仅用于演示。
 
 ## 音频和隐私
 
 - 蓝牙优先。只要监听开启，连接后就解析配对键状态。只有客户端实际读取虚拟麦克风时才解码或转接音频。最后一位客户端释放后停止声音处理。暂停期间保持静音。
 - 蓝牙中断时，若可用且已获授权，自动回退到匹配的 DJI USB 接收器，恢复后优先用蓝牙。两者都不可用时保持静音。发射器和接收器需要已经对频，软件不能替硬件切换配对。
-- 蓝牙直连需要蓝牙权限，发送快捷键需要辅助功能。只有点击「配置 Codex」时，应用才会用已有权限尝试打开「语音」页，不会代你修改设置。只有 USB 按键需要输入监控，只有 USB 音频转接需要本应用的麦克风权限。听写客户端的麦克风权限由 macOS 管理。
+- 蓝牙直连需要蓝牙权限。试按和配置 Codex 都不需要辅助功能权限，图文指引不会读取或点击 ChatGPT 控件。用实体键发送快捷键时，应用通过辅助功能确认焦点并发送按键。只有 USB 按键需要输入监控，只有 USB 音频转接需要本应用的麦克风权限。听写客户端的麦克风权限由 macOS 管理。
 - 不主动切换系统默认输入、输出或提示音设备，不启用内置麦克风兜底。虚拟输入可被任何获得权限的音频客户端读取。设备运行状态无法区分具体客户端或听写意图。
 - 本应用不保存或上传音频，不读输入框、剪贴板内容或系统键盘输入。听写客户端自行处理音频，识别结果由它写入当前应用。除检查和安装更新外，本应用不主动联网。右键「软件更新」可将匿名诊断摘要复制到本机剪贴板，不会自动发送。
 

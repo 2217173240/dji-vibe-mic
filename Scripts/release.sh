@@ -36,7 +36,7 @@ for guide in "${guides[@]}"; do
     if [[ "$guide" != README.zh-Hans.md ]]; then
         [[ "$(film_url "$guide")" == "$english" ]] || { echo "Stale video in $guide" >&2; exit 1; }
     fi
-    for image in "$folder"/{Menu,Device,Shortcuts,Practice}{,-dark}.png Docs/Screenshots/Codex/{Microphone,SingleTap}.png; do
+    for image in "$folder"/{Menu,Device,Shortcuts,Practice,Guide}{,-dark}.png Docs/Screenshots/Codex/{Microphone,SingleTap}.png; do
         if [[ ! -s "$image" ]] || ! grep -Fq "\"$image\"" "$guide"; then
             echo "Missing $image in $guide" >&2
             exit 1

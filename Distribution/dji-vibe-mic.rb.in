@@ -38,7 +38,7 @@ cask "dji-vibe-mic" do
   ]
 
   caveats <<~EOS
-    In Device, click Set Up Codex. Leave system audio defaults unchanged.
+    In Device, click Set Up Codex for a visual guide. Leave system audio defaults unchanged.
     If Dictation Mic shows "Not loaded", restart your Mac when convenient.
   EOS
 end
