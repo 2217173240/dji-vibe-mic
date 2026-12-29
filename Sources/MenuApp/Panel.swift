@@ -77,9 +77,43 @@ struct Panel: View {
         .background(PanelWindow(hub: hub))
         .onAppear {
             hub.menuChanged()
+            // SwiftUI may attach the window after the first onAppear. Sample
+            // once, before the pointer can move down into the panel.
+            let point = NSEvent.mouseLocation
+            DispatchQueue.main.async { [weak hub] in
+                guard let window = hub?.menuWindow, window.isVisible else { return }
+                MenuPlacement.realignIfDetached(window, at: point)
+            }
             hub.refresh()
         }
         .onDisappear { hub.menuChanged() }
+    }
+}
+
+enum MenuPlacement {
+    static func realignIfDetached(_ panel: NSWindow, at point: CGPoint) {
+        // Only our own active status button qualifies. Ignore placeholder
+        // windows on other displays and leave unknown layouts to SwiftUI.
+        for item in NSApp.windows where item.level == .statusBar && item.isVisible && item.frame.contains(point) {
+            guard let root = item.contentView, let screen = item.screen, panel.screen == screen,
+                root.hitTest(CGPoint(x: root.frame.midX, y: root.frame.midY)) is NSStatusBarButton,
+                let origin = correction(panel: panel.frame, button: item.frame, screen: screen.frame)
+            else { continue }
+            panel.setFrameOrigin(origin)
+            return
+        }
+    }
+
+    static func correction(panel: CGRect, button: CGRect, screen: CGRect) -> CGPoint? {
+        // Preserve native alignment, including centered and edge-clamped
+        // menus. Only repair a complete horizontal miss just below the bar.
+        guard !panel.isEmpty, !button.isEmpty, screen.contains(panel),
+            abs(button.maxY - screen.maxY) <= 2, abs(panel.maxY - button.minY) <= 8,
+            panel.maxX < button.minX || panel.minX > button.maxX
+        else { return nil }
+        let x = button.minX + panel.width <= screen.maxX ? button.minX : button.maxX - panel.width
+        guard x >= screen.minX, x + panel.width <= screen.maxX else { return nil }
+        return CGPoint(x: x, y: panel.minY)
     }
 }
 

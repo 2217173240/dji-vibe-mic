@@ -5,11 +5,17 @@ struct UpdateRow: View {
     private var update: SoftwareUpdate { hub.update }
 
     var body: some View {
-        LabeledContent("软件更新") {
+        // Grouped LabeledContent can compress the middle status and
+        // leave a gap after Update or Retry. Give slack to the spacer.
+        HStack(spacing: 0) {
+            Text("软件更新").fixedSize()
+            Spacer(minLength: 8)
             HStack(spacing: 9) {
                 if !update.installing {
                     Link(update.releaseVersion.description, destination: ProjectLinks.notes(update.releaseVersion))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                        .layoutPriority(-1)
                         .accessibilityLabel(String(localized: "版本 \(update.releaseVersion.description)，查看发行说明"))
                         .help("查看发行说明")
                 }
