@@ -44,6 +44,8 @@
 brew install --cask misakago/tap/dji-vibe-mic
 ```
 
+如果 Homebrew 询问是否信任此 Cask，请先核对名称为 `misakago/tap/dji-vibe-mic` 再确认。
+
 **新 Mac 只需安装 Apple [命令行工具](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)，无需完整 Xcode。** 如果缺少工具，运行 `xcode-select --install`，按系统提示安装完成后再执行上面的命令。若工具过旧，可在「系统设置 → 通用 → 软件更新」中更新。构建需要 Swift 6.2 或更高版本和 macOS 26 或更新的 SDK。
 
 [Homebrew Tap](https://github.com/Misakago/homebrew-tap) 校验对应 Git 标签的源码 SHA256，以普通用户身份在本机编译和签名，安装以下两项。

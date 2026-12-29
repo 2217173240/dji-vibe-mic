@@ -44,6 +44,8 @@ Apple Silicon을 탑재한 Mac, macOS 26 이상, 표준 경로에 설치된 [Hom
 brew install --cask misakago/tap/dji-vibe-mic
 ```
 
+Homebrew에서 Cask를 신뢰할지 물으면 이름이 `misakago/tap/dji-vibe-mic`인지 확인한 뒤 승인하세요.
+
 **새 Mac에서는 Apple [명령줄 도구](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)만으로 빌드할 수 있습니다.** Xcode 전체를 설치할 필요는 없습니다. 도구가 없다면 `xcode-select --install`을 실행하고 설치가 끝난 후 위 명령을 실행하세요. 버전이 오래된 경우 ‘시스템 설정 → 일반 → 소프트웨어 업데이트’에서 업데이트하세요. Swift 6.2 이상과 macOS 26 이상의 SDK가 필요합니다.
 
 [Tap](https://github.com/Misakago/homebrew-tap)이 해당 태그의 소스 아카이브를 SHA256으로 확인한 다음 일반 사용자 권한으로 두 구성 요소를 로컬에서 빌드하고 서명합니다.

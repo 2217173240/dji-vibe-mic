@@ -44,6 +44,8 @@ Use an Apple silicon Mac running macOS 26 or later and [Homebrew](https://brew.s
 brew install --cask misakago/tap/dji-vibe-mic
 ```
 
+If Homebrew asks whether to trust the cask, check that it names `misakago/tap/dji-vibe-mic` before confirming.
+
 **New Mac?** Apple’s [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) are enough. Full Xcode is optional. If the tools are missing, run `xcode-select --install`, finish the Apple installer, then run the Homebrew command. If your tools are too old, update them in **System Settings → General → Software Update**. The build needs Swift 6.2+ and the macOS 26 SDK or later.
 
 The [tap](https://github.com/Misakago/homebrew-tap) verifies the SHA256 digest of the tagged source, then builds and signs both components locally as your user.

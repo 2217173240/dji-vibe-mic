@@ -42,6 +42,16 @@ macOS 应用和音频驱动都在本机测试。主仓库没有 GitHub Actions �
 
 维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。运行 `./Scripts/selector.sh` 可用原生 BeatDial 与真实节拍时间表生成四语深浅色 GIF，需本机安装 FFmpeg，仅文档生成时使用。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
 
+## 提交签名
+
+主仓库和 Homebrew Tap 的新提交都必须在 GitHub 显示 **Verified**。使用 GitHub 网页签名或 `createCommitOnBranch` 创建提交。使用本地签名时，先确认提交者邮箱已在 GitHub 验证，且与签名身份匹配。不要为匹配密钥而公开私人邮箱。
+
+提交后在对应仓库核对 GitHub 返回的签名状态。只有 `verified` 为 `true` 且 `reason` 为 `valid` 才能继续发布。若本地验签成功但 GitHub 报 `bad_email`，参见 [GitHub 的邮箱匹配规则](https://docs.github.com/en/authentication/troubleshooting-commit-signature-verification/using-a-verified-email-address-in-your-gpg-key)。不要改写已发布的提交或标签。
+
+```sh
+gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)" --jq '.commit.verification | {verified, reason}'
+```
+
 ## 发布顺序
 
 1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交后在本机运行 `./Scripts/verify.sh --full`。
