@@ -30,6 +30,9 @@ public struct Clicks: Sendable {
         interval = sampled ? pace.reportWindow : pace.rawValue
     }
 
+    /// A rejected gesture can still be in its quiet interval with no deadline.
+    public func isBlocked(at time: Int) -> Bool { time <= blockedUntil }
+
     /// An interruption may amputate the first press of a triple. Require a
     /// complete quiet interval so its last two presses cannot become Return.
     public mutating func interrupt(at now: Int) {
@@ -50,7 +53,7 @@ public struct Clicks: Sendable {
     public mutating func update(pressed: Bool, at now: Int) {
         guard now >= lastTime else { interrupt(at: lastTime); return }
         lastTime = now
-        if now <= blockedUntil {
+        if isBlocked(at: now) {
             if pressed { interrupt(at: now) }
             return
         }
@@ -128,6 +131,9 @@ public struct RadioClicks: Sendable {
     public init(pace: Pace = .normal) {
         clicks = Clicks(pace: pace, sampled: true)
     }
+
+    // Only device reports can establish quiet on the sampled path.
+    public var isBlocked: Bool { clicks.isBlocked(at: lastTime) }
 
     public mutating func interrupt() {
         clicks.interrupt(at: lastTime)

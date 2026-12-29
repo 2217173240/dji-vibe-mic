@@ -241,3 +241,22 @@ func changingPaceDuringAnInterruptedTripleCannotSend(before: Pace, after: Pace) 
         }
     }
 }
+
+/// A missing report or adjacent highs interrupt the recognizer internally.
+/// By the time settings rebuild it there is no deadline left to cancel.
+@MainActor @Test(arguments: Pace.allCases, Pace.allCases)
+func resetPreservesRadioRejection(before: Pace, after: Pace) {
+    for lost in [false, true] {
+        let replay = Replay(before)
+        replay.idle(10)
+        replay.report(true)
+        if lost { replay.gap() } else { replay.report(true) }
+        replay.changePace(after, during: .pace)
+        replay.idle(1)
+        replay.taps(2)
+        #expect(replay.actions.isEmpty)
+        #expect(replay.checks == 1)
+        replay.taps(1)
+        #expect(replay.actions == [.dictate])
+    }
+}

@@ -38,8 +38,12 @@ final class Interaction {
         // Wait out one quiet interval before arming a physical source.
         // A cancel followed by a slower preset must also extend the guard.
         // A faster preset cannot release the tail of a slower gesture.
-        if changedDevice || isPending || (warmup != nil && self.pace != pace) {
-            quarantine(at: now(), pace: pace)
+        // Gaps, ambiguous levels and HID bounce clear the deadline before
+        // reset. Rebuilding must not discard their remaining quiet interval.
+        let time = now()
+        let rejected = radio.isBlocked || (lastSource == .usb && timed.isBlocked(at: time))
+        if changedDevice || isPending || rejected || (warmup != nil && self.pace != pace) {
+            quarantine(at: time, pace: pace)
         }
         self.pace = pace
         pending?.cancel()
