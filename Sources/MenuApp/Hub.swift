@@ -36,6 +36,9 @@ final class Hub {
     @ObservationIgnored private var lockTokens: [NSObjectProtocol] = []
     @ObservationIgnored private var lifecycleActive = false
     @ObservationIgnored private var promptedForAccessibility = false
+    private var codexTask: Task<Void, Never>?
+    private(set) var codexUnavailable = false
+    var openingCodex: Bool { codexTask != nil }
     let update: SoftwareUpdate
     private(set) var reconnects = 0
     private(set) var audioFailures = 0
@@ -117,6 +120,7 @@ final class Hub {
     var section: Section {
         didSet {
             guard section != oldValue else { return }
+            cancelSetup()
             defaults.set(section.rawValue, forKey: "lastPane")
             editing = nil
             shortcutIssue = nil
@@ -192,6 +196,12 @@ final class Hub {
     // The HAL device has one system-wide name, independent of app language.
     var deviceNameHint: String { String(localized: "系统设备名称：\(VM_DEVICE_NAME)") }
 
+    func codexHint(spoken: Bool = false) -> String {
+        let shortcut = bindings[.dictate]
+        let keys = spoken ? shortcut.spoken : shortcut.keycaps.joined()
+        return String(localized: "在「语音」中选择「\(VM_DEVICE_NAME)」，将全局听写的「单击快捷键」设为 \(keys)。")
+    }
+
     var streamLabel: String {
         if !audio.inputReady { return NSLocalizedString(audio.component.rawValue, comment: "Audio component status") }
         guard audio.virtualRunning else { return String(localized: "待机") }
@@ -246,15 +256,36 @@ final class Hub {
         if audio.virtualRunning && stream == nil {
             return String(localized: "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。")
         }
-        if !ready { return String(localized: "只在听写应用中选择「\(VM_DEVICE_NAME)」，保持系统默认设备不变。") }
+        if !ready { return codexHint() }
         return String(localized: "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。")
+    }
+
+    func configureCodex() {
+        guard section == .device, audio.inputReady, !suspended, !openingCodex, !update.installing else { return }
+        input.cancel()
+        codexUnavailable = false
+        codexTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.input.cancel()
+                self.codexTask = nil
+            }
+            guard !Task.isCancelled else { return }
+            let opened = await CodexSetup.open()
+            if !Task.isCancelled { self.codexUnavailable = !opened }
+        }
+    }
+
+    func cancelSetup() {
+        codexTask?.cancel()
+        codexUnavailable = false
     }
 
     func prepareControls() {
         input.reset(pace)
         input.canSend = { [weak self] in
             guard let self else { return false }
-            return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.suspended
+            return self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.openingCodex
         }
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
@@ -279,6 +310,7 @@ final class Hub {
         update.safeToReplace = { [weak self] in
             guard let self else { return false }
             return !self.suspended && !self.input.isPending && self.editing == nil && self.stream == nil
+                && !self.openingCodex
         }
         update.start(paused: paused)
         bluetooth.changed = { [weak self] in
@@ -317,7 +349,12 @@ final class Hub {
             }
             observers.append(token)
         }
-        listen(NSWorkspace.didActivateApplicationNotification) { $0.input.cancel() }
+        listen(NSWorkspace.didActivateApplicationNotification) { hub in
+            hub.input.cancel()
+            if hub.openingCodex && NSWorkspace.shared.frontmostApplication?.bundleIdentifier != CodexSetup.bundleID {
+                hub.cancelSetup()
+            }
+        }
         // Locking the console need not put a display to sleep. These
         // notifications complement the workspace sleep and session events.
         for locked in [true, false] {
@@ -404,6 +441,7 @@ final class Hub {
     }
 
     private func stopDevices() {
+        cancelSetup()
         closingDevices = true
         refreshing = true
         routes.stop()
@@ -454,6 +492,7 @@ final class Hub {
 
     private func sync() {
         guard !refreshing else { return }
+        if !routes.state.inputReady { cancelSetup() }
         if (radioState != .retrying && bluetooth.state == .retrying)
             || (usbState != .busy && usb.state == .busy)
         {

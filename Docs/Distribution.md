@@ -4,10 +4,14 @@
 
 同一份源代码经 [Homebrew Cask](https://docs.brew.sh/Cask-Cookbook) 编译，终端和应用内都由 Homebrew 管理安装收据。这里需要实际写入「应用程序」和系统 HAL 目录、保留旧版本直至构建通过，并区分显式移除和升级。普通 Formula 的版本目录不适合作为这两处固定路径的所有者。
 
-- [Cask 模板](../Distribution/dji-vibe-mic.rb.in) 校验 GitHub 标签归档的 SHA256。结构化预处理步骤在 Homebrew 的沙箱内运行本机构建。SwiftPM 在该步骤关闭嵌套沙箱，编解码库已随源代码提供。不访问网络下载脚本，不更改 Gatekeeper。
+- [Cask 模板](../Distribution/dji-vibe-mic.rb.in) 校验 GitHub 标签归档的 SHA256。编解码库随源码提供，构建在 Homebrew 的无网络沙箱内完成，不更改 Gatekeeper。
+- [Homebrew](https://docs.brew.sh/Installation) 在 Apple 芯片上可以安装普通二进制 Cask，因此能运行 `brew` 并不能证明本机有编译器。安装前先确认开发工具目录、Clang、Swift 6.2+ 和 macOS 26+ SDK。这些检查不会修改当前开发工具目录或安装系统软件。缺少工具时可按 [Apple 指引](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)安装独立命令行工具。
+- 正式构建根据实际 SDK 版本选择标签栏和辅助功能接口。编译时只有 SDK 提供声明才引用新接口，运行时仍按系统版本检查。虚拟设备及按键协议与此无关。
+- Homebrew 和手动打包使用同一个[正式构建脚本](../Scripts/compile-release.sh)。它通过 `xcrun` 调用 Apple 的 Swift 和 Clang 编译器。应用、部署工具、图标工具和驱动中互不依赖的任务并行运行。Swift 任务共享本次构建的 SDK 模块缓存，提前准备 AVFoundation 和 MetalKit，保留 `-O` 与全模块优化。每个子任务都必须成功。Homebrew 安装结束时清理暂存源码和缓存。调试与测试仍用 SwiftPM。
 - [构建脚本](../Scripts/build.sh) 拒绝以 root 编译，核对架构、系统、SDK、应用与驱动版本，签名后检查产物。安装包只有输入驱动，没有安装钩子。安装收据的副本只含压缩的应用、驱动包、校验值、驱动版本与一次性部署工具。
 - [部署工具](../Scripts/Deploy.swift) 在应用目标目录准备新副本，核对标识和签名，通过同卷原子替换保留旧副本。驱动缺失、损坏或版本改变时才用系统授权对话框操作固定的系统目录。授权后先在受保护的临时目录复核包摘要。拒绝授权或安装失败时恢复旧应用。不会重启 Core Audio。
 - 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。
+- 交互式 `brew install` 首次安装通过校验后，部署工具用系统的 `open` 打开「设备」页。未加载的驱动仍显示待加载状态。迁移、升级、覆盖重装、非交互式部署和源码安装不触发首次打开。原来正在运行的应用按既有规则恢复。打开窗口失败时可从 Finder 启动。
 - 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，核对资源所属标签与清单版本，即使命中 ETag 缓存也重新核对。响应限 4096 字节，超时 18 秒。自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停后不设置周期性定时任务。
 - 用户点「更新」后核对应用路径、收据、Tap 远端和工作树。仅对本项目的 Tap 获取 main 并验证指定配方后快进。通过固定参数运行一次 `brew upgrade --cask misakago/tap/dji-vibe-mic`，禁用全局自动更新。CLI 和 GUI 都不设置 `auto_updates true`，从而保留标准 Homebrew 升级语义。
 - 构建前和重新打开前检查虚拟输入占用、待判定手势及系统状态。部署前再次检查实际设备使用情况。运行中的应用以进程锁标识这次更新，校验新应用与收据后由一次性工具等待旧进程退出，重新打开同一路径。系统在进程退出时释放锁。没有驻留更新服务。

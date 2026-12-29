@@ -6,9 +6,24 @@ if [[ "$EUID" == 0 ]]; then echo 'Build with your regular account, without sudo.
 if [[ "$(uname -m)" != arm64 || "$(sw_vers -productVersion | cut -d. -f1)" -lt 26 ]]; then
     echo 'Requires Apple silicon and macOS 26 or later.' >&2; exit 1
 fi
-if ! xcrun --find swiftc >/dev/null 2>&1 || ! xcrun --find clang >/dev/null 2>&1 ||
-    [[ "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -lt 26 ]]; then
-    echo 'Install the macOS 26+ Command Line Tools (xcode-select --install).' >&2; exit 1
+# A working brew or a /usr/bin/swiftc shim does not imply an installed SDK.
+# Check before creating build products, without switching developer directories.
+if ! xcode-select -p >/dev/null 2>&1; then
+    echo 'Apple Command Line Tools are missing. Run xcode-select --install, finish the Apple installer, then retry.' >&2
+    exit 1
+fi
+if ! sdk="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null)" ||
+    ! [[ "$sdk" =~ ^[0-9]+([.][0-9]+)*$ ]] ||
+    ! xcrun --sdk macosx --find clang >/dev/null 2>&1 ||
+    ! swift_version="$(xcrun --sdk macosx swiftc -version 2>&1)" ||
+    ! [[ "$swift_version" =~ Swift[[:space:]]version[[:space:]]([0-9]+)\.([0-9]+) ]]; then
+    echo 'Apple Command Line Tools are unavailable. Check the active developer tools and any pending Xcode setup, then retry.' >&2
+    exit 1
+fi
+if (( ${sdk%%.*} < 26 || BASH_REMATCH[1] < 6 || (BASH_REMATCH[1] == 6 && BASH_REMATCH[2] < 2) )); then
+    echo 'Update Apple Command Line Tools in System Settings > General > Software Update, or update Xcode.' >&2
+    echo "Requires Swift 6.2+ and macOS SDK 26+. Found Swift ${BASH_REMATCH[1]}.${BASH_REMATCH[2]} and SDK $sdk." >&2
+    exit 1
 fi
 release="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
 driver_version="$(plutil -extract CFBundleShortVersionString raw Driver/Info.plist)"
@@ -17,17 +32,14 @@ grep -Fqx "#define VM_DRIVER_VERSION \"$driver_version\"" Sources/MicAudio/inclu
     echo 'Inconsistent audio component versions.' >&2; exit 1
 }
 source_install=false
-swift_args=(--disable-keychain)
 if [[ "$mode" == homebrew ]]; then
     mode=release
     source_install=true
-    # Homebrew runs the entire step in its own network-free sandbox. Avoid
-    # nesting SwiftPM's sandbox and keep caches inside the staged source.
+    # Keep all compiler caches inside the network-free Homebrew staging area.
     unset SIGN_IDENTITY
     mkdir -p .build/home
     export HOME="$PWD/.build/home"
     export CLANG_MODULE_CACHE_PATH="$HOME/clang"
-    swift_args+=(--disable-sandbox --cache-path "$HOME/cache" --config-path "$HOME/config" --security-path "$HOME/security")
 fi
 case "$mode" in
     release) output=build/Products.noindex/dji-vibe-mic.app ;;
@@ -35,20 +47,21 @@ case "$mode" in
     *) echo "usage: $0 [debug|release|homebrew]" >&2; exit 2 ;;
 esac
 mkdir -p build/Products.noindex
-if [[ "$source_install" == true ]]; then
-    echo "Building dji-vibe-mic · $release"
-    if ! swift build -c "$mode" "${swift_args[@]}" --product dji-vibe-mic >build/compiler.log 2>&1; then
+staging="$(mktemp -d "$PWD/build/app.XXXXXXXX")"
+trap 'rm -rf "$staging"' EXIT
+if [[ "$mode" == release ]]; then
+    echo "Building dji-vibe-mic $release from source" >&2
+    if ! ./Scripts/compile-release.sh "$staging" "$sdk" >build/compiler.log 2>&1; then
         tail -80 build/compiler.log >&2
         echo 'Build failed. Check free space and the installed Command Line Tools.' >&2
         exit 1
     fi
+    products="$staging"
 else
-    swift build -c "$mode" "${swift_args[@]}" --product dji-vibe-mic
+    swift build -c debug --disable-keychain --product dji-vibe-mic
+    products="$(swift build -c debug --disable-keychain --show-bin-path)"
+    xcrun swiftc -O Scripts/Icon.swift -o "$staging/Draw"
 fi
-products="$(swift build -c "$mode" "${swift_args[@]}" --show-bin-path)"
-./Scripts/package-input.sh
-staging="$(mktemp -d "$PWD/build/app.XXXXXXXX")"
-trap 'rm -rf "$staging"' EXIT
 bundle="$staging/dji-vibe-mic.app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}
 cp "$products/dji-vibe-mic" "$bundle/Contents/MacOS/"
@@ -61,7 +74,6 @@ fi
 if [[ "$mode" == debug ]]; then
     plutil -replace CFBundleIdentifier -string local.dji-vibe-mic.preview "$bundle/Contents/Info.plist"
 fi
-xcrun swiftc -O Scripts/Icon.swift -o "$staging/Draw"
 "$staging/Draw" "$staging/AppIcon.iconset" Resources/Transmitter.png Resources/Transmitter-small.png
 iconutil -c icns -o "$bundle/Contents/Resources/AppIcon.icns" "$staging/AppIcon.iconset"
 cp LICENSE "$bundle/Contents/Resources/LICENSE.txt"
@@ -84,9 +96,7 @@ mv "$bundle" "$output"
 if [[ "$mode" == release ]]; then
     delivery="$staging/Delivery.noindex"
     mkdir -p "$delivery"
-    cp Scripts/Deploy.swift "$staging/main.swift"
-    xcrun swiftc -swift-version 6 -O -target arm64-apple-macos26.0 "$staging/main.swift" \
-        Sources/MenuApp/UpdateLease.swift -o "$delivery/Deploy"
+    mv "$staging/Deploy" "$delivery/Deploy"
     codesign --remove-signature "$delivery/Deploy"
     xcrun strip -S -x "$delivery/Deploy"
     codesign --force --sign - --timestamp=none --options runtime "$delivery/Deploy"

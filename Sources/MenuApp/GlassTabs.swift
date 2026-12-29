@@ -26,7 +26,7 @@ struct GlassTabs: View {
     }
 
     @ViewBuilder private var tabs: some View {
-        #if compiler(>=6.4)
+        #if DVM_SDK_27 || (SWIFT_PACKAGE && compiler(>=6.4))
             if #available(macOS 27.0, *) {
                 picker.pickerStyle(.tabs)
             } else {

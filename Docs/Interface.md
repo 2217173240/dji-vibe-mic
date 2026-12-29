@@ -12,6 +12,7 @@
 | [旁白](https://developer.apple.com/design/human-interface-guidelines/voiceover) | 图标按钮有功能标签，装饰圆点不参与朗读。组合键使用 Control、Option、Command、Return 等可读名称。试按完成与快捷键冲突会发出辅助功能通知。已检查原生辅助功能树中的标签角色、名称和值。 |
 | [键盘](https://developer.apple.com/design/human-interface-guidelines/keyboards) | 保留设置、退出与系统关闭窗口的标准操作。录入只在设置窗口获得焦点且选中录入项时生效，Esc 取消。切换页面、失去焦点或关闭时中止录入。自定义组合键按 Control、Option、Shift、Command 排列。 |
 | [隐私](https://developer.apple.com/design/human-interface-guidelines/privacy)与[提醒](https://developer.apple.com/design/human-interface-guidelines/alerts) | 按功能提供授权入口，首次打开不会批量请求权限。安装、修复或移除音频组件由系统请求管理员授权。仅在组件状态异常时显示修复或重启说明。 |
+| 听写设置 | 输入就绪后，「配置 Codex ↗」出现在状态旁。说明区和按钮提示使用当前单击映射。点击后才打开[官方设置链接](https://learn.chatgpt.com/docs/app/commands#deep-links)。仅在已有辅助功能权限、客户端签名匹配、窗口仍在前台、侧栏按钮唯一时，尝试点一次「语音」。没有权限或无法确认目标时停留在设置页。无法打开客户端时可手动查看相应语言的图文指南。 |
 | 界面语言 | 简体中文、英语、日语、韩语随 macOS 偏好切换。标签按各语言的固有宽度布局。保留原来的设置键和标签标识。权限说明、旁白、更新状态和修复链接使用同一种界面语言。系统设备名「听写麦克风」与 UID 保持不变。 |
 | [应用图标](https://developer.apple.com/design/human-interface-guidelines/app-icons)与名称 | Finder 显示 `dji-vibe-mic.app`。图标、短片和试按模型共用带金属铭牌的发射器模型。多分辨率 ICNS 在小尺寸时调整裁切，设置窗口和菜单不显示应用名或应用图标。 |
 | [动效](https://developer.apple.com/design/human-interface-guidelines/motion)与试按 | 打开试按，模型从正面转到能看见配对键的位置后停住。屏幕点按和设备按键共用同一路反馈，键帽下沉，动作卡片高亮。开启「减少动态效果」后直接显示侧键并保留高亮。关闭或换页后销毁视图。 |
@@ -22,4 +23,5 @@
 - 运行 `./Scripts/screenshots.sh`，检查 [Screenshots](Screenshots) 中深浅外观下的八张图。导出工具使用独立配置，不打开实际音频或按键设备。只在调试构建里捕获自身设置窗口，菜单由相同的 SwiftUI 视图在固定系统背景上绘制。实际菜单的半透明效果会随桌面变化。
 - 运行 `./Scripts/verify.sh`，检查应用名称、签名、归档、依赖、许可证与调试组件隔离。单元测试还检查快捷键朗读、页面恢复和试按隔离。
 - 手动检查时，分别打开三个标签并关闭窗口，从 Finder 再打开。确认标题与选中项匹配，暂停状态保持不变。检查最宽按键组合、Esc、重复映射和窗口失焦。安装更多设备或授权后，连接、权限与音频提示仍应在对应行内。
+- 更改单击快捷键，检查「配置 Codex」提示和旁白读法同步变化。测试有权限、无权限和中途切换前台应用的情况。导航只在点击后短时运行，跳转期间取消未完成的按键序列。没有快捷键模拟、输入值读取或设置写入。
 - 本机以 macOS 27.4 验证。macOS 26 兼容路径、完整旁白听读、所有系统辅助功能偏好组合和不同屏幕缩放仍需在对应环境复核。

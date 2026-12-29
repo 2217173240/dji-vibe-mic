@@ -7,7 +7,8 @@ private let resources = URL(fileURLWithPath: #filePath)
     .appendingPathComponent("Resources", isDirectory: true)
 
 private let guides = [
-    "en": "", "zh-Hans": "/blob/main/README.zh-Hans.md", "ja": "/blob/main/README.ja.md", "ko": "/blob/main/README.ko.md",
+    "en": "", "zh-Hans": "/blob/main/README.zh-Hans.md", "ja": "/blob/main/README.ja.md",
+    "ko": "/blob/main/README.ko.md",
 ]
 
 private func table(_ language: String, name: String = "Localizable") throws -> [String: String] {
@@ -51,10 +52,29 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         let titles = tabs.compactMap { strings[$0] }
         #expect(Set(titles).count == 3)
         if language != "zh-Hans" { #expect(Set(titles).isDisjoint(with: tabs)) }
-        for key in ["检查更新", "更新", "重试", "待机", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue] {
+        for key in [
+            "检查更新", "更新", "重试", "待机", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue,
+            "配置 Codex", "无法打开 ChatGPT 设置。", "查看配置指南", "在「语音」中选择「%@」，将全局听写的「单击快捷键」设为 %@。",
+        ] {
             #expect(strings[key] != nil, "\(language): \(key)")
         }
     }
+}
+
+@Test func homebrewInstructionsStayInEnglishAndMatchTheDevicePane() throws {
+    let template = resources.deletingLastPathComponent().appendingPathComponent("Distribution/dji-vibe-mic.rb.in")
+    let recipe = try String(contentsOf: template, encoding: .utf8)
+    let start = try #require(recipe.range(of: "caveats <<~EOS\n"))
+    let end = try #require(recipe[start.upperBound...].range(of: "\n  EOS"))
+    let caveats = String(recipe[start.upperBound..<end.lowerBound])
+    #expect(caveats.allSatisfy { $0.isASCII })
+    let english = try table("en")
+    for key in ["设备", "配置 Codex", "听写麦克风", "待加载"] {
+        let label = try #require(english[key])
+        #expect(caveats.contains(label))
+    }
+    #expect(!caveats.contains("Open dji-vibe-mic"))
+    #expect(recipe.components(separatedBy: "--open-on-first-install").count == 2)
 }
 
 @Test func updateAndRepairLinksFollowTheInterfaceLanguage() {

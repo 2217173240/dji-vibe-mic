@@ -66,7 +66,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let background =
             reason == keyAELaunchedAsLogInItem || reason == keyAELaunchedAsServiceItem
             || CommandLine.arguments.contains("--background")
-        if !background || CommandLine.arguments.contains("--settings") { show(hub.section) }
+        if CommandLine.arguments.contains("--first-install") {
+            show(.device)
+        } else if !background || CommandLine.arguments.contains("--settings") {
+            show(hub.section)
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -137,6 +141,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        hub.cancelSetup()
         hub.editing = nil
         hub.practicing = false
     }

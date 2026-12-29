@@ -27,16 +27,20 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 <a id="install"></a>
 ## Homebrew로 설치
 
-Apple Silicon을 탑재한 Mac, macOS 26 이상, 표준 경로에 설치된 [Homebrew](https://brew.sh/), Swift 6.2 이상과 macOS 26 이상의 SDK가 포함된 Xcode 또는 Command Line Tools가 필요합니다. 도구가 없다면 먼저 `xcode-select --install`을 실행하세요.
+Apple Silicon을 탑재한 Mac, macOS 26 이상, 표준 경로에 설치된 [Homebrew](https://brew.sh/)가 필요합니다.
 
 ```sh
 brew install --cask misakago/tap/dji-vibe-mic
 ```
 
+**새 Mac에서는 Apple [명령줄 도구](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)만으로 빌드할 수 있습니다.** Xcode 전체를 설치할 필요는 없습니다. 도구가 없다면 `xcode-select --install`을 실행하고 설치가 끝난 후 위 명령을 실행하세요. 버전이 오래된 경우 ‘시스템 설정 → 일반 → 소프트웨어 업데이트’에서 업데이트하세요. Swift 6.2 이상과 macOS 26 이상의 SDK가 필요합니다.
+
 [Tap](https://github.com/Misakago/homebrew-tap)이 해당 태그의 소스 아카이브를 SHA256으로 확인한 다음 일반 사용자 권한으로 두 구성 요소를 로컬에서 빌드하고 서명합니다.
 
-- `/Applications/dji-vibe-mic.app` — Finder나 Spotlight에서 `dji-vibe-mic`을 검색해 실행합니다.
+- `/Applications/dji-vibe-mic.app`
 - `/Library/Audio/Plug-Ins/HAL/DictationInput.driver` — 전용 가상 입력 장치인 **听写麦克风**을 추가합니다.
+
+Homebrew로 처음 설치하면 ‘기기’ 화면이 자동으로 열립니다. 이후에는 Finder나 Spotlight에서 앱을 다시 열 수 있습니다.
 
 오디오 플러그인을 기록할 때 macOS에서 관리자 승인을 요청합니다. 로컬 임시 서명을 사용하며 **Apple 공증을 받지 않았습니다**. Gatekeeper는 켜 둔 채 일반 사용자로 Homebrew를 실행하세요. 설치 프로그램은 오디오 서비스를 재시작하지 않습니다. ‘로드 대기 중’이 표시되면 편할 때 Mac을 재시동하세요.
 
@@ -47,14 +51,14 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 앱은 macOS 언어 설정에 따라 한국어, 중국어 간체, 영어, 일본어로 표시됩니다. 언어와 관계없이 오디오 입력 장치 목록에는 **听写麦克风**으로 표시됩니다.
 
-1. ‘기기’에서 ‘버튼 감지 시작’을 누릅니다. 수신기는 케이스 안에 두고 송신기 한 대만 꺼냅니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
+1. ‘기기’에서 ‘버튼 감지 시작’이 보이면 클릭하세요. 수신기는 케이스 안에 두고 송신기 한 대만 꺼냅니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
 2. ‘연습’에서 버튼을 완전히 놓았다가 약 0.3초 간격으로 누릅니다. 기기가 없어도 화면의 3D 마이크를 클릭해 측면 버튼과 아래 카드의 반응을 확인할 수 있습니다. 연습 중에는 단축키를 보내지 않습니다.
 3. ‘연습’을 종료하고 dji-vibe-mic에 ‘손쉬운 사용’ 권한을 허용한 뒤 메뉴를 닫으세요. ‘기기’에서 ‘받아쓰기 마이크’가 ‘대기 중’인지 확인하세요. 마이크가 보이지 않으면 [복구 방법](#repair)을 참고하세요.
 
 <a id="codex"></a>
 ### Codex 설정
 
-[Codex가 포함된 새 ChatGPT 데스크톱 앱](https://help.openai.com/ko-kr/articles/20001276-moving-to-the-new-chatgpt-desktop-app)에서 ‘설정 → 음성 스타일(Voice)’을 열고 같은 화면에서 두 항목을 설정하세요.
+dji-vibe-mic에서 **기기 → Codex 설정 ↗**을 클릭하면 [Codex가 포함된 새 ChatGPT 데스크톱 앱](https://help.openai.com/ko-kr/articles/20001276-moving-to-the-new-chatgpt-desktop-app)의 설정이 열립니다. ‘음성 스타일’로 바로 이동하지 않으면 사이드바에서 **음성 스타일**을 선택하세요. 아래 두 항목은 직접 설정하세요.
 
 1. ‘일반 → 마이크’에서 **听写麦克风 (Virtual)** 항목을 선택하세요. 이 설정은 ChatGPT의 받아쓰기와 음성 채팅에 모두 적용됩니다. macOS의 기본 입력과 출력은 그대로 두세요.
 2. **받아쓰기 → 모든 앱에서 받아쓰기** 아래의 ‘한 번 누르기 단축키’에 **⌃⌥D**(Control + Option + D)를 지정하세요. 한 번 누르면 시작하고 다시 누르면 멈춥니다. ‘ChatGPT에서 받아쓰기’와 길게 누르는 단축키는 그대로 두세요.
@@ -92,7 +96,7 @@ dji-vibe-mic의 ‘단축키 → 한 번 · 받아쓰기’에도 같은 키를 
 
 - Bluetooth를 우선합니다. 버튼 감시를 켜면 페어링 버튼을 확인하며 가상 마이크를 읽는 클라이언트가 있을 때만 오디오를 디코딩하거나 전달합니다. 마지막 클라이언트가 입력을 해제하면 처리를 멈춥니다. 일시 정지 중에는 무음입니다.
 - Bluetooth 연결이 끊기면 권한이 있는 호환 DJI USB 수신기로 전환할 수 있습니다. 연결이 복구되면 Bluetooth로 돌아갑니다. 둘 다 없으면 무음입니다. 송신기와 수신기는 미리 페어링해야 합니다. 앱은 하드웨어의 페어링을 바꿀 수 없습니다.
-- 직접 연결에는 Bluetooth, 단축키 전송에는 손쉬운 사용 권한이 필요합니다. 이 앱에서 입력 모니터링은 USB 버튼에만, 마이크 권한은 USB 오디오 전달에만 사용합니다. 받아쓰기 앱의 권한은 별도입니다.
+- 직접 연결에는 Bluetooth, 단축키 전송에는 손쉬운 사용 권한이 필요합니다. ‘Codex 설정’을 클릭할 때만 이미 허용된 권한으로 ‘음성 스타일’을 엽니다. 설정은 바꾸지 않습니다. 이 앱에서 입력 모니터링은 USB 버튼에만, 마이크 권한은 USB 오디오 전달에만 사용합니다. 받아쓰기 앱의 권한은 별도입니다.
 - 시스템 기본 입력, 출력, 사운드 효과 장치를 바꾸지 않으며 내장 마이크로 전환하지 않습니다. 접근이 허용된 다른 앱도 가상 마이크를 읽을 수 있습니다. 사용 상태는 전체 클라이언트를 합산하므로 어느 앱이 받아쓰기 중인지 알 수 없습니다.
 - 오디오를 저장하거나 업로드하지 않습니다. 입력란과 클립보드를 읽거나 시스템 키 입력을 기록하지 않습니다. 음성 인식은 선택한 클라이언트가 처리합니다. 네트워크는 업데이트 확인과 설치에만 사용합니다. ‘소프트웨어 업데이트’를 보조 클릭하면 익명 진단 요약을 복사할 수 있습니다. 자동으로 전송되는 정보는 없습니다.
 

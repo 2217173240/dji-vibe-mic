@@ -102,6 +102,7 @@ nonisolated enum BrewUpgrade {
     static func categorize(_ output: String) -> UpdateIssue {
         let text = output.lowercased()
         if text.contains("input_busy") { return .busy }
+        if text.contains("apple command line tools") || text.contains("xcode-select --install") { return .tools }
         if text.contains("authorization cancelled") || text.contains("permission denied") { return .denied }
         if text.contains("no space left") { return .space }
         if text.contains("checksum") || text.contains("sha256 mismatch") || text.contains("signature check") {
@@ -129,6 +130,9 @@ nonisolated enum BrewUpgrade {
     /// exact recipe pinned in the release. Never reset a contributor's work.
     static func prepare(_ release: Release) throws {
         guard FileManager.default.isExecutableFile(atPath: brew) else { throw UpdateIssue.unavailable }
+        // The git command in /usr/bin may be a stub after an OS upgrade.
+        // Check the selected tools before asking it to contact the tap.
+        _ = try run("/usr/bin/xcode-select", ["-p"], error: .tools)
         guard managed, release.version > .current,
             URL(fileURLWithPath: tap).resolvingSymlinksInPath().path == tap,
             officialOrigin(try text(["remote", "get-url", "origin"]))

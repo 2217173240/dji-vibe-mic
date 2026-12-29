@@ -18,4 +18,5 @@ nonisolated enum ProjectLinks {
         URL(string: repository + "/releases/tag/v" + version.description)!
     }
     static let repair = URL(string: page.absoluteString + "#repair")!
+    static let codex = URL(string: page.absoluteString + "#codex")!
 }

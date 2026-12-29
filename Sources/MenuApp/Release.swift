@@ -77,6 +77,7 @@ nonisolated enum UpdateIssue: String, Error {
     case changed = "安装源有本地更改"
     case denied = "未获安装授权"
     case integrity = "校验未通过"
+    case tools = "检查命令行工具"
     case build = "编译未完成"
     case upgrade = "未能更新"
     case relaunch = "请重新打开应用"

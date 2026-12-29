@@ -17,6 +17,8 @@ fi
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c
 grep -q 'const AudioObjectPropertyAddress address = {VM_PCM,' Sources/MicAudio/MicAudio.c
+/bin/bash Tests/Deployment/Toolchain.sh
+/bin/bash Tests/Deployment/BuildFailure.sh
 # Keep timing-sensitive device fixtures off competing MainActor workloads.
 swift test --disable-keychain --no-parallel
 ./Scripts/test-driver.sh

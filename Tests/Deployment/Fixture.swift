@@ -27,28 +27,50 @@ import Foundation
     enum Failure: Error { case cancelled, unexpected }
 
     let command = "/bin/ruby /opt/homebrew/Library/Homebrew/brew.rb "
-    for item in ["install", "upgrade", "reinstall", "cleanup", "bundle"] {
+    for item in ["install", "upgrade", "reinstall", "cleanup", "bundle", "migrate"] {
         guard try !explicitRemoval(command + item + " --cask dji-vibe-mic") else { throw Failure.unexpected }
+        guard shouldOpenDevice(command + item + " --cask dji-vibe-mic", environment: [:]) == (item == "install")
+        else { throw Failure.unexpected }
+    }
+    for key in ["CI", "NONINTERACTIVE", "SSH_TTY", "SSH_CONNECTION"] {
+        guard !shouldOpenDevice(command + "install --cask dji-vibe-mic", environment: [key: "1"])
+        else { throw Failure.unexpected }
     }
     for item in ["uninstall", "rm", "remove"] {
         guard try explicitRemoval(command + item + " --cask dji-vibe-mic") else { throw Failure.unexpected }
+        guard !shouldOpenDevice(command + item, environment: [:]) else { throw Failure.unexpected }
     }
-    for bad in ["uninstall", command + "unknown uninstall", "/usr/bin/tool --uninstall"] {
+    for bad in ["uninstall", command + "unknown uninstall", "/usr/bin/tool --uninstall", "install", command] {
         guard (try? explicitRemoval(bad)) == nil else { throw Failure.unexpected }
+        guard !shouldOpenDevice(bad, environment: [:]) else { throw Failure.unexpected }
     }
 
     // Failed first install leaves no app. A failed upgrade restores the old
     // version byte-for-byte. Authorization denial on removal leaves it intact.
     func fail(_ version: String) throws { throw Failure.cancelled }
-    do { try install(target, version: version, applyDriver: fail); throw Failure.unexpected } catch Failure.cancelled
-    {}
-    guard !fm.fileExists(atPath: target.path) else { throw Failure.unexpected }
+    var launches: [URL] = []
+    func open(_ url: URL) { launches.append(url) }
+    do {
+        try install(target, version: version, onFreshInstall: open, applyDriver: fail)
+        throw Failure.unexpected
+    } catch Failure.cancelled {}
+    guard !fm.fileExists(atPath: target.path), launches.isEmpty else { throw Failure.unexpected }
+    try install(
+        target, version: version, onFreshInstall: open,
+        applyDriver: { _ in
+            guard launches.isEmpty else { throw Failure.unexpected }
+        })
+    guard launches == [target], fm.fileExists(atPath: target.path) else { throw Failure.unexpected }
+    try install(target, version: version, onFreshInstall: open, applyDriver: { _ in })
+    guard launches == [target] else { throw Failure.unexpected }
+    try fm.removeItem(at: target)
     try fm.copyItem(at: previous, to: target)
     do { try install(target, version: version, applyDriver: fail); throw Failure.unexpected } catch Failure.cancelled
     {}
     guard fm.contentsEqual(atPath: previous.path, andPath: target.path) else { throw Failure.unexpected }
-    try install(target, version: version, applyDriver: { _ in })
-    guard !fm.contentsEqual(atPath: previous.path, andPath: target.path) else { throw Failure.unexpected }
+    try install(target, version: version, onFreshInstall: open, applyDriver: { _ in })
+    guard !fm.contentsEqual(atPath: previous.path, andPath: target.path), launches == [target]
+    else { throw Failure.unexpected }
     var loginRemoved = false
     do {
         try uninstall(target, removeInput: { throw Failure.cancelled }, unregister: { _ in loginRemoved = true })
@@ -57,5 +79,5 @@ import Foundation
     guard !loginRemoved && fm.fileExists(atPath: target.path) else { throw Failure.unexpected }
     try uninstall(target, removeInput: {}, unregister: { _ in loginRemoved = true })
     guard loginRemoved, !fm.fileExists(atPath: target.path) else { throw Failure.unexpected }
-    print("PASS: app deployment, rollback, uninstall and Homebrew operation selection")
+    print("PASS: app deployment, first launch, rollback, uninstall and Homebrew operation selection")
 }

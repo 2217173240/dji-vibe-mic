@@ -38,6 +38,10 @@
 "辅助功能" = "Accessibility";
 "允许辅助功能访问" = "Allow Accessibility Access";
 "听写麦克风" = "Dictation Mic";
+"配置 Codex" = "Set Up Codex";
+"在「语音」中选择「%@」，将全局听写的「单击快捷键」设为 %@。" = "In Voice, use “%@”. Set Global dictation → Single-tap shortcut to %@.";
+"无法打开 ChatGPT 设置。" = "Couldn’t open ChatGPT settings.";
+"查看配置指南" = "View Setup Guide";
 "重新检查" = "Check Again";
 "修复说明" = "Repair Guide";
 "USB 音频转接" = "USB Audio";
@@ -142,7 +146,6 @@
 "暂停期间听写麦克风保持静音。启动监听后，在听写应用中选择「%@」。" = "Audio is silent while paused. When you resume, select “%@” in your dictation app.";
 "USB 转接需允许麦克风访问。仅在听写麦克风被使用时读取已识别的 DJI 接收器。" = "Allow microphone access for USB audio. Only a recognized DJI receiver is used, and only on demand.";
 "当前没有可用音源，听写麦克风保持静音。恢复连接后自动继续。" = "No audio source. The input stays silent until a source reconnects.";
-"只在听写应用中选择「%@」，保持系统默认设备不变。" = "Select “%@” only in your dictation app. Leave your system defaults as they are.";
 "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。" = "Select this input in your dictation app only. Audio streams on demand without changing system defaults.";
 
 /* Preferences */
@@ -170,6 +173,7 @@
 "安装源有本地更改" = "Local tap changes";
 "未获安装授权" = "Access denied";
 "校验未通过" = "Verification failed";
+"检查命令行工具" = "Check Build Tools";
 "编译未完成" = "Build failed";
 "未能更新" = "Update failed";
 "请重新打开应用" = "Reopen the app";

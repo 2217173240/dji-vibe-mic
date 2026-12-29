@@ -75,10 +75,10 @@ struct Focus {
     // Counts and elapsed time only. No key codes or mouse coordinates.
     // This also catches edits inside one shared accessibility element.
     private let inputStamp: [UInt32]
-    private static let interactions: [CGEventType] = [
+    nonisolated private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
-    private static func activity() -> [UInt32] {
+    nonisolated static func activity() -> [UInt32] {
         interactions.map {
             CGEventSource.counterForEventType(.combinedSessionState, eventType: $0)
         }
@@ -93,7 +93,7 @@ struct Focus {
     }
 
     static var allowed: Bool {
-        #if compiler(>=6.4)
+        #if DVM_SDK_27_3 || (SWIFT_PACKAGE && compiler(>=6.4.4))
             if #available(macOS 27.3, *) {
                 let scope = kAXTrustedCheckOptionTargetBundleIdentifier as String
                 return AXIsProcessTrustedWithOptions([scope: kAXTrustedCheckTargetAllApplications] as CFDictionary)
@@ -106,7 +106,7 @@ struct Focus {
     static func request() {
         let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         var options: [String: Any] = [prompt: true]
-        #if compiler(>=6.4)
+        #if DVM_SDK_27_3 || (SWIFT_PACKAGE && compiler(>=6.4.4))
             if #available(macOS 27.3, *) {
                 options[kAXTrustedCheckOptionTargetBundleIdentifier as String] = kAXTrustedCheckTargetAllApplications
             }

@@ -27,16 +27,20 @@ https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
 <a id="install"></a>
 ## Install with Homebrew
 
-Use an Apple silicon Mac running macOS 26 or later, [Homebrew](https://brew.sh/) in its standard location, and Xcode or Command Line Tools with Swift 6.2 or later and the macOS 26 SDK or later. If the tools are missing, run `xcode-select --install` first.
+Use an Apple silicon Mac running macOS 26 or later and [Homebrew](https://brew.sh/) in its standard location.
 
 ```sh
 brew install --cask misakago/tap/dji-vibe-mic
 ```
 
+**New Mac?** Apple’s [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) are enough. Full Xcode is optional. If the tools are missing, run `xcode-select --install`, finish the Apple installer, then run the Homebrew command. If your tools are too old, update them in **System Settings → General → Software Update**. The build needs Swift 6.2+ and the macOS 26 SDK or later.
+
 The [tap](https://github.com/Misakago/homebrew-tap) verifies the SHA256 digest of the tagged source, then builds and signs both components locally as your user.
 
-- `/Applications/dji-vibe-mic.app` — search for `dji-vibe-mic` in Finder or Spotlight.
+- `/Applications/dji-vibe-mic.app`
 - `/Library/Audio/Plug-Ins/HAL/DictationInput.driver` — the dedicated input named **听写麦克风**.
+
+The first Homebrew install opens **Device** automatically. You can reopen dji-vibe-mic from Finder or Spotlight.
 
 macOS asks for administrator approval to write the audio plug-in. The builds are ad hoc signed and **have not been notarized by Apple**. Leave Gatekeeper enabled and run Homebrew as your regular user. The installer never restarts the audio service. If the input shows Not loaded, restart your Mac when convenient.
 
@@ -47,14 +51,14 @@ To migrate a previous local build, stop dictation and use the same install comma
 
 The interface follows your macOS language preference and supports English, Simplified Chinese, Japanese and Korean. In every language, the virtual input appears in audio device lists as **听写麦克风**.
 
-1. Open **Device** and choose **Start Listening**. Take out one transmitter and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
+1. If **Device** shows **Start Listening**, click it. Take out one transmitter and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. In **Practice**, release the button fully between presses. Start about 0.3 seconds apart. You can also click the 3D mic without hardware. Watch the side button and action cards. Practice sends no shortcuts.
 3. Leave **Practice**, grant dji-vibe-mic **Accessibility** access and close the menu. Check that **Device → Dictation Mic** shows **Ready**. If the input is missing, see [Repair the dictation input](#repair).
 
 <a id="codex"></a>
 ### Set up Codex
 
-In the [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app), open **Settings → Voice**. Both settings are on this page.
+Click **Device → Set Up Codex ↗** in dji-vibe-mic. This opens Settings in the [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app). If you land on the main Settings page, select **Voice** in the sidebar. You choose both settings yourself.
 
 1. Under **General → Microphone**, select **听写麦克风 (Virtual)**. This sets the mic for both dictation and voice chat in ChatGPT. Leave the macOS audio defaults unchanged.
 2. Under **Dictation → Global dictation**, set the indented **Single-tap shortcut** to **⌃⌥D** (Control + Option + D). Press once to start and again to stop. Leave **Dictation in ChatGPT** and the hold-to-talk shortcut unchanged.
@@ -92,7 +96,7 @@ These native screenshots follow your GitHub theme. They show the paused menu, se
 
 - Bluetooth takes priority. While listening is enabled, the app watches the pairing button. It decodes or forwards audio only while a client reads the virtual input. Processing stops when the last client lets go. The input stays silent while paused.
 - On Bluetooth loss, the app can fall back to an authorized, matching DJI USB receiver and switch back on reconnection. Otherwise it supplies silence. The transmitter and receiver must already be paired. The app cannot change their pairing.
-- Bluetooth access is for the direct connection. Accessibility is for shortcuts. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
+- Bluetooth access is for the direct connection. Accessibility lets the app send shortcuts. Only when you click **Set Up Codex** does it use existing access to select **Voice**. It never changes your settings. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
 - The app never selects a new default input, output or sound effects device, or falls back to the built-in mic. Any authorized audio client can read the virtual device. Its activity flag is shared across clients and cannot identify dictation.
 - The app does not save or upload audio, read text fields or the clipboard, or record system keystrokes. Your chosen client handles transcription. Network access is limited to checking for and installing updates. Right-click **Software Update** to copy a local diagnostic summary. Nothing is sent automatically.
 

@@ -20,24 +20,20 @@ private let localApp = home.appendingPathComponent("Applications/" + name)
 // Deploy runs outside the bundle. Keep text in its native authorization
 // sheet local to the signed executable, separate from the fixed command.
 private enum InputMessage {
-    case busy, install, remove
+    case install, remove
 
     var text: String {
         let languages = ["en", "zh-Hans", "ja", "ko"]
         return switch (self, Bundle.preferredLocalizations(from: languages).first) {
-        case (.busy, "zh-Hans"): "停止使用「听写麦克风」后再试。"
-        case (.busy, "ja"): "「听写麦克风」の使用を終了してから、もう一度お試しください。"
-        case (.busy, "ko"): "‘听写麦克风’ 사용을 중지한 후 다시 시도하세요."
-        case (.busy, _): "Stop using “听写麦克风” and try again."
         case (.install, "zh-Hans"): "安装或更新「听写麦克风」。不会重启音频服务，系统可能需要稍后重启 Mac。"
-        case (.install, "ja"): "「听写麦克风」をインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
-        case (.install, "ko"): "‘听写麦克风’을 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
+        case (.install, "ja"): "音声入力用マイクをインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
+        case (.install, "ko"): "받아쓰기 마이크를 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
         case (.install, _):
-            "Install or update “听写麦克风” without restarting audio services. You may need to restart your Mac later."
+            "Install or update the dictation mic without restarting audio services. You may need to restart your Mac later."
         case (.remove, "zh-Hans"): "移除「听写麦克风」和安装收据。不会重启音频服务。"
-        case (.remove, "ja"): "「听写麦克风」とインストール記録を削除します。オーディオサービスは再起動しません。"
-        case (.remove, "ko"): "‘听写麦克风’ 및 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
-        case (.remove, _): "Remove “听写麦克风” and its installation receipt without restarting audio services."
+        case (.remove, "ja"): "音声入力用マイクとインストール記録を削除します。オーディオサービスは再起動しません。"
+        case (.remove, "ko"): "받아쓰기 마이크와 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
+        case (.remove, _): "Remove the dictation mic and its installation receipt without restarting audio services."
         }
     }
 }
@@ -97,7 +93,7 @@ private struct Failure: Error, CustomStringConvertible {
     guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
     guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
     if try input.isRunningInAProcess {
-        throw Failure("INPUT_BUSY: " + InputMessage.busy.text)
+        throw Failure("INPUT_BUSY: Stop using the dictation mic and try again.")
     }
 }
 
@@ -216,9 +212,11 @@ private struct Failure: Error, CustomStringConvertible {
     }
 }
 
-@MainActor func install(_ app: URL, version: String, applyDriver: @MainActor (String) throws -> Void = installDriver)
-    throws
-{
+@MainActor func install(
+    _ app: URL, version: String,
+    onFreshInstall: (@MainActor (URL) -> Void)? = nil,
+    applyDriver: @MainActor (String) throws -> Void = installDriver
+) throws {
     let inputVersion = try String(contentsOf: resources.appendingPathComponent("Driver.version"), encoding: .utf8)
         .trimmingCharacters(in: .whitespacesAndNewlines)
     let folder = app.deletingLastPathComponent()
@@ -245,7 +243,13 @@ private struct Failure: Error, CustomStringConvertible {
     try verifyIdle()
     let running = try stopIfRunning(migrate ? [app.path, localApp.path] : [app.path], installing: true)
     var committed = false
-    defer { if let running { reopen(committed ? app : running) } }
+    defer {
+        if let running {
+            reopen(committed ? app : running)
+        } else if committed && !replace && !migrate {
+            onFreshInstall?(app)
+        }
+    }
     try verifyIdle()
     let flags = UInt32(replace ? RENAME_SWAP : RENAME_EXCL)
     guard renamex_np(prepared.path, app.path, flags) == 0 else {
@@ -291,15 +295,41 @@ private struct Failure: Error, CustomStringConvertible {
 // Homebrew runs the same uninstall script before upgrades and reinstalls.
 // Its script artifact has no successor flag. Restrict cleanup to the
 // immediate brew.rb parent's explicit uninstall command. No argv is logged.
-@MainActor func explicitRemoval(_ invocation: String) throws -> Bool {
+@MainActor func brewOperation(_ invocation: String) throws -> Substring {
     let words = invocation.split(whereSeparator: { $0.isWhitespace })
     guard let index = words.firstIndex(where: { $0.hasSuffix("/Homebrew/brew.rb") }),
         words.indices.contains(index + 1)
     else { throw Failure("Cannot identify the Homebrew operation. No files removed.") }
-    switch words[index + 1] {
+    return words[index + 1]
+}
+
+@MainActor func explicitRemoval(_ invocation: String) throws -> Bool {
+    switch try brewOperation(invocation) {
     case "uninstall", "rm", "remove": return true
     case "upgrade", "reinstall", "install", "bundle", "cleanup", "migrate": return false
     default: throw Failure("Unrecognized Homebrew operation. No files removed.")
+    }
+}
+
+@MainActor private func parentCommand() throws -> String {
+    try run("/bin/ps", ["-ww", "-p", String(getppid()), "-o", "command="])
+}
+
+@MainActor func shouldOpenDevice(_ invocation: String, environment: [String: String]) -> Bool {
+    guard (try? brewOperation(invocation)) == "install" else { return false }
+    return ["CI", "SSH_CONNECTION", "SSH_TTY", "NONINTERACTIVE"].allSatisfy { environment[$0] == nil }
+}
+
+@MainActor private func openDevice(_ app: URL) {
+    guard let command = try? parentCommand(),
+        shouldOpenDevice(command, environment: ProcessInfo.processInfo.environment)
+    else { return }
+    // Opening a window is best effort. A GUI failure must not roll back
+    // the successfully verified installation or start a second instance.
+    do {
+        try run("/usr/bin/open", [app.path, "--args", "--first-install"])
+    } catch {
+        status("Open dji-vibe-mic from Applications to finish setup.")
     }
 }
 
@@ -335,6 +365,8 @@ private struct Failure: Error, CustomStringConvertible {
     let app = folder.appendingPathComponent(name)
     switch args[1] {
     case "install" where args.count == 4: try install(app, version: args[3])
+    case "install" where args.count == 5 && folder.path == "/Applications" && args[4] == "--open-on-first-install":
+        try install(app, version: args[3], onFreshInstall: openDevice)
     case "relaunch" where args.count == 5 && folder.path == "/Applications":
         guard let pid = pid_t(args[3]), pid > 1 else { throw Failure("Missing app PID.") }
         for _ in 0..<200 {
@@ -351,8 +383,7 @@ private struct Failure: Error, CustomStringConvertible {
         }
         throw Failure("The previous application did not exit.")
     case "uninstall" where args.count == 3:
-        let invocation = try run("/bin/ps", ["-ww", "-p", String(getppid()), "-o", "command="])
-        if try explicitRemoval(invocation) { try uninstall(app) }
+        if try explicitRemoval(parentCommand()) { try uninstall(app) }
     case "remove-source" where args.count == 3 && folder.path == "/Applications": try uninstall(app)
     default: throw Failure("Invalid deployment operation.")
     }

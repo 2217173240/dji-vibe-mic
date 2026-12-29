@@ -33,7 +33,11 @@ struct UpdateRow: View {
                 case .finishing: progress("等待空闲后重新打开")
                 case .restarting: progress("正在重新打开")
                 case .failed(let error):
-                    Text(NSLocalizedString(error.rawValue, comment: "Update error")).foregroundStyle(.secondary)
+                    if error == .tools {
+                        Link("检查命令行工具", destination: ProjectLinks.migrate)
+                    } else {
+                        Text(NSLocalizedString(error.rawValue, comment: "Update error")).foregroundStyle(.secondary)
+                    }
                     Button("重试") {
                         if update.candidate == nil || [.pending, .manifest, .offline].contains(error) {
                             update.check()

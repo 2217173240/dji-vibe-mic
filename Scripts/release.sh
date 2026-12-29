@@ -87,7 +87,7 @@ test "$(plutil -extract driver raw "$stage/update.json")" = "$driver"
 grep -Fqx "  version \"$version\"" "$stage/$recipe"
 grep -Fqx "  sha256 \"$sha\"" "$stage/$recipe"
 grep -Fqx '  url "https://github.com/Misakago/dji-vibe-mic/archive/refs/tags/v#{version}.tar.gz"' "$stage/$recipe"
-grep -Fq 'args:       ["install", "/Applications", version.to_s]' "$stage/$recipe"
+grep -Fq 'args:       ["install", "/Applications", version.to_s, "--open-on-first-install"]' "$stage/$recipe"
 grep -Fq 'args:       ["uninstall", "/Applications"]' "$stage/$recipe"
 ! grep -E '@(VERSION|SHA)@|auto_updates|sudo:[[:space:]]*true' "$stage/$recipe" || exit 1
 (cd "$stage" && shasum -a 256 "$source" "$recipe" update.json > SHA256SUMS && shasum -a 256 -c SHA256SUMS)

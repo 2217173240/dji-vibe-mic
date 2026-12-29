@@ -147,15 +147,31 @@ private struct Devices: View {
             }
             Section {
                 LabeledContent("听写麦克风") {
-                    Text(hub.streamLabel).foregroundStyle(.secondary)
-                    if !hub.audio.inputReady {
-                        Button("重新检查") { hub.refresh(force: true) }
-                        if hub.audio.component != .unloaded && hub.audio.component != .stale {
-                            Link("修复说明", destination: ProjectLinks.repair)
+                    HStack(spacing: 9) {
+                        Text(hub.streamLabel).foregroundStyle(.secondary)
+                            .help(hub.deviceNameHint)
+                        if hub.audio.inputReady {
+                            Button {
+                                hub.configureCodex()
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text("配置 Codex")
+                                    Image(systemName: "arrow.up.right").imageScale(.small)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            .accessibilityLabel("配置 Codex")
+                            .accessibilityHint(hub.codexHint(spoken: true))
+                            .help(hub.codexHint())
+                            .disabled(hub.openingCodex || hub.update.installing)
+                        } else {
+                            Button("重新检查") { hub.refresh(force: true) }
+                            if hub.audio.component != .unloaded && hub.audio.component != .stale {
+                                Link("修复说明", destination: ProjectLinks.repair)
+                            }
                         }
                     }
                 }
-                .help(hub.deviceNameHint)
                 if hub.showUSB {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
@@ -170,6 +186,11 @@ private struct Devices: View {
             } footer: {
                 if hub.update.driverChanges && hub.update.phase == .found {
                     Text("更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。")
+                } else if hub.codexUnavailable && hub.audio.inputReady {
+                    HStack {
+                        Text("无法打开 ChatGPT 设置。")
+                        Link("查看配置指南", destination: ProjectLinks.codex)
+                    }
                 } else {
                     Text(hub.audioHint).fixedSize(horizontal: false, vertical: true)
                 }
