@@ -10,11 +10,16 @@
 
 **독립 오픈 소스 프로젝트입니다.** DJI, OpenAI, Apple과 제휴 관계가 없으며 세 회사의 공식 제품이나 인증 제품이 아닙니다.
 
-https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Selector-dark.gif">
+    <img src="Docs/Screenshots/ko/Selector.gif" width="470" alt="한 번 눌러 깨운 뒤 실행 취소가 켜지면 다시 눌러 확정합니다. 누르지 않으면 취소됩니다.">
+  </picture>
+</p>
 
 [설치](#install) · [기기 연결](#setup) · [Codex 설정](#codex) · [업데이트 및 제거](#update)
 
-**0.4.0의 새 조작법** · 한 번 눌렀다 놓고 원하는 아이콘이 켜지면 다시 눌러 확인하세요. 기다리면 취소됩니다. 위 영상은 이전 버전의 연속 누르기 방식입니다.
+**0.4.0의 새 조작법** · 한 번 눌렀다 놓고 원하는 아이콘이 켜지면 다시 눌러 확인하세요. 기다리면 취소됩니다.
 
 | 버튼 | 단축키 | 동작 |
 | --- | --- | --- |
@@ -118,7 +123,7 @@ dji-vibe-mic의 ‘단축키 → 첫 박자 · 받아쓰기’에도 같은 키�
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Practice-dark.png"><img src="Docs/Screenshots/ko/Practice.png" width="320" alt="3D 송신기로 연습"></picture></td>
 </tr></table>
 
-실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 연결 전 상태이며 연습 결과는 화면을 클릭해 얻었습니다. 영상의 연결 상태와 송신기 동작, Codex 대화는 사용 예시입니다.
+실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 연결 전 상태이며 연습 결과는 화면을 클릭해 얻었습니다.
 
 ## 오디오 및 개인정보 보호
 
@@ -177,5 +182,3 @@ Mac에 복제한 Git 저장소에서 `./Scripts/verify.sh --full`을 실행하�
 직접 작성한 코드는 [MIT](LICENSE)로 배포합니다. [Google liblc3](Vendor/liblc3/UPSTREAM.txt)와 [Apache 2.0 라이선스](Vendor/liblc3/LICENSE)를 포함합니다. 아이콘과 3D 모델의 DJI 명판은 지원 기기를 식별하기 위한 것입니다. 상표는 각 권리자에게 귀속되며 프로젝트의 MIT 라이선스에 포함되지 않습니다.
 
 - 프로토콜과 수신기는 [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey)를 참고했습니다.
-- 영상의 엄지손가락은 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)([MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md))의 모델을 가져와 자세를 조정하고 렌더링했습니다. 데모 창은 [codex-web](https://github.com/0xcaff/codex-web)를 참고해 다시 그렸습니다.
-- 영상의 밤하늘은 [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/)를 참고해 Vercel의 [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy)([MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE))를 수정했습니다. 별들이 모여 송신기의 입체적인 윤곽을 만듭니다.

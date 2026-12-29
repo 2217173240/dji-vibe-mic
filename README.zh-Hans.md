@@ -10,11 +10,16 @@
 
 **独立第三方开源项目**，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。
 
-https://github.com/user-attachments/assets/1b10bcca-ff15-4549-ba05-64ffce648a0a
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Selector-dark.gif">
+    <img src="Docs/Screenshots/Selector.gif" width="470" alt="按一下唤醒，在撤销高亮时再按一下确认。第二轮不再按，超时取消。">
+  </picture>
+</p>
 
 [安装](#install) · [连接设备](#setup) · [配置 Codex](#codex) · [更新与卸载](#update)
 
-**0.4.0 新操作** · 按一下唤醒，松开后等目标图标亮起，再按一下确认。不再按就取消。上方短片展示的是旧版连击操作。
+**0.4.0 新操作** · 按一下唤醒，松开后等目标图标亮起，再按一下确认。不再按就取消。
 
 | 按键 | 快捷键 | 操作 |
 | --- | --- | --- |
@@ -118,7 +123,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="用三维发射器试按"></picture></td>
 </tr></table>
 
-截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、未连接时的设备页和屏幕试按。短片中的连接状态、实体按键动作和 Codex 文稿仅用于演示。
+截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、未连接时的设备页和屏幕试按。
 
 ## 音频和隐私
 
@@ -177,5 +182,3 @@ brew uninstall --cask dji-vibe-mic
 原创代码按 [MIT](LICENSE) 发布。编解码使用 [Google liblc3](Vendor/liblc3/UPSTREAM.txt)，随应用附带 [Apache 2.0 许可](Vendor/liblc3/LICENSE)。图标和三维模型上的 DJI 铭牌用于辨认所支持的硬件。商标归各自权利人所有，不在本项目 MIT 许可范围内。
 
 - 协议与接收器参考 [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey)。
-- 短片中的拇指取自 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)（[MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md)），重新摆姿并渲染。演示窗口参考 [codex-web](https://github.com/0xcaff/codex-web) 重新绘制。
-- 片尾星空改编自 Vercel 的 [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy)（[MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE)），参考 [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/)。星点按发射器的三维轮廓聚合。

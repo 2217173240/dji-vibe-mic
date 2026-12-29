@@ -10,11 +10,16 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 **Independent open-source project.** No affiliation with or endorsement by DJI, OpenAI or Apple.
 
-https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Selector-dark.gif">
+    <img src="Docs/Screenshots/en/Selector.gif" width="470" alt="Press to wake, press again during Undo to confirm, or let the selector time out to cancel.">
+  </picture>
+</p>
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**New in 0.4.0** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel. The film above shows the earlier multi-press controls.
+**New in 0.4.0** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel.
 
 | Button | Shortcut | Action |
 | --- | --- | --- |
@@ -118,7 +123,7 @@ Choose Dictate to start and again to stop. Wait for the text before adding anoth
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Practice-dark.png"><img src="Docs/Screenshots/en/Practice.png" width="320" alt="Practice with the 3D transmitter"></picture></td>
 </tr></table>
 
-These native screenshots follow your GitHub theme. They show the paused menu, the Device tab before a mic connects and a practice gesture. The connection state, hardware animation and Codex conversation in the film are illustrative.
+These native screenshots follow your GitHub theme. They show the paused menu, the Device tab before a mic connects and a practice gesture.
 
 ## Audio and privacy
 
@@ -177,5 +182,3 @@ Run `./Scripts/verify.sh --full` in a Git checkout on your Mac to test the app, 
 Original code is [MIT licensed](LICENSE). The app bundles [Google liblc3](Vendor/liblc3/UPSTREAM.txt) with its [Apache 2.0 license](Vendor/liblc3/LICENSE). The DJI plate on the icon and 3D model identifies the supported hardware. The MIT license does not cover third-party trademarks. All marks belong to their respective owners.
 
 - Protocol and receiver references include [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey).
-- The thumb in the film was posed and rendered from [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand) ([MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md)). The recreated window is based on [codex-web](https://github.com/0xcaff/codex-web).
-- The closing star field adapts Vercel’s [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy) ([MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE)), inspired by [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/). The stars settle on the contours of the 3D transmitter.

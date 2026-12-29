@@ -10,11 +10,16 @@
 
 **独立したオープンソースプロジェクトです。** DJI、OpenAI、Apple との提携関係はなく、各社の公認製品でもありません。
 
-https://github.com/user-attachments/assets/f7ed695b-992d-429c-9259-68c78e8ff6af
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Selector-dark.gif">
+    <img src="Docs/Screenshots/ja/Selector.gif" width="470" alt="1 回押して呼び出し、取り消しが光ったらもう 1 回押して確定。押さずに待つとキャンセル。">
+  </picture>
+</p>
 
 [インストール](#install) · [接続](#setup) · [Codex の設定](#codex) · [更新と削除](#update)
 
-**0.4.0 の新しい操作** · 一度押して離し、目的のアイコンが光ったらもう一度押して確定します。待つとキャンセルされます。上の動画は旧版の連続押しの操作です。
+**0.4.0 の新しい操作** · 一度押して離し、目的のアイコンが光ったらもう一度押して確定します。待つとキャンセルされます。
 
 | ボタン | 初期設定 | 操作 |
 | --- | --- | --- |
@@ -118,7 +123,7 @@ dji-vibe-mic の「ショートカット → 1 拍目 · 音声入力」も同�
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Practice-dark.png"><img src="Docs/Screenshots/ja/Practice.png" width="320" alt="3D 送信機で試し押し"></picture></td>
 </tr></table>
 
-スクリーンショットは実際のアプリのもので、GitHub の外観に合わせて切り替わります。メニューは一時停止中、デバイス画面は未接続の状態、試し押しは画面上での操作です。動画の接続状態、送信機の動き、Codex の会話はデモ用です。
+スクリーンショットは実際のアプリのもので、GitHub の外観に合わせて切り替わります。メニューは一時停止中、デバイス画面は未接続の状態、試し押しは画面上での操作です。
 
 ## オーディオとプライバシー
 
@@ -177,5 +182,3 @@ Mac 上の Git 作業ツリーで `./Scripts/verify.sh --full` を実行する�
 独自コードは [MIT](LICENSE) で公開しています。[Google liblc3](Vendor/liblc3/UPSTREAM.txt) と [Apache 2.0 ライセンス](Vendor/liblc3/LICENSE)を同梱しています。アイコンと 3D モデルの DJI 銘板は対応機器の識別用です。商標は各権利者に帰属し、本プロジェクトの MIT ライセンスの対象外です。
 
 - プロトコルとレシーバーの参考資料は [MicFlow](https://github.com/Lucas-learner/MicFlow) · [dji-mic-mini](https://github.com/josh-vincent/dji-mic-mini) · [mickey](https://github.com/shaanguan/mickey) です。
-- 動画の親指には [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/profiles/generic-hand)（[MIT © 2019 Amazon](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/assets/LICENSE.md)）を使い、ポーズを調整してレンダリングしました。デモ画面は [codex-web](https://github.com/0xcaff/codex-web) を参考に描き直しました。
-- 動画の星空は [GPT‑6 Astra](https://openai.com/index/gpt-6-astra/) を参考に、Vercel の [Spiral Galaxy](https://vgpu.sh/examples/spiral-galaxy)（[MIT © 2025 Vercel](https://github.com/vercel-labs/vgpu/blob/main/LICENSE)）を改変しました。星が集まり、送信機の立体的な輪郭を描きます。

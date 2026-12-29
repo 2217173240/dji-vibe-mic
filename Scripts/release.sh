@@ -8,18 +8,9 @@ driver="$(plutil -extract CFBundleShortVersionString raw Driver/Info.plist)"
 pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ "$version" =~ $pattern && "$driver" =~ $pattern ]] || { echo 'Expected a stable x.y.z version.' >&2; exit 1; }
 grep -Fqx "#define VM_DRIVER_VERSION \"$driver\"" Sources/MicAudio/include/MicAudio.h || exit 1
-# GitHub renders a bare attachment URL on its own line as a video player.
-# Keep the four guides in sync with the Cask and the app's repair link.
-film_url() {
-    local pattern='^https://github\.com/user-attachments/assets/[0-9a-f-]{36}$'
-    [[ "$(grep -Ec "$pattern" "$1")" == 1 ]] || { echo "Expected one inline video in $1" >&2; return 1; }
-    grep -E "$pattern" "$1"
-}
+# Keep the four guides in sync with the Cask and the app’s repair link.
 # Older English installations open README.en.md directly for setup and repair.
 cmp -s README.md README.en.md || { echo 'Sync the legacy English guide with cp README.md README.en.md' >&2; exit 1; }
-english="$(film_url README.md)"
-chinese="$(film_url README.zh-Hans.md)"
-[[ "$chinese" != "$english" ]] || { echo 'Expected both the Chinese and English films.' >&2; exit 1; }
 guides=(README.md README.zh-Hans.md README.ja.md README.ko.md)
 for guide in "${guides[@]}"; do
     for other in "${guides[@]}"; do
@@ -33,9 +24,13 @@ for guide in "${guides[@]}"; do
         README.zh-Hans.md) folder=Docs/Screenshots ;;
         *) folder="Docs/Screenshots/${guide:7:2}" ;;
     esac
-    if [[ "$guide" != README.zh-Hans.md ]]; then
-        [[ "$(film_url "$guide")" == "$english" ]] || { echo "Stale video in $guide" >&2; exit 1; }
-    fi
+    for animation in "$folder"/Selector{,-dark}.gif; do
+        if [[ ! -s "$animation" || "$(head -c 6 "$animation")" != GIF89a ]] ||
+            ! grep -Fq "\"$animation\"" "$guide"; then
+            echo "Missing selector animation in $guide: $animation" >&2
+            exit 1
+        fi
+    done
     for image in "$folder"/{Menu,Device,Shortcuts,Practice,Calibration,Guide}{,-dark}.png Docs/Screenshots/Codex/{Microphone,SingleTap}.png; do
         if [[ ! -s "$image" ]] || ! grep -Fq "\"$image\"" "$guide"; then
             echo "Missing $image in $guide" >&2

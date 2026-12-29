@@ -40,7 +40,7 @@ macOS 应用和音频驱动都在本机测试。主仓库没有 GitHub Actions �
 
 [Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)。铭牌使用[三维模型的毫米轮廓](../Artwork/Inlay.json)和拉丝金属材质。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
 
-维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和与短片同视角的透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。中文页播放中文片，其他页面播放英文片。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
+维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。运行 `./Scripts/selector.sh` 可用原生 BeatDial 与真实节拍时间表生成四语深浅色 GIF，需本机安装 FFmpeg，仅文档生成时使用。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
 
 ## 发布顺序
 

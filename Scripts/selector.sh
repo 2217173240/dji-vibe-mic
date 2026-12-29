@@ -1,0 +1,25 @@
+#!/bin/bash
+# Reuse the product's timing and native SwiftUI control at deterministic times.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v ffmpeg >/dev/null || { echo "ffmpeg is required for the README artwork." >&2; exit 1; }
+mkdir -p build
+stage="$(mktemp -d "$PWD/build/selector.XXXXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+flags=(-parse-as-library -swift-version 6 -I Sources/MicAudio/include -whole-module-optimization)
+xcrun swiftc "${flags[@]}" -module-name RemoteCore -emit-module -emit-module-path "$stage/RemoteCore.swiftmodule" \
+    -emit-object Sources/RemoteCore/{Gestures,Radio}.swift -o "$stage/RemoteCore.o"
+xcrun swiftc "${flags[@]}" -default-isolation MainActor -I "$stage" Sources/MenuApp/Beat.swift \
+    Artwork/Selector.swift "$stage/RemoteCore.o" -o "$stage/Selector"
+for lang in en zh ja ko; do
+    dest=Docs/Screenshots
+    if [[ "$lang" != zh ]]; then dest="$dest/$lang"; fi
+    for mode in light dark; do
+        suffix=""
+        if [[ "$mode" == dark ]]; then suffix="-dark"; fi
+        "$stage/Selector" "$lang" "$mode" "$stage"
+        ffmpeg -v error -y -framerate 20 -i "$stage/%d.png" -filter_complex \
+          'split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' \
+          -loop 0 "$dest/Selector$suffix.gif"
+    done
+done
