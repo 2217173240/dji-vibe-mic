@@ -62,7 +62,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hub.update.dismiss = { [weak self] in self?.updatePanel.close() }
         hub.update.present = { [weak self] result in
             guard let self else { return }
-            updatePanel.show(result, update: hub.update) { [weak self] in self?.show(.device) }
+            updatePanel.show(result, update: hub.update, parent: window) { [weak self] in self?.show(.device) }
         }
         hub.update.showAfterRestart = { [weak self] in self?.window?.isVisible == true }
         hub.update.willRestart = { NSApp.terminate(nil) }
@@ -151,7 +151,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    func windowDidResize(_ notification: Notification) { updatePanel.follow(window) }
+    func windowDidChangeScreen(_ notification: Notification) { updatePanel.follow(window) }
+
     func windowDidBecomeKey(_ notification: Notification) {
+        updatePanel.follow(window)
         hub.refresh()
         hub.setSettingsVisible(true)
         hub.checkShortcutAccess()
@@ -172,6 +176,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        updatePanel.close()
         hub.stopAccessCheck()
         hub.setSettingsVisible(false)
         hub.cancelSetup()

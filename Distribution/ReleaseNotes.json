@@ -1,9 +1,9 @@
 {
   "version": "1.0.5",
   "notes": {
-    "en": "Try DJI Mic Mini 2 over Bluetooth. Calibrate in Practice and test in a blank document first. This release also fixes a Homebrew build issue when full Xcode is selected.",
-    "zh-Hans": "新增 DJI Mic Mini 2 蓝牙直连实验支持。请先在「试按」中校准，再用空白文稿测试。修复选用完整版 Xcode 时 Homebrew 编译可能失败的问题。",
-    "ja": "DJI Mic Mini 2 の Bluetooth 接続に試験対応しました。まず「試し押し」で調整し、空の書類でお試しください。フル版 Xcode 選択時に Homebrew のビルドが失敗する問題も修正しました。",
-    "ko": "DJI Mic Mini 2의 Bluetooth 연결을 실험적으로 지원합니다. 먼저 연습 화면에서 보정하고 빈 문서에서 시험하세요. 전체 Xcode 선택 시 Homebrew 빌드가 실패할 수 있는 문제도 수정했습니다."
+    "en": "Try DJI Mic Mini 2 over Bluetooth. Calibrate in Practice and test in a blank document first. Update dialogs now stay centered on Settings. This release also fixes a Homebrew build issue when full Xcode is selected.",
+    "zh-Hans": "新增 DJI Mic Mini 2 蓝牙直连实验支持。请先在「试按」中校准，再用空白文稿测试。更新弹窗跟随设置窗口居中。修复选用完整版 Xcode 时 Homebrew 编译可能失败的问题。",
+    "ja": "DJI Mic Mini 2 の Bluetooth 接続に試験対応しました。まず「試し押し」で調整し、空の書類でお試しください。更新ダイアログを設定ウインドウの中央に表示します。フル版 Xcode 選択時に Homebrew のビルドが失敗する問題も修正しました。",
+    "ko": "DJI Mic Mini 2의 Bluetooth 연결을 실험적으로 지원합니다. 먼저 연습 화면에서 보정하고 빈 문서에서 시험하세요. 업데이트 대화상자가 설정 창 중앙에 표시됩니다. 전체 Xcode 선택 시 Homebrew 빌드가 실패할 수 있는 문제도 수정했습니다."
   }
 }

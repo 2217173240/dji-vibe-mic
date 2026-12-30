@@ -278,3 +278,28 @@ private func sample(
         #expect(size.width == 408 && size.height > 40 && size.height < 500)
     }
 }
+
+@MainActor @Test func updatePanelsCenterOnTheSettingsFrameAcrossScreensAndSizes() throws {
+    let parent = NSWindow(contentRect: .zero, styleMask: [.titled, .fullSizeContentView],
+                          backing: .buffered, defer: false)
+    let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .closable, .nonactivatingPanel],
+                        backing: .buffered, defer: false)
+    parent.isReleasedWhenClosed = false
+    panel.isReleasedWhenClosed = false
+    defer { panel.close(); parent.close() }
+    #expect(!NSScreen.screens.isEmpty)
+    for screen in NSScreen.screens {
+        for height in [424, 506, 568] {
+            let bounds = screen.visibleFrame
+            guard bounds.width >= 480 && bounds.height >= CGFloat(height) else { continue }
+            parent.setFrame(NSRect(x: bounds.minX + 12, y: bounds.minY + 8,
+                                   width: 480, height: CGFloat(height)), display: false)
+            for size in [66, 108, 192] {
+                panel.setContentSize(NSSize(width: 408, height: size))
+                UpdatePanel.align(panel, over: parent)
+                #expect(abs(panel.frame.midX - parent.frame.midX) <= 1)
+                #expect(abs(panel.frame.midY - parent.frame.midY) <= 1)
+            }
+        }
+    }
+}

@@ -2,30 +2,66 @@ import SwiftUI
 
 /// A background result must not take the insertion point or turn a Return
 /// intended for another application into an installation.
-final class UpdatePanel {
+final class UpdatePanel: NSObject, NSWindowDelegate {
     private var panel: NSPanel?
 
     func close() {
         panel?.close()
-        panel = nil
     }
 
-    func show(_ result: SoftwareUpdate.Result, update: SoftwareUpdate, openDevice: @escaping () -> Void) {
+    func windowWillClose(_ notification: Notification) {
+        guard let panel, notification.object as? NSWindow === panel else { return }
+        panel.parent?.removeChildWindow(panel)
+        self.panel = nil
+    }
+
+    // Child windows follow translations automatically. Settings also resizes
+    // from its top edge when the tab, connection or update status changes.
+    func follow(_ window: NSWindow?) {
+        guard let panel, let window, window.isVisible, !window.isMiniaturized else { return }
+        Self.align(panel, over: window)
+        if panel.parent !== window {
+            panel.isMovable = false
+            window.addChildWindow(panel, ordered: .above)
+        }
+    }
+
+    static func align(_ panel: NSPanel, over window: NSWindow) {
+        let host = window.frame
+        let size = panel.frame.size
+        let origin = NSPoint(x: host.midX - size.width / 2, y: host.midY - size.height / 2)
+        var target = NSRect(origin: origin, size: size)
+        if let bounds = window.screen?.visibleFrame {
+            target.origin.x = max(bounds.minX, min(target.minX, bounds.maxX - size.width))
+            target.origin.y = max(bounds.minY, min(target.minY, bounds.maxY - size.height))
+        }
+        panel.setFrameOrigin(target.origin)
+    }
+
+    func show(_ result: SoftwareUpdate.Result, update: SoftwareUpdate, parent: NSWindow?,
+              openDevice: @escaping () -> Void) {
         close()
         let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .closable, .nonactivatingPanel],
                             backing: .buffered, defer: false)
         panel.title = localized("软件更新")
         panel.isReleasedWhenClosed = false
+        panel.delegate = self
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         let content = NSHostingView(rootView: UpdateMessage(
             result: result, update: update, managed: BrewUpgrade.managed,
             dismiss: { [weak self] in self?.close() }, openDevice: openDevice))
         panel.setContentSize(content.fittingSize)
+        content.sizingOptions = []
         panel.contentView = content
-        panel.center()
         self.panel = panel
-        panel.orderFrontRegardless()
+        follow(parent)
+        if panel.parent == nil {
+            panel.center()
+            panel.orderFrontRegardless()
+        } else {
+            panel.orderFront(nil)
+        }
     }
 }
 

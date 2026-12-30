@@ -6,6 +6,7 @@
 
 ## 1.0.5 Mini 2 与 Homebrew
 
+- **更新窗口**。在两块屏幕上用独立 AppKit 宿主展示新版、已是最新、检查失败三种结果，分别测量初次展示、移动和改变设置窗口高度后的中心差。18 次测量最大偏移为 0 点。测试使用本地版本数据，未安装更新。
 - **社区实测**。[bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 在一枚 Mini 2 上记录了唯一的 SPP 12、920 帧音频解码、543 个状态报告及两次分开的按下和松开。该测试未发出快捷键。对照两个仓库，使用的串口解析器与解码器一致。没有将一代的端到端结果套用到 Mini 2。
 - **本地回归**。验证一代和 Mini 2 名称、近似型号拒绝、相同后缀的电量隔离、USB 音源范围和原有串口安全检查。Mini 2 的端到端实机测试仍按[清单](Hardware.md)进行。
 - **暂不接入**。[taka-stack 的 Mini 2S USB 分支](https://github.com/taka-stack/dji-vibe-mic/commit/0f64f4555f4a911ce55db581192fe5f9ff629ea3)说明新增 USB ID 未经真机验证，无法仅凭 ID 判定消费控制事件安全。[JosssphZhou 的 Mic 3 项目](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3)使用独立的 libusb 接收器协议。[Terfno 的直接输入模式](https://github.com/Terfno/dji-vibe-mic-mini2/commit/f62236b900fa44c572319d9b98f0e03d18beb268)需单独选择 USB 输入。本项目保留统一虚拟麦克风。
