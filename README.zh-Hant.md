@@ -1,14 +1,25 @@
-# dji-vibe-mic
+# dji-vibe-mic<img align="right" width="40" src="Docs/Icon.png" alt="黑色發射器、銀色 DJI 銘牌和藍色指示燈">
 
-<img align="right" width="10%" src="Docs/Icon.png" alt="黑色發射器、銀色 DJI 銘牌和藍色指示燈">
+<sub>[English](README.md) · [简体中文](README.zh-Hans.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md)</sub>
 
-[English](README.md) · [简体中文](README.zh-Hans.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
+**一個按鈕。三個動作。任何 App。** 用 DJI Mic 配對鍵聽寫、送出、還原。
 
-**一個按鈕。三個動作。任何 App。**
+<a id="install"></a>
 
-用 DJI Mic 的配對鍵控制 Mac。透過 Codex 等支援全域聽寫的 App 輸入文字，由你決定何時送出。
+```sh
+brew install --cask misakago/tap/dji-vibe-mic
+```
 
-[安裝](#install) · [連接裝置](#setup) · [設定 Codex](#codex) · [更新與移除](#update)
+<details>
+<summary>Apple 晶片 · macOS 26+ · 安裝</summary>
+
+[Homebrew](https://brew.sh/) · 最新 Apple 命令列工具（`xcode-select --install`）。
+
+Homebrew 會在本機編譯並簽署。依系統提示授權安裝虛擬麥克風，首次安裝後 App 會自動開啟。目前版本尚未經 Apple 公證。
+
+</details>
+
+[連接裝置](#setup) · [設定 Codex](#codex) · [更新與移除](#update)
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/zh-Hant/Menu-dark.png"><img src="Docs/Screenshots/zh-Hant/Menu.png" width="32.96%" alt="選單列的快速鍵與底部控制項"></picture>&nbsp;&nbsp;&nbsp;
@@ -22,7 +33,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="66%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="95%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
 </p>
 
 <p align="center"><sub>畫面使用範例資料。試按可預覽六款機型，實際支援情況請見下方。</sub></p>
@@ -46,17 +57,6 @@
 **聽寫 ⌃⌥D · 送出 ↩ · 還原 ⌘Z**
 
 按一下喚醒選單，目標亮起時再按一下確認，等待即可取消。**Codex 聽寫中，按一下直接結束。** 請避免快速連按兩下，第一代 Mic Mini 韌體可能會切換到接收器模式。
-
-<a id="install"></a>
-## 用 Homebrew 安裝
-
-Apple 晶片 · macOS 26 以上 · [Homebrew](https://brew.sh/) · 最新 Apple 命令列工具（`xcode-select --install`）。
-
-```sh
-brew install --cask misakago/tap/dji-vibe-mic
-```
-
-Homebrew 會在本機編譯並簽署。依系統提示授權安裝虛擬麥克風，首次安裝後 App 會自動開啟。目前版本尚未經 Apple 公證。
 
 <a id="setup"></a>
 ## 第一次使用

@@ -1,14 +1,25 @@
-# dji-vibe-mic
+# dji-vibe-mic<img align="right" width="40" src="Docs/Icon.png" alt="Black transmitter with a brushed silver DJI plate and a blue status light">
 
-<img align="right" width="10%" src="Docs/Icon.png" alt="Black transmitter with a brushed silver DJI plate and a blue status light">
+<sub>**English** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md)</sub>
 
-**English** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+**One button. Three actions. Any app.** Dictate, send and undo with the pairing button on your DJI Mic.
 
-**One button. Three actions. Any app.**
+<a id="install"></a>
 
-Turn the pairing button on your DJI Mic into a macOS remote. Your dictation app turns speech into text. You decide when to send it.
+```sh
+brew install --cask misakago/tap/dji-vibe-mic
+```
 
-[Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
+<details>
+<summary>Apple silicon · macOS 26+ · Setup</summary>
+
+[Homebrew](https://brew.sh/) · current Apple Command Line Tools (`xcode-select --install`).
+
+Homebrew builds and signs the app locally without Apple notarization. Approve the virtual mic installation when macOS asks. The app opens on first install.
+
+</details>
+
+[Pair](#setup) · [Codex setup](#codex) · [Update or remove](#update)
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="34.28%" alt="Menu bar shortcuts and controls"></picture>&nbsp;&nbsp;&nbsp;
@@ -22,7 +33,7 @@ Turn the pairing button on your DJI Mic into a macOS remote. Your dictation app 
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="66%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="95%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
 </p>
 
 <p align="center"><sub>Preview data. The six models in Practice have different levels of hardware support.</sub></p>
@@ -46,17 +57,6 @@ Turn the pairing button on your DJI Mic into a macOS remote. Your dictation app 
 **Dictate ⌃⌥D · Send ↩ · Undo ⌘Z**
 
 Press once to open the selector. Press again on the highlighted action or wait to cancel. **During Codex dictation, press once to stop.** Rapid double presses can switch the original Mic Mini into receiver mode.
-
-<a id="install"></a>
-## Install with Homebrew
-
-Apple silicon · macOS 26+ · [Homebrew](https://brew.sh/) · current Apple Command Line Tools (`xcode-select --install`).
-
-```sh
-brew install --cask misakago/tap/dji-vibe-mic
-```
-
-Homebrew builds and signs the app locally without Apple notarization. Approve the virtual mic installation when macOS asks. The app opens on first install.
 
 <a id="setup"></a>
 ## First use

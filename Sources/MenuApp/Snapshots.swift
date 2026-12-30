@@ -136,18 +136,14 @@
 
         // Reuse the app's actual Metal views and camera for the README.
         private static func gallery(in folder: URL, dark: Bool) async throws {
-            let view = NSHostingView(rootView: Grid(verticalSpacing: 24) {
-                ForEach([0, 3], id: \.self) { index in
-                    GridRow {
-                        ForEach(MicModel.allCases[index..<(index + 3)], id: \.self) { model in
-                            VStack(spacing: 0) {
-                                PracticeMic(model: model, count: 0, tap: {})
-                                Text(verbatim: model.title).font(.headline)
-                            }
-                        }
+            let view = NSHostingView(rootView: HStack(spacing: 0) {
+                ForEach(MicModel.allCases, id: \.self) { model in
+                    VStack(spacing: 4) {
+                        PracticeMic(model: model, count: 0, tap: {})
+                        Text(verbatim: model.title).font(.system(size: 21, weight: .medium))
                     }
                 }
-            }.padding(24))
+            }.padding(.vertical, 20).padding(.horizontal, 12))
             view.safeAreaRegions = []
             let rect = NSRect(origin: NSPoint(x: -3000, y: -3000), size: view.fittingSize)
             let window = NSWindow(contentRect: rect, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)

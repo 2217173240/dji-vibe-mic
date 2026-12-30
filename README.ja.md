@@ -1,14 +1,25 @@
-# dji-vibe-mic
+# dji-vibe-mic<img align="right" width="40" src="Docs/Icon.png" alt="銀色の DJI 銘板と青いランプが付いた黒い送信機">
 
-<img align="right" width="10%" src="Docs/Icon.png" alt="銀色の DJI 銘板と青いランプが付いた黒い送信機">
+<sub>[English](README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · **日本語** · [한국어](README.ko.md)</sub>
 
-[English](README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · **日本語** · [한국어](README.ko.md)
+**ボタンはひとつ。操作は3つ。どのアプリでも。** DJI Mic のリンクボタンで音声入力、送信、取り消し。
 
-**ボタンはひとつ。操作は3つ。どのアプリでも。**
+<a id="install"></a>
 
-DJI Mic のリンクボタンで Mac を操作。音声入力は Codex などの対応アプリに任せ、送信するタイミングは自分で決められます。
+```sh
+brew install --cask misakago/tap/dji-vibe-mic
+```
 
-[インストール](#install) · [接続](#setup) · [Codex の設定](#codex) · [更新と削除](#update)
+<details>
+<summary>Apple silicon · macOS 26+ · 導入手順</summary>
+
+[Homebrew](https://brew.sh/) · 最新の Apple コマンドラインツール（`xcode-select --install`）。
+
+Homebrew がローカルでビルドし、署名します。仮想マイクのインストールを承認すると、初回はアプリが自動で開きます。Apple の公証は受けていません。
+
+</details>
+
+[接続](#setup) · [Codex の設定](#codex) · [更新と削除](#update)
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Menu-dark.png"><img src="Docs/Screenshots/ja/Menu.png" width="34.28%" alt="メニューバーのショートカットと操作ボタン"></picture>&nbsp;&nbsp;&nbsp;
@@ -22,7 +33,7 @@ DJI Mic のリンクボタンで Mac を操作。音声入力は Codex などの
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="66%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="95%" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
 </p>
 
 <p align="center"><sub>画面のデータは表示例です。試し押しでプレビューできる 6 機種の対応状況は下記をご覧ください。</sub></p>
@@ -46,17 +57,6 @@ DJI Mic のリンクボタンで Mac を操作。音声入力は Codex などの
 **音声入力 ⌃⌥D · 送信 ↩ · 取り消し ⌘Z**
 
 1 回押してメニューを開き、目的の操作が光ったらもう一度押します。待つとキャンセルできます。**Codex の音声入力中は 1 回で終了します。** 初代 Mic Mini で素早く 2 回押すとレシーバーモードに切り替わることがあります。
-
-<a id="install"></a>
-## Homebrew でインストール
-
-Apple シリコン · macOS 26 以降 · [Homebrew](https://brew.sh/) · 最新の Apple コマンドラインツール（`xcode-select --install`）。
-
-```sh
-brew install --cask misakago/tap/dji-vibe-mic
-```
-
-Homebrew がローカルでビルドし、署名します。仮想マイクのインストールを承認すると、初回はアプリが自動で開きます。Apple の公証は受けていません。
 
 <a id="setup"></a>
 ## 初期設定
