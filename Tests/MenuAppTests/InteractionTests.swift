@@ -197,7 +197,10 @@ import RemoteCore
     #expect(!report.contains("PRIVATE_IDENTIFIER"))
     #expect(!report.contains("/Users/"))
     #expect(!report.contains("http"))
-    #expect(report.split(separator:"\n").count == 6)
+    let lines = report.split(separator:"\n")
+    #expect(lines.count == 7)
+    #expect(lines.dropFirst().first == "Playback protection inactive")
+    #expect(OutputProtection().summary == "effects 0/0 none · output 0/0 none")
 }
 
 @MainActor @Test func cancelThenResetCannotTurnTailOfTripleIntoSend() async throws {
