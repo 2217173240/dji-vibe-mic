@@ -133,6 +133,8 @@ dji-vibe-mic의 ‘단축키 → 받아쓰기’에도 같은 키를 지정하�
 
 ‘받아쓰기’를 선택해 시작하고 다시 선택해 종료하세요. 글자가 나타나면 다음 문단을 이어서 말하세요. 필요하면 실행 취소를 선택하고 내용을 확인한 뒤 전송을 선택하세요.
 
+메뉴 막대 아이콘 오른쪽 아래의 마이크는 앱이 DJI 오디오를 사용 중임을 나타냅니다. 사선은 오디오 입력이 사용 중이 아니거나 사용할 수 없다는 뜻입니다. 페어링 버튼의 연결 상태는 메뉴 하단에서 확인하세요.
+
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Menu-dark.png"><img src="Docs/Screenshots/ko/Menu.png" width="236" alt="메뉴 막대의 단축키와 하단 제어 버튼"></picture>
 </p>

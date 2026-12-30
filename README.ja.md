@@ -133,6 +133,8 @@ dji-vibe-mic の「ショートカット → 音声入力」も同じキーに�
 
 「音声入力」を選んで開始し、もう一度選んで終了します。文字が表示されてから次の段落を追加します。必要なら取り消し、確認してから送信を選んでください。
 
+メニューバーのアイコン右下にあるマイクは、アプリが DJI の音声を使用中であることを示します。斜線が付くのは音声入力が未使用または利用できないときです。ペアリングボタンの接続状態はメニュー下部で確認できます。
+
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Menu-dark.png"><img src="Docs/Screenshots/ja/Menu.png" width="236" alt="メニューバーのショートカットと操作ボタン"></picture>
 </p>
