@@ -46,12 +46,6 @@ Homebrew 在本机编译并签名。按系统提示授权安装虚拟麦克风�
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Guide-dark.png"><img src="Docs/Screenshots/Guide.png" width="48.38%" alt="配置指引中的虚拟麦克风与单击快捷键"></picture>
 </p>
 
-<p align="center">查看单击快捷键截图（红框标注）</p>
-
-<p align="center">
-  <img src="Docs/Screenshots/Codex/SingleTap.png" width="93%" alt="全局听写下方的「单击快捷键」已设为 ⌃⌥D">
-</p>
-
 </details>
 
 **听写 ⌃⌥D · 发送 ↩ · 撤销 ⌘Z**

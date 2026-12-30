@@ -46,12 +46,6 @@ Homebrew builds and signs the app locally without Apple notarization. Approve th
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Guide-dark.png"><img src="Docs/Screenshots/en/Guide.png" width="48.38%" alt="Setup guide showing the virtual microphone and the single-tap shortcut"></picture>
 </p>
 
-<p align="center">See the single-tap shortcut in the Chinese interface</p>
-
-<p align="center">
-  <img src="Docs/Screenshots/Codex/SingleTap.png" width="93%" alt="The Single-tap shortcut under Global dictation is set to Control + Option + D">
-</p>
-
 </details>
 
 **Dictate ⌃⌥D · Send ↩ · Undo ⌘Z**

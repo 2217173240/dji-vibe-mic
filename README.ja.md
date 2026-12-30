@@ -46,12 +46,6 @@ Homebrew がローカルでビルドし、署名します。仮想マイクの�
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Guide-dark.png"><img src="Docs/Screenshots/ja/Guide.png" width="48.38%" alt="仮想マイクとシングルタップのショートカットを示す設定ガイド"></picture>
 </p>
 
-<p align="center">ショートカット設定を画像で確認する（中国語表示）</p>
-
-<p align="center">
-  <img src="Docs/Screenshots/Codex/SingleTap.png" width="93%" alt="「すべてのアプリで音声入力」のワンタップショートカットを ⌃⌥D に設定した画面">
-</p>
-
 </details>
 
 **音声入力 ⌃⌥D · 送信 ↩ · 取り消し ⌘Z**

@@ -46,12 +46,6 @@ Homebrew 會在本機編譯並簽署。依系統提示授權安裝虛擬麥克�
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/zh-Hant/Guide-dark.png"><img src="Docs/Screenshots/zh-Hant/Guide.png" width="48.38%" alt="設定指南中的虛擬麥克風與單按快速鍵"></picture>
 </p>
 
-<p align="center">檢視單按快速鍵的螢幕截圖（簡體中文，紅框標示）</p>
-
-<p align="center">
-  <img src="Docs/Screenshots/Codex/SingleTap.png" width="93%" alt="全域聽寫下方的「單按快速鍵」已設為 ⌃⌥D">
-</p>
-
 </details>
 
 **聽寫 ⌃⌥D · 送出 ↩ · 還原 ⌘Z**

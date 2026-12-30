@@ -46,12 +46,6 @@ Homebrew가 로컬에서 빌드하고 서명합니다. 가상 마이크 설치�
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Guide-dark.png"><img src="Docs/Screenshots/ko/Guide.png" width="48.38%" alt="가상 마이크와 한 번 누르기 단축키를 보여 주는 설정 안내"></picture>
 </p>
 
-<p align="center">단축키 스크린샷 보기(중국어 화면)</p>
-
-<p align="center">
-  <img src="Docs/Screenshots/Codex/SingleTap.png" width="93%" alt="‘모든 앱에서 받아쓰기’ 아래의 ‘한 번 누르기 단축키’를 ⌃⌥D로 설정한 화면">
-</p>
-
 </details>
 
 **받아쓰기 ⌃⌥D · 전송 ↩ · 실행 취소 ⌘Z**
