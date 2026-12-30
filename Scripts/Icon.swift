@@ -110,6 +110,10 @@ private func render(size: Int, url: URL) throws {
         image.width == image.height, image.width >= (tiny ? 128 : 512)
     else { throw CocoaError(.fileReadCorruptFile) }
     Artwork(ctx: context, side: size, device: image).render()
+    try writePNG(context, to: url)
+}
+
+private func writePNG(_ context: CGContext, to url: URL) throws {
     guard let icon = context.makeImage(),
         let destination = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)
     else { throw CocoaError(.fileWriteUnknown) }
@@ -117,8 +121,93 @@ private func render(size: Int, url: URL) throws {
     guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown) }
 }
 
+private enum Badge: String, CaseIterable {
+    case active = "TransmitterTemplate"
+    case idle = "TransmitterIdleTemplate"
+}
+
+// Inset the microphone into the shell, with a transparent gap around it.
+private func drawBadge(_ badge: Badge, in context: CGContext, scale: Int) {
+    context.setBlendMode(.clear)
+    context.fillEllipse(in: CGRect(x: 12.25, y: -1, width: 8.5, height: 10.5))
+    context.setBlendMode(.normal)
+    // Keep the slash's clear edge from cutting into the transmitter.
+    context.beginTransparencyLayer(auxiliaryInfo: nil)
+    defer { context.endTransparencyLayer() }
+
+    // Snap both edges of the capsule to whole pixels at either scale.
+    let half: CGFloat = scale == 1 ? 1.5 : 1
+    let capsule = CGRect(x: 16.5 - half, y: 3.5, width: 2 * half, height: 4.5)
+    context.addPath(CGPath(roundedRect: capsule, cornerWidth: half, cornerHeight: half, transform: nil))
+    context.fillPath()
+    let radius = half + 1.5
+    let center = CGPoint(x: capsule.midX, y: radius + 2)
+    context.setLineWidth(1)
+    context.setLineCap(.round)
+    context.move(to: CGPoint(x: center.x - radius, y: center.y + 0.75))
+    context.addArc(center: center, radius: radius, startAngle: .pi, endAngle: 2 * .pi, clockwise: false)
+    context.addLine(to: CGPoint(x: center.x + radius, y: center.y + 0.75))
+    context.strokePath()
+
+    guard badge == .idle else { return }
+    // Place the diagonal through pixel centers at both resolutions.
+    let offset: CGFloat = scale == 1 ? 0 : 0.25
+    let slash = CGMutablePath()
+    slash.move(to: CGPoint(x: 14 + offset, y: 7 + offset))
+    slash.addLine(to: CGPoint(x: 19.5, y: 1.5 + 2 * offset))
+    context.setBlendMode(.clear)
+    context.setLineWidth(2)
+    context.addPath(slash)
+    context.strokePath()
+    context.setBlendMode(.normal)
+    context.setLineWidth(1)
+    context.addPath(slash)
+    context.strokePath()
+}
+
+// The same face plate as the Blender model, cut into a 15 pt square.
+// All states share one 21 × 19 pt canvas so the menu anchor never shifts.
+private func menuIcons(in directory: URL) throws {
+    let data = try Data(contentsOf: URL(fileURLWithPath: "Artwork/Inlay.json"))
+    let plate = CGMutablePath()
+    for ring in try JSONDecoder().decode([[CGPoint]].self, from: data) {
+        plate.addLines(between: ring)
+        plate.closeSubpath()
+    }
+    let bounds = plate.boundingBox
+    guard !bounds.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+    let factor = 11.4 / bounds.width
+    // Leave a clear strip of shell between the last letter and the cutout.
+    let placement = CGAffineTransform(translationX: 9.25, y: 10.85)
+        .scaledBy(x: factor, y: factor)
+        .translatedBy(x: -bounds.midX, y: -bounds.midY)
+    for scale in [1, 2] {
+        for badge in Badge.allCases {
+            guard
+                let context = CGContext(
+                    data: nil, width: 21 * scale, height: 19 * scale, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { throw CocoaError(.fileWriteUnknown) }
+            context.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
+            context.setFillColor(gray: 0, alpha: 1)
+            context.addPath(contour(2, 3, 15, 15, 5))
+            context.fillPath()
+            context.saveGState()
+            context.concatenate(placement)
+            context.setBlendMode(.clear)
+            context.addPath(plate)
+            context.fillPath()
+            context.restoreGState()
+            drawBadge(badge, in: context, scale: scale)
+            let filename = badge.rawValue + (scale == 1 ? ".png" : "@2x.png")
+            try writePNG(context, to: directory.appendingPathComponent(filename))
+        }
+    }
+}
+
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+try menuIcons(in: folder.deletingLastPathComponent())
 for size in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
         let filename = "icon_\(size)x\(size)" + (scale == 1 ? "" : "@2x") + ".png"

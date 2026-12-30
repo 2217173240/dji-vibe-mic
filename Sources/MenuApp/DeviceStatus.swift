@@ -90,13 +90,21 @@ enum CodexInput {
 }
 
 extension AudioRoutes.Snapshot {
+    // The virtual input may still have a reader after a disconnection.
+    // Only a route to the current device counts as an active microphone.
+    nonisolated func activeSource(route: AudioRoute?, paused: Bool) -> AudioRoute.Source? {
+        guard inputReady, runningKnown, virtualRunning, !paused,
+            let route, route.device == virtualID else { return nil }
+        return route.source
+    }
+
     @MainActor func inputLabel(route: AudioRoute?, paused: Bool, receiving: Bool?) -> String {
         guard inputReady else { return localizedKey(component == .ready ? InputComponent.unavailable.rawValue : component.rawValue) }
         guard runningKnown else { return localized("读取状态未知") }
         guard virtualRunning else { return localized("当前未使用") }
-        guard !paused, let route, route.device == virtualID else { return localized("读取中 · 静音") }
+        guard let source = activeSource(route: route, paused: paused) else { return localized("读取中 · 静音") }
         if receiving == false { return localized("读取中 · 等待音频") }
-        switch route.source {
+        switch source {
         case .bluetooth: return localized("蓝牙输入中")
         case .usb: return localized("USB 输入中")
         }

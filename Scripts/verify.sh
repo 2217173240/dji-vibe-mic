@@ -48,6 +48,7 @@ for key in CFBundleDisplayName CFBundleName CFBundleExecutable; do
 done
 test "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" = true
 test "$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")" = AppIcon.icns
+swift Tests/Deployment/MenuIcons.swift "$resources"
 iconutil -c iconset -o "$stage/AppIcon.iconset" "$resources/AppIcon.icns"
 for side in 16 32 128 256 512; do
     for scale in 1 2; do

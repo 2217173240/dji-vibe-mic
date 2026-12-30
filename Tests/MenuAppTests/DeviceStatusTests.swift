@@ -3,6 +3,40 @@ import RemoteCore
 import Testing
 @testable import MenuApp
 
+@MainActor @Test func aButtonConnectionAloneDoesNotActivateTheMenuMicrophone() throws {
+    let domain = "menu.badge." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    hub.setControlLink(.usb, transmitter: nil)
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    hub.paused = true
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+}
+
+@Test func activeMicrophoneRequiresAReaderAndACurrentRoute() {
+    let bt = AudioRoute(device: 77, source: .bluetooth)
+    let usb = AudioRoute(device: 77, source: .usb(Receiver(uid: "unit", name: "test")))
+    var audio = AudioRoutes.Snapshot(virtualID: 77, virtualWritable: true, component: .ready)
+    #expect(audio.activeSource(route: bt, paused: false) == nil)
+    audio.virtualRunning = true
+    #expect(audio.activeSource(route: bt, paused: false) == .bluetooth)
+    #expect(audio.activeSource(route: usb, paused: false) == usb.source)
+    #expect(audio.activeSource(route: usb, paused: true) == nil)
+    #expect(audio.activeSource(route: nil, paused: false) == nil)
+    audio.runningKnown = false
+    #expect(audio.activeSource(route: bt, paused: false) == nil)
+    audio.runningKnown = true
+    audio.virtualID = 78
+    #expect(audio.activeSource(route: bt, paused: false) == nil)
+    audio.virtualID = 77
+    audio.component = .stale
+    #expect(audio.activeSource(route: bt, paused: false) == nil)
+}
+
 @MainActor @Test func calibratedPhysicalWakeRemainsVisibleAfterLeavingPracticeOrClosingSettings() throws {
     final class Clock { var time = 5000 }
     for section in [Hub.Section.device, .shortcuts, .practice] {

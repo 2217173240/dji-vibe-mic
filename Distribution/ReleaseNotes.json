@@ -1,9 +1,9 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "notes": {
-    "en": "Try DJI Mic Mini 2 over Bluetooth. Calibrate in Practice and test in a blank document first. Update dialogs now stay centered on Settings. This release also fixes a Homebrew build issue when full Xcode is selected.",
-    "zh-Hans": "新增 DJI Mic Mini 2 蓝牙直连实验支持。请先在「试按」中校准，再用空白文稿测试。更新弹窗跟随设置窗口居中。修复选用完整版 Xcode 时 Homebrew 编译可能失败的问题。",
-    "ja": "DJI Mic Mini 2 の Bluetooth 接続に試験対応しました。まず「試し押し」で調整し、空の書類でお試しください。更新ダイアログを設定ウインドウの中央に表示します。フル版 Xcode 選択時に Homebrew のビルドが失敗する問題も修正しました。",
-    "ko": "DJI Mic Mini 2의 Bluetooth 연결을 실험적으로 지원합니다. 먼저 연습 화면에서 보정하고 빈 문서에서 시험하세요. 업데이트 대화상자가 설정 창 중앙에 표시됩니다. 전체 Xcode 선택 시 Homebrew 빌드가 실패할 수 있는 문제도 수정했습니다."
+    "en": "The menu now opens under the icon on the display you click, even when another display has focus. The new transmitter icon shows a microphone while an app uses DJI audio. A slash means the microphone is idle or unavailable.",
+    "zh-Hans": "修复跨屏首次点击时菜单偏移的问题。即使焦点仍在另一块屏幕，菜单也会对齐你点击的图标。新的发射器图标用麦克风角标表示音频正在使用，空闲或不可用时显示斜线。",
+    "ja": "別のディスプレイにフォーカスがあるとき、最初のクリックでメニューの位置がずれる問題を修正しました。新しい送信機アイコンには、アプリが DJI の音声を使用中はマイクが、未使用時や利用できないときは斜線付きのマイクが表示されます。",
+    "ko": "다른 디스플레이에 포커스가 있을 때 처음 클릭한 메뉴가 아이콘에서 벗어나던 문제를 수정했습니다. 새 송신기 아이콘에는 앱이 DJI 오디오를 사용하는 동안 마이크가 표시됩니다. 사용 중이 아니거나 사용할 수 없을 때는 마이크에 사선이 표시됩니다."
   }
 }

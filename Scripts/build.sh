@@ -76,6 +76,7 @@ if [[ "$mode" == debug ]]; then
 fi
 "$staging/Draw" "$staging/AppIcon.iconset" Resources/Transmitter.png Resources/Transmitter-small.png
 iconutil -c icns -o "$bundle/Contents/Resources/AppIcon.icns" "$staging/AppIcon.iconset"
+cp "$staging"/Transmitter{,Idle}Template{,@2x}.png "$bundle/Contents/Resources/"
 cp LICENSE "$bundle/Contents/Resources/LICENSE.txt"
 for locale in en zh-Hans ja ko; do
     folder="$locale.lproj"

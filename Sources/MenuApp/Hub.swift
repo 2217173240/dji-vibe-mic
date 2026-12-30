@@ -152,9 +152,9 @@ final class Hub {
         var id: String { title }
     }
     var notice: Notice?
-    @ObservationIgnored weak var menuWindow: NSWindow?
+    @ObservationIgnored let menu = MenuPlacement()
     @ObservationIgnored weak var settingsWindow: NSWindow?
-    var menuVisible: Bool { menuWindow?.isVisible == true }
+    var menuVisible: Bool { menu.window?.isVisible == true }
     func menuChanged() {
         cancelCalibration()
         input.cancel()
@@ -429,6 +429,16 @@ final class Hub {
         case .live: return localized("已连接")
         default: return localized("未连接")
         }
+    }
+
+    // Use the audio session, not signal level, so pauses in speech never flicker.
+    var menuIconName: NSImage.Name {
+        audio.activeSource(route: stream, paused: paused) != nil ? "TransmitterTemplate" : "TransmitterIdleTemplate"
+    }
+
+    var menuAccessibilityLabel: String {
+        let mic = audio.inputLabel(route: stream, paused: paused, receiving: nil)
+        return [localized("配对键，\(status)"), localized("虚拟麦克风"), mic].joined(separator: " · ")
     }
 
     var status: String {

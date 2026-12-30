@@ -21,9 +21,15 @@ struct MenuApplication: App {
             Panel(hub: app.hub, open: app.show)
                 .environment(\.locale, AppLanguage.shared.locale)
         } label: {
-            Image(systemName: app.hub.paused ? "mic.slash" : "mic")
-                .symbolRenderingMode(.monochrome)
-                .accessibilityLabel(localized("配对键，\(app.hub.status)"))
+            let label = app.hub.menuAccessibilityLabel
+            if let image = NSImage(named: app.hub.menuIconName) {
+                Image(nsImage: image)
+                    .renderingMode(.template)
+                    .accessibilityLabel(label)
+            } else {
+                // An unpackaged SwiftPM executable has no app resources.
+                Text(verbatim: "DJI").accessibilityLabel(label)
+            }
         }
         .menuBarExtraStyle(.window)
         .commands {
