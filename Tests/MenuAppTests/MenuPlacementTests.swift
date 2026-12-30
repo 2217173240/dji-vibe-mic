@@ -162,6 +162,31 @@ import Testing
     }
 }
 
+@MainActor @Test func menuGlassClipsItsCornersBeforeFirstDisplay() throws {
+    _ = NSApplication.shared
+    let screen = try #require(NSScreen.screens.first).frame
+    let button = CGRect(x: screen.minX + 80, y: screen.maxY - 30, width: 37, height: 30)
+    let placement = try #require(MenuPlacement(screen: screen, button: button))
+    let domain = "menu.corners." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    for compact in [false, true] {
+        defaults.set(compact, forKey: "dictationOnly")
+        let menu = MenuWindow(placement: placement)
+        defer { menu.close() }
+        menu.prepare(hub: Hub(defaults: defaults), open: { _ in })
+        let glass = try #require(menu.contentView as? NSGlassEffectView)
+        let layer = try #require(glass.layer)
+        #expect(!menu.isVisible && menu.hasShadow)
+        #expect(menu.frame.height == (compact ? 88 : 150))
+        #expect(layer.bounds.size == menu.frame.size)
+        #expect(glass.cornerRadius > 0)
+        #expect(layer.masksToBounds)
+        #expect(layer.cornerRadius == glass.cornerRadius)
+        #expect(layer.cornerCurve == .continuous)
+    }
+}
+
 @MainActor @Test func sameDisplayAndKeyboardOpenSynchronously() throws {
     _ = NSApplication.shared
     let screen = try #require(NSScreen.screens.first).frame

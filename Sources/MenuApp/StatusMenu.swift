@@ -175,6 +175,12 @@ final class MenuWindow: NSPanel {
         glass.contentView = host
         setFrame(target, display: false, animate: false)
         contentView = glass
+        // Glass rounds the material, but the key panel's shadow can still
+        // outline its rectangular bounds. Clip before the first order-in.
+        glass.wantsLayer = true
+        glass.layer?.cornerCurve = .continuous
+        glass.layer?.cornerRadius = glass.cornerRadius
+        glass.layer?.masksToBounds = true
         glass.layoutSubtreeIfNeeded()
     }
 

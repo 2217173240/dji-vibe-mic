@@ -1,9 +1,9 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "notes": {
-    "en": "The menu opens under the icon on the first click after switching displays, without flashing in the old position. The microphone badge stays visible whenever DJI audio is ready, even between dictations. A slash means listening is paused or audio is unavailable.",
-    "zh-Hans": "修复跨屏首次点击时菜单先闪现再归位的问题。DJI 音频就绪时，菜单栏的麦克风角标会一直显示，听写结束后也不变。只有暂停监听或音频不可用时才显示斜线。",
-    "ja": "ディスプレイを切り替えて最初にクリックしたとき、メニューが一瞬ずれた位置に表示される問題を修正しました。DJI の音声入力が可能な間は、音声入力を終えてもマイクのアイコンが表示されます。一時停止中や音声入力が利用できないときだけ斜線が付きます。",
-    "ko": "다른 디스플레이에서 처음 클릭할 때 메뉴가 이전 위치에 잠깐 나타나던 문제를 해결했습니다. DJI 오디오 입력이 준비되면 받아쓰기를 마친 뒤에도 마이크 표시가 유지됩니다. 일시 정지 중이거나 오디오 입력을 사용할 수 없을 때만 사선이 표시됩니다."
+    "en": "Fixed thin lines that could appear outside the rounded corners of the menu bar popover in light and dark mode.",
+    "zh-Hans": "修复菜单栏弹窗圆角外出现直角细线的问题。深浅色外观下均保留原有的玻璃质感和阴影。",
+    "ja": "メニューバーから開いたパネルの丸い角の外側に細い線が残ることがある問題を、ライトモードとダークモードの両方で修正しました。",
+    "ko": "라이트 모드와 다크 모드에서 메뉴 막대 팝업의 둥근 모서리 바깥에 가는 선이 나타나는 문제를 수정했습니다."
   }
 }
