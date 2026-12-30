@@ -63,9 +63,16 @@ macOS 用[指定要求](https://developer.apple.com/documentation/xcode/creating
 gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)" --jq '.commit.verification | {verified, reason}'
 ```
 
+## 本地验收
+
+- **快速发布**用于只改外观、布局或文案的小版本。对照上个正式标签确认范围，复现并检查改动处，运行相关测试（如 `swift test --disable-keychain --no-parallel --filter MenuPlacementTests`），再运行 `./Scripts/build.sh` 和 `(cd dist && shasum -a 256 -c SHA256SUMS)`。只刷新受影响的截图。
+- **完整发布**用于涉及设备、音频、按键行为、权限、签名、依赖、安装或更新逻辑的变更，以及影响范围不明确的情况。在本机运行 `./Scripts/verify.sh --full`。
+
+两条路径都保留 Verified 提交、标签源码核对、Homebrew 校验和更新清单验证。Mac 构建与测试都在本机完成。
+
 ## 发布顺序
 
-1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。同步更新 `Distribution/ReleaseNotes.json` 的版本和四语摘要，每种语言不超过 360 个字符。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交后在本机运行 `./Scripts/verify.sh --full`。
+1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。同步更新 `Distribution/ReleaseNotes.json` 的版本和四语摘要，每种语言不超过 360 个字符。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。按上面的范围完成本地验收，核对提交签名。
 2. 在同一提交创建 `vX.Y.Z` 标签并推送。工作树保持干净，运行 `./Scripts/release.sh`。脚本下载该标签的真实归档，与本地 Git 提交逐文件比较，生成 `dist/vX.Y.Z` 下的 Cask、`update.json` 和 `SHA256SUMS`。用 `--check` 可离线演练生成与校验。
 3. 将生成的 `dji-vibe-mic.rb` 原样放入 Tap 的 `Casks`，核对版本与 SHA256，提交并推送同名标签，创建对应的 Tap Release。不要手改已发布版本的配方。
 4. 在主仓库为该标签发布正式 Release，附上生成的 `update.json`、`SHA256SUMS` 和配方。GitHub 自动提供标签源码。以匿名 HTTPS 下载并重新验证三份摘要。最后检查安装、应用内更新、CLI 状态和保留的配置。
