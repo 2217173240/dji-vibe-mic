@@ -68,9 +68,7 @@
                     window.orderBack(nil)
                     if index == 2 {
                         try await Task.sleep(for: .milliseconds(900))
-                        hub.tap()
-                        try await Task.sleep(for: .milliseconds(1975))
-                        hub.tap()
+                        hub.tap() // Show the default one-press action in Practice.
                     }
                     try await Task.sleep(for: .milliseconds(370))
                     view.layoutSubtreeIfNeeded()

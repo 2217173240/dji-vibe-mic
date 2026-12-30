@@ -93,6 +93,22 @@ import Testing
     #expect(run.checks == 3)
 }
 
+@MainActor @Test func onePressIsTheDefaultButAnExplicitChoiceSurvivesRelaunch() throws {
+    let domain = "quickStart." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let fresh = Hub(defaults: defaults)
+    #expect(fresh.quickStart && !fresh.dictationOnly)
+    defaults.set(false, forKey: "paused")
+    let upgraded = Hub(defaults: defaults)
+    #expect(upgraded.quickStart)
+    upgraded.quickStart = false
+    let disabled = Hub(defaults: defaults)
+    #expect(!disabled.quickStart)
+    disabled.quickStart = true
+    #expect(Hub(defaults: defaults).quickStart)
+}
+
 @MainActor @Test func dictationOnlyOverridesQuickStartWithoutLosingSavedOrderOrTiming() throws {
     let domain = "test.dji-vibe-mic." + UUID().uuidString
     let defaults = try #require(UserDefaults(suiteName: domain))
@@ -101,10 +117,8 @@ import Testing
     let hub = Hub(defaults: defaults, input: run.input)
     hub.prepareControls()
     hub.setControlLink(.bluetooth, transmitter: "test")
-    #expect(!hub.quickStart && !hub.dictationOnly && hub.requiresCalibration)
+    #expect(hub.quickStart && !hub.dictationOnly && hub.requiresCalibration)
     hub.order = .legacy
-    hub.quickStart = true
-    #expect(hub.requiresCalibration)
     hub.dictationOnly = true
     #expect(hub.visibleActions == [.dictate] && !hub.requiresCalibration)
     hub.section = .practice
@@ -160,6 +174,7 @@ import Testing
     let run = ButtonRun()
     let hub = Hub(defaults: defaults, input: run.input)
     hub.prepareControls()
+    hub.quickStart = false
     hub.section = .practice
     run.idle(12)
     run.report(true)

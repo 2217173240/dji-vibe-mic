@@ -461,7 +461,7 @@ private struct Shortcuts: View {
                         Button("恢复默认快捷键") { hub.resetBindings() }.disabled(hub.editing != nil)
                     }
                 } footer: {
-                    Text("按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
+                    Text("菜单出现后，等目标图标亮起再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
                 }
             }
         }

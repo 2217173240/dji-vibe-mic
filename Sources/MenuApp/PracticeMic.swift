@@ -53,7 +53,7 @@ struct PracticeMic: View {
         .buttonStyle(.plain)
         .onAppear { entered = true }
         .accessibilityLabel("试按配对键")
-        .accessibilityHint("按一下唤醒，图标亮起时再按一下。试按不会发出快捷键。")
+        .accessibilityHint("模拟短按一次配对键。试按不会发出快捷键。")
     }
 }
 

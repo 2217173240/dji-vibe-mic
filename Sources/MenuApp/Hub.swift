@@ -356,7 +356,7 @@ final class Hub {
         let existing = ["beatCalibrationSalt", "lastPane", "pace", "paused", "link", "shortcuts", "releaseLastAttempt"]
             .contains { defaults.object(forKey: $0) != nil }
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
-        quickStart = defaults.bool(forKey: "quickStart")
+        quickStart = defaults.object(forKey: "quickStart") as? Bool ?? true
         dictationOnly = defaults.bool(forKey: "dictationOnly")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")

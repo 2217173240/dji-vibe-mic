@@ -19,7 +19,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**How to press** · Press once to wake the selector. Release, then press again while your action is highlighted. Wait to cancel.
+**How to press** · When Codex is idle, press once to start dictation. During dictation, press once to open the selector, then press again when the action you want lights up. Wait to cancel.
 
 | Default beat | Shortcut | Action |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts → Beat order**. Upgrading keeps your current order. Shortcuts stay with their actions.
 
-**Shortcuts** also offers two optional switches. Both are off by default.
+In **Shortcuts**, **Start Dictation with One Press** is on by default and **Dictation Only** is off. Updates keep your saved choices.
 
 - **Start Dictation with One Press** starts dictation when Codex is running and appears idle. During dictation, shortly after a toggle, or if the state is unclear, press once to open the usual menu. Choose Dictate to stop.
 - **Dictation Only** sends just the dictation shortcut. Press once to start and once to stop. This takes priority over quick start and hides the menu, Send and Undo. No beat calibration is needed. Avoid rapid double presses in every mode.
@@ -95,7 +95,7 @@ Choose **Device → Language** to use English, Simplified Chinese, Japanese or K
 | Step | What happens | What to check |
 | --- | --- | --- |
 | Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Keep your usual macOS input. |
-| Dictation | Choosing Dictate sends ⌃⌥D once to start or stop global dictation. | Match the single-tap shortcut in both apps. Single-tap refers to one keyboard shortcut. The physical button still wakes, then confirms. |
+| Dictation | Starting or stopping dictation sends ⌃⌥D once. | Match the single-tap shortcut in both apps. |
 | Editing | The desktop app inserts the transcript at the cursor. Undo sends ⌘Z and Send presses Return. | Focus the Codex composer first. The editor determines what Undo affects and whether Return sends or inserts a line break. |
 
 Click **Device → Set Up Codex ↗**. The [ChatGPT desktop app that includes Codex](https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app) opens its main Settings page. A small, movable guide shows where to go. Choose **Voice** in the sidebar, then follow the two steps below. **View Screenshots** opens the original shortcut screenshot in Chinese offline.
@@ -130,7 +130,7 @@ If a shortcut is blocked, check **Device → Diagnostics… → Last confirmatio
 
 In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃⌥D** again. Once the text appears, click the Codex prompt and try the same sequence with the pairing button.
 
-Choose Dictate to start and again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when dictation finishes.
+Press once to start. To stop, press to open the menu and press again when **Dictate** lights up. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>

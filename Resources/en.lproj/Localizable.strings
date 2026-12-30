@@ -81,14 +81,14 @@
 "慢 · 650 ms" = "Slow · 650 ms";
 "恢复默认快捷键" = "Restore Defaults";
 "试按…" = "Practice…";
-"按一下唤醒，目标图标亮起时再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。" = "Press once to wake. Press again when the action lights up, or wait to cancel. Rapid presses may switch connection modes.";
+"菜单出现后，等目标图标亮起再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。" = "When the menu appears, press again as the action lights up, or wait to cancel. Rapid presses may switch connection modes.";
 "虚拟麦克风电平" = "Dictation mic level";
 "结束试按" = "Done";
 "识别为%@，%@" = "Detected %@, %@";
 
 /* Practice */
 "试按配对键" = "Try the Pairing Button";
-"按一下唤醒，图标亮起时再按一下。试按不会发出快捷键。" = "Press once to wake, then again when an icon lights up. Practice sends no shortcuts.";
+"模拟短按一次配对键。试按不会发出快捷键。" = "Simulate a short press of the pairing button. Practice sends no shortcuts.";
 
 /* Software update */
 "软件更新" = "Software Update";
