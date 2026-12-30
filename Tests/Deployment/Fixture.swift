@@ -1,6 +1,16 @@
 import Darwin
 import Foundation
 
+// Give the staging copy its own audio client lifecycle. Never depend on
+// whether someone is dictating into the installed app during verification.
+@MainActor private var busyOnCheck = 0
+
+@MainActor func fixtureInputBusy() -> Bool {
+    guard busyOnCheck > 0 else { return false }
+    busyOnCheck -= 1
+    return busyOnCheck == 0
+}
+
 // Compiled only for verification. Use real, signed apps in a temporary
 // directory. Fault injection replaces privileged operations and login items.
 @MainActor func exerciseDeployment() throws {
@@ -65,6 +75,24 @@ import Foundation
     guard launches == [target] else { throw Failure.unexpected }
     try fm.removeItem(at: target)
     try fm.copyItem(at: previous, to: target)
+    // Block before shutdown and recheck immediately before the swap.
+    for check in [1, 2] {
+        busyOnCheck = check
+        do {
+            try install(target, version: version, applyDriver: fail)
+            throw Failure.unexpected
+        } catch where String(describing: error).hasPrefix("INPUT_BUSY:") {}
+        guard busyOnCheck == 0, fm.contentsEqual(atPath: previous.path, andPath: target.path)
+        else { throw Failure.unexpected }
+    }
+    busyOnCheck = 1
+    do {
+        try uninstall(target, removeInput: { throw Failure.unexpected }, unregister: { _ in })
+        throw Failure.unexpected
+    } catch where String(describing: error).hasPrefix("INPUT_BUSY:") {}
+    guard busyOnCheck == 0, fm.contentsEqual(atPath: previous.path, andPath: target.path)
+    else { throw Failure.unexpected }
+    print("PASS: active input blocks removal and both upgrade stages")
     do { try install(target, version: version, applyDriver: fail); throw Failure.unexpected } catch Failure.cancelled
     {}
     guard fm.contentsEqual(atPath: previous.path, andPath: target.path) else { throw Failure.unexpected }

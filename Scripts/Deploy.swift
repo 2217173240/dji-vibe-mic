@@ -90,9 +90,14 @@ private struct Failure: Error, CustomStringConvertible {
 }
 
 @MainActor private func verifyIdle() throws {
-    guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
-    guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
-    if try input.isRunningInAProcess {
+    #if DEPLOYMENT_TEST
+        let busy = fixtureInputBusy()
+    #else
+        guard let input = try AudioHardwareSystem.shared.device(forUID: inputUID) else { return }
+        guard try input.uid == inputUID else { throw Failure("Could not identify the dictation input.") }
+        let busy = try input.isRunningInAProcess
+    #endif
+    if busy {
         throw Failure("INPUT_BUSY: Stop using the dji-vibe-mic virtual input and try again.")
     }
 }
