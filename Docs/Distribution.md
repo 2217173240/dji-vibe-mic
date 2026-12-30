@@ -8,6 +8,7 @@
 - [Homebrew](https://docs.brew.sh/Installation) 在 Apple 芯片上可以安装普通二进制 Cask，因此能运行 `brew` 并不能证明本机有编译器。安装前先确认开发工具目录、Clang、Swift 6.2+ 和 macOS 26+ SDK。这些检查不会修改当前开发工具目录或安装系统软件。缺少工具时可按 [Apple 指引](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)安装独立命令行工具。
 - 正式构建根据实际 SDK 版本选择标签栏和辅助功能接口。编译时只有 SDK 提供声明才引用新接口，运行时仍按系统版本检查。虚拟设备及按键协议与此无关。
 - Homebrew 和手动打包使用同一个[正式构建脚本](../Scripts/compile-release.sh)。它通过 `xcrun` 调用 Apple 的 Swift 和 Clang 编译器。应用、部署工具、图标工具和驱动中互不依赖的任务并行运行。Swift 任务共享本次构建的 SDK 模块缓存，提前准备 AVFoundation 和 MetalKit，保留 `-O` 与全模块优化。每个子任务都必须成功。Homebrew 安装结束时清理暂存源码和缓存。调试与测试仍用 SwiftPM。
+- 参考 [PR #4](https://github.com/Misakago/dji-vibe-mic/pull/4)，仅在 Homebrew 模式且 `xcrun` 解析到完整版 Xcode 默认工具链时，对主应用的 Swift 编译传入 `-disable-sandbox`，避免重复创建宏插件沙盒。保留 Homebrew 对整个构建的限制。独立 CLT、手动构建、驱动和安装工具不使用这一参数。
 - [构建脚本](../Scripts/build.sh) 拒绝以 root 编译，核对架构、系统、SDK、应用与驱动版本，签名后检查产物。安装包只有输入驱动，没有安装钩子。安装收据的副本只含压缩的应用、驱动包、校验值、驱动版本与一次性部署工具。
 - [部署工具](../Scripts/Deploy.swift) 在应用目标目录准备新副本，核对标识和签名，通过同卷原子替换保留旧副本。驱动缺失、损坏或版本改变时才用系统授权对话框操作固定的系统目录。授权后先在受保护的临时目录复核包摘要。拒绝授权或安装失败时恢复旧应用。不会重启 Core Audio。
 - 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。

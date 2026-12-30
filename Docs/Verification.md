@@ -4,6 +4,13 @@
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 
+## 1.0.5 Mini 2 与 Homebrew
+
+- **社区实测**。[bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 在一枚 Mini 2 上记录了唯一的 SPP 12、920 帧音频解码、543 个状态报告及两次分开的按下和松开。该测试未发出快捷键。对照两个仓库，使用的串口解析器与解码器一致。没有将一代的端到端结果套用到 Mini 2。
+- **本地回归**。验证一代和 Mini 2 名称、近似型号拒绝、相同后缀的电量隔离、USB 音源范围和原有串口安全检查。Mini 2 的端到端实机测试仍按[清单](Hardware.md)进行。
+- **暂不接入**。[taka-stack 的 Mini 2S USB 分支](https://github.com/taka-stack/dji-vibe-mic/commit/0f64f4555f4a911ce55db581192fe5f9ff629ea3)说明新增 USB ID 未经真机验证，无法仅凭 ID 判定消费控制事件安全。[JosssphZhou 的 Mic 3 项目](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3)使用独立的 libusb 接收器协议。[Terfno 的直接输入模式](https://github.com/Terfno/dji-vibe-mic-mini2/commit/f62236b900fa44c572319d9b98f0e03d18beb268)需单独选择 USB 输入。本项目保留统一虚拟麦克风。
+- **构建**。[qzz0518 的 PR #4](https://github.com/Misakago/dji-vibe-mic/pull/4) 提供了完整 Xcode 27.3 的嵌套沙盒复现和验证。本机使用独立 CLT，验证了系统沙盒内的 Observation 宏编译，并用参数测试确认仅 Homebrew 下的完整 Xcode 主应用编译采用该处理。未在本机安装完整 Xcode。
+
 ## 1.0.4 发射器电量与更新提醒
 
 - 蓝牙直连一代 DJI Mic Mini 时，独立运行[电量读取代码](../Sources/MenuApp/TransmitterBattery.swift)，通过 macOS 的 `pmset -g accps -xml` 读到 80%，与系统蓝牙设置一致。系统配件标识符可能是 UUID，无法直接与串口地址比较。仅匹配当前已连接发射器的完整名称，发现同名或缺失值时隐藏。未验证不同固件的上报频率或精度。

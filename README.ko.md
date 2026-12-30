@@ -6,7 +6,7 @@
 
 **버튼 하나. 세 가지 동작. 어떤 앱에서나.**
 
-1세대 DJI Mic Mini의 페어링 버튼으로 Codex나 다른 앱의 입력란에 여러 번 나누어 말하고, 실행을 취소하고, 전송하세요. 마이크가 소리를 담고 데스크톱의 전역 받아쓰기 기능이 글로 옮깁니다. 편집은 현재 앱에 맡기고 이 메뉴 막대 도구는 그 사이를 연결합니다.
+DJI Mic Mini의 페어링 버튼으로 Codex나 다른 앱의 입력란에 여러 번 나누어 말하고, 실행을 취소하고, 전송하세요. 마이크가 소리를 담고 데스크톱의 전역 받아쓰기 기능이 글로 옮깁니다. 편집은 현재 앱에 맡기고 이 메뉴 막대 도구는 그 사이를 연결합니다.
 
 **독립 오픈 소스 프로젝트입니다.** DJI, OpenAI, Apple과 제휴 관계가 없으며 세 회사의 공식 제품이나 인증 제품이 아닙니다.
 
@@ -36,6 +36,10 @@
 **보정이 필요한 이유**　‘받아쓰기’가 켜졌을 때 눌러도 Mac에 Bluetooth 신호가 도착할 때는 이미 다음 박자로 넘어갈 수 있습니다. 송신기마다 지연 시간이 다르고 사람마다 버튼을 누르는 시점도 다릅니다. 보정은 실제 선택에서 시간 차이를 추정해 연습과 실제 사용에 똑같이 적용합니다. 펌웨어 동작은 바뀌지 않습니다.
 
 [Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md)
+
+**DJI Mic Mini 2 · Bluetooth 실험 지원**　송신기를 한 대만 연결하고 ‘연습’에서 보정한 후 빈 문서에서 시험하세요. 모델 이름 식별 방법을 제시한 [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 님과 Mini 2 한 대에서 버튼 신호와 오디오 디코딩을 확인한 [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 님께 감사드립니다. Mini 2의 전체 받아쓰기 과정, 전송, 실행 취소, USB 연결은 아직 실기기 검증이 필요합니다. Mini 2S, Mic 2, Mic 3는 지원하지 않습니다.
+
+전체 Xcode를 사용할 때 발생하는 Homebrew 빌드 문제를 찾아주신 [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) 님께도 감사드립니다.
 
 <a id="install"></a>
 ## Homebrew로 설치

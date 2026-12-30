@@ -39,6 +39,12 @@ xcrun --sdk macosx swiftc "${swift_flags[@]}" -parse-as-library -I Sources/MicAu
     -emit-module -emit-module-path "$out/RemoteCore.swiftmodule" -emit-object Sources/RemoteCore/*.swift \
     -o "$out/RemoteCore.o"
 wait "$audio"
+# Full Xcode starts swift-plugin-server inside a second sandbox for
+# @Observable. Only the cask's MenuApp compile needs this adjustment.
+# Homebrew still confines the build. No third-party macros are loaded.
+if [[ "${3:-false}" == true && "$(xcrun --sdk macosx --find swiftc)" == */Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc ]]; then
+    swift_flags+=(-disable-sandbox)
+fi
 xcrun --sdk macosx swiftc "${swift_flags[@]}" -parse-as-library -I Sources/MicAudio/include -I "$out" -module-name MenuApp \
     -default-isolation MainActor -num-threads 6 Sources/MenuApp/*.swift "$out"/*.o \
     -framework CoreAudio -Xlinker -dead_strip -o "$out/dji-vibe-mic"

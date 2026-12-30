@@ -2,6 +2,10 @@
 
 [一代硬件](HardwareEvidence.md) · [硬件约束表](MicMiniConstraints.json) · [全系列与官网冲突记录](HardwareFamily.md) · [协议样本](WireEvidence.md) · [Apple 接口](PlatformEvidence.md) · [验证与性能](Validation.md)
 
+## 型号边界
+
+Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校验。参考 [John15263 的命名记录](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 和 [bruiselea 的实测](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md)。USB 设备筛选独立保留原范围，蓝牙名称匹配不能授权采集新的 USB 音源。未引入伪装虚拟设备类型、指定应用发键或自动发送逻辑。
+
 ## 参考与取舍
 
 | 依据 | 设计取舍 |
@@ -17,7 +21,7 @@
 
 ## 蓝牙直连
 
-1. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在蓝牙授权后查找已配对且已连接的一代设备，通过 IOBluetooth 打开标准 SPP（UUID 0x1101，RFCOMM 12）。缓存为空时异步查询 SDP 并按原退避时间重试。初次缓存有其他服务却没有串口时也允许刷新一次。只有唯一的 SPP 记录、端口读取成功且为 12 才允许打开。**不探测私有通道 10、11**，参考项目报告过固件卡死。
+1. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在蓝牙授权后查找已配对且已连接的 Mini 或 Mini 2（实验），通过 IOBluetooth 打开标准 SPP（UUID 0x1101，RFCOMM 12）。缓存为空时异步查询 SDP 并按原退避时间重试。初次缓存有其他服务却没有串口时也允许刷新一次。只有唯一的 SPP 记录、端口读取成功且为 12 才允许打开。**不探测私有通道 10、11**，参考项目报告过固件卡死。
 2. [Radio.swift](../Sources/RemoteCore/Radio.swift) 增量接收字节。外层以 `AA` 开始，跟着两字节大端长度，合法高 6 位为 0 到 8 个 125 字节帧，低 10 位为额外控制区长度，最后是 `A5`。只在完整包到齐后处理。尾部残片跨回调保留。
 3. 每帧从 0 开始计数。偏移 12 为循环序号，13 到 123 为 111 字节 LC3plus。偏移 6 和 10 应为 `55`、`10`，取偏移 11 组装状态。22 字节状态以 `55` 起始，长度低 7 位为 22，偏移 7、8 为 `01 77`。偏移 9 存储对 10 到 21 字节计算的 CRC-8（初值 0x77，反射多项式 0x8C）。偏移 12 仅接受 0 或 1。跳号、校验错误、丢失帧头均可中断当前手势。
 4. [StreamWorker.swift](../Sources/MenuApp/StreamWorker.swift) 始终处理已连接通道内的按键报告。待机时不创建解码器。客户端开始读取时，如果当前包已有一部分在缓冲区，只继续读取它的按键数据，下一整包才进入解码。一个 5 ms 的 LC3plus 帧解成 240 个浮点采样，一次跳号最多补入 4 个丢失帧。解码器自行处理损坏帧时还可能触发隐藏。满 16 帧立即提交，回调结束时一并提交剩余至少 4 帧的部分。

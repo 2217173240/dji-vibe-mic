@@ -51,7 +51,7 @@ staging="$(mktemp -d "$PWD/build/app.XXXXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 if [[ "$mode" == release ]]; then
     echo "Building dji-vibe-mic $release from source" >&2
-    if ! ./Scripts/compile-release.sh "$staging" "$sdk" >build/compiler.log 2>&1; then
+    if ! ./Scripts/compile-release.sh "$staging" "$sdk" "$source_install" >build/compiler.log 2>&1; then
         tail -80 build/compiler.log >&2
         echo 'Build failed. Check free space and the installed Command Line Tools.' >&2
         exit 1

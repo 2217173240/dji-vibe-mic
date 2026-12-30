@@ -4,7 +4,7 @@ cask "dji-vibe-mic" do
 
   url "https://github.com/Misakago/dji-vibe-mic/archive/refs/tags/v#{version}.tar.gz"
   name "dji-vibe-mic"
-  desc "DJI Mic Mini pairing button for dictation, undo and send"
+  desc "DJI Mic Mini and Mini 2 pairing button for dictation, undo and send"
   homepage "https://github.com/Misakago/dji-vibe-mic"
 
   depends_on arch: :arm64

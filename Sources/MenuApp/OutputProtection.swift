@@ -128,7 +128,8 @@ struct OutputProtection {
               let transport = try? device.transportType else { return false }
         if [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE,
             kAudioDeviceTransportTypeUSB].contains(transport) {
-            guard let name = try? device.name, !name.isEmpty, !Receiver.matches(name) else { return false }
+            guard let name = try? device.name, !name.isEmpty, !MiniName.matches(name),
+                  !Receiver.matches(name) else { return false }
         }
         switch role {
         case .effects: return (try? device.canBeDefaultSoundEffectsDevice) == true

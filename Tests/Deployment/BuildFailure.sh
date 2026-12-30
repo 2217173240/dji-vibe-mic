@@ -19,6 +19,7 @@ cat >bin/xcrun <<'MOCK'
 case "$*" in
     '--sdk macosx --show-sdk-version') echo 27.3; exit 0 ;;
     '--sdk macosx --find clang') exit 0 ;;
+    '--sdk macosx --find swiftc') echo "${compiler:-/Library/Developer/CommandLineTools/usr/bin/swiftc}"; exit 0 ;;
     '--sdk macosx swiftc -version') echo 'Apple Swift version 6.4.4'; exit 0 ;;
     *'/main.swift'*) part=deploy ;;
     *'Scripts/Icon.swift'*) part=icon ;;
@@ -28,6 +29,7 @@ case "$*" in
     *'-module-name MenuApp'*) part=app ;;
     *) echo 'unknown invocation' >&2;exit 93 ;;
 esac
+if [[ " $* " == *" -disable-sandbox "* ]]; then echo "sandbox-$part" >>"$trace"; fi
 echo "$part" >>"$trace"
 if [[ "$part" == "$failure" ]]; then echo "probe failed $part" >&2; exit 39; fi
 exit 0
@@ -46,6 +48,7 @@ for failure in deploy icon media audio core app package; do
         echo "Build succeeded despite a failed $failure step" >&2
         exit 1
     fi
+    ! grep -q '^sandbox-' "$trace" || exit 1
     grep -q "probe failed $failure" test.log || { cat test.log; exit 1; }
     [[ "$failure" == package ]] || grep -q 'package-complete' "$trace"
     test "$(cat build/Delivery.noindex/proof)" = previous
@@ -53,3 +56,18 @@ for failure in deploy icon media audio core app package; do
     ! compgen -G 'build/app.*' >/dev/null || exit 1
 done
 echo 'PASS: compiler and packaging failures stop the build and preserve existing products'
+
+export failure=app compiler="/Applications/Xcode Beta.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+for mode in homebrew release; do
+    export trace="$out/$mode.trace"
+    if PATH="$PWD/bin:/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash Scripts/build.sh "$mode" >test.log 2>&1; then
+        exit 1
+    fi
+    grep -q "probe failed app" test.log || { cat test.log; exit 1; }
+    if [[ "$mode" == homebrew ]]; then
+        test "$(grep '^sandbox-' "$trace")" = sandbox-app
+    else
+        ! grep -q '^sandbox-' "$trace" || exit 1
+    fi
+done
+echo 'PASS: Xcode macro workaround limited to the Homebrew MenuApp compile'

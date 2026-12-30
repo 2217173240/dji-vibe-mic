@@ -6,7 +6,7 @@
 
 **One button. Three actions. Any app.**
 
-Use the pairing button on a first-generation DJI Mic Mini to dictate in short passages, undo an edit and send from Codex or another text field. The mic captures your voice, your desktop dictation client transcribes it, and the active app handles editing. This menu bar utility connects them.
+Use the pairing button on a DJI Mic Mini to dictate in short passages, undo an edit and send from Codex or another text field. The mic captures your voice, your desktop dictation client transcribes it, and the active app handles editing. This menu bar utility connects them.
 
 **Independent open-source project.** No affiliation with or endorsement by DJI, OpenAI or Apple.
 
@@ -36,6 +36,10 @@ The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts �
 **Why calibrate?** You might press during Dictate but the Bluetooth report can reach your Mac on the next beat. Timing varies with the transmitter and the way you press. Calibration estimates that offset from your own selections and applies it in both Practice and everyday use. It cannot change the firmware’s behavior.
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
+
+**DJI Mic Mini 2 · experimental Bluetooth support** · Connect one transmitter, calibrate in **Practice**, then try a blank document. Thanks to [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) for identifying model names and [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) for testing button reports and audio decoding on one Mini 2. End-to-end dictation, Send, Undo and USB on this model still need hardware testing. Mini 2S, Mic 2 and Mic 3 are outside this release.
+
+Thanks to [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) for diagnosing the Homebrew build issue with full Xcode.
 
 <a id="install"></a>
 ## Install with Homebrew

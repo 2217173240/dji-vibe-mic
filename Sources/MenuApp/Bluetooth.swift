@@ -246,7 +246,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         recovery.audio(playback, now: now)
         name = target.name
         address = target.id
-        // Standard Serial Port service on the first-generation transmitter only.
+        // Both Mini generations require the same unambiguous Serial Port service.
         // Do not probe alternative RFCOMM endpoints (especially 10 or 11).
         guard let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
         else { stop(.unsupported); return }

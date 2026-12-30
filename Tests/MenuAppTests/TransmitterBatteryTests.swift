@@ -13,6 +13,10 @@ private func accessory(_ name: String = tx, _ value: Any = 80, present: Bool = t
 @Test func batteryMatchesOnePresentTransmitterOnly() throws {
     let other = try accessory("DJI Mic Mini-ABC124", 55)
     let first = try accessory()
+    let mini2 = "DJI Mic Mini 2-ABC123"
+    let both = try first + accessory(mini2, 40)
+    #expect(TransmitterBattery.parse(both, matching: mini2) == 40)
+    #expect(TransmitterBattery.parse(both, matching: tx) == 80)
     #expect(TransmitterBattery.parse(other + first, matching: tx) == 80)
     #expect(TransmitterBattery.parse(first + first, matching: tx) == nil)
     #expect(TransmitterBattery.parse(other, matching: tx) == nil)

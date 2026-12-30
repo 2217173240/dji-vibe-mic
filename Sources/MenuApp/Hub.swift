@@ -519,7 +519,7 @@ final class Hub {
         case .poweredOff: return localized("打开系统蓝牙后会自动重连。")
         case .connecting, .recovering: return localized("正在确认发射器的配对键数据。")
         case .retrying: return localized("请保持发射器开机，稍后会自动重连。")
-        case .unsupported: return localized("只支持一代 DJI Mic Mini 的标准串口。")
+        case .unsupported: return localized("未找到兼容的 DJI Mic Mini 或 Mini 2 标准串口。")
         default: return localized("长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
         }
     }

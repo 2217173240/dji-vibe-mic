@@ -10,7 +10,8 @@ nonisolated struct Receiver: Equatable, Sendable {
 
     static func matches(_ name: String) -> Bool {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return name == "wireless mic rx" || MiniName.matches(name)
+        // Bluetooth discovery alone is not evidence of USB receiver support.
+        return name == "wireless mic rx" || MiniName.model(name) == .mini
     }
 }
 

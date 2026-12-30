@@ -1,10 +1,10 @@
 import Foundation
 import MicAudio
 
-/// Incremental SPP demultiplexer for the original Mic Mini. The two framing
+/// Incremental SPP demultiplexer for the Mic Mini family. The two framing
 /// layers are independent of the boundaries of RFCOMM callbacks.
 public struct Radio: Sendable {
-    // First-generation SPP observation. An unreadable entry must still
+    // Observed on Mini and Mini 2. An unreadable entry must still
     // count towards ambiguity, so the caller preserves nil channel IDs.
     public enum SerialService: Equatable, Sendable {
         case refresh, unsupported, open(UInt8)

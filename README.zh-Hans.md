@@ -6,7 +6,7 @@
 
 **一个按钮。三个动作。任意软件。**
 
-用一代 DJI Mic Mini 的配对键，在 Codex 或当前输入框分段口述、撤销和发送。DJI 收音，桌面端的全局听写负责转写，编辑交给当前应用。这个菜单栏工具只做连接。
+用 DJI Mic Mini 的配对键，在 Codex 或当前输入框分段口述、撤销和发送。DJI 收音，桌面端的全局听写负责转写，编辑交给当前应用。这个菜单栏工具只做连接。
 
 **独立第三方开源项目**，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。
 
@@ -36,6 +36,10 @@
 **为什么要校准？** 你在「听写」亮起时按下，Mac 收到蓝牙信号时，可能已经到了下一拍。不同发射器的上报延迟和每个人的按键节奏都有差异。校准用你的实际选择估算时间偏差，让试按和正式操作按同一套时间判定。它只调整按键判定，无法改变固件行为。
 
 [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [硬件对照](Docs/HardwareFamily.md) · [回归与音频测试](Docs/Validation.md)
+
+**DJI Mic Mini 2 · 蓝牙直连实验支持**　只连接一枚发射器，先在「试按」中校准，再用空白文稿测试。感谢 [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 提供型号识别思路，感谢 [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 在一枚 Mini 2 真机上验证按键上报和音频解码。该型号的完整听写、发送、撤销及 USB 链路仍待实机验证。此版本尚不支持 Mini 2S、Mic 2 或 Mic 3。
+
+感谢 [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) 定位使用完整版 Xcode 时的 Homebrew 编译问题。
 
 <a id="install"></a>
 ## 用 Homebrew 安装
