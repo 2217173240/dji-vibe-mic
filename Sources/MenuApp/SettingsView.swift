@@ -8,7 +8,7 @@ extension Hub {
         get { loginEnabled }
         set { setLogin(newValue) }
     }
-    var showUSB: Bool { preference == .usb || (preference == .automatic && usbInventory != .missing) }
+    var showUSB: Bool { preference.receiverFirst || (preference == .automatic && usbInventory != .missing) }
     var showTransmitterPicker: Bool {
         preference != .usb && (transmitters.count > 1 || !transmitter.isEmpty || radioState == .ambiguous)
     }
@@ -157,8 +157,9 @@ private struct Devices: View {
             Section {
                 Picker("连接方式", selection: $hub.preference) {
                     Text("蓝牙优先").tag(Preference.automatic)
+                    Text("接收器优先").tag(Preference.preferReceiver)
                     Text("仅蓝牙").tag(Preference.bluetooth)
-                    Text("仅 USB").tag(Preference.usb)
+                    Text("仅接收器").tag(Preference.usb)
                 }
                 .buttonStyle(.borderless)
                 if hub.preference != .usb {
@@ -177,11 +178,11 @@ private struct Devices: View {
                     bluetoothRow
                 }
                 if hub.showUSB {
-                    LabeledContent("USB 接收器") {
-                        if hub.paused && hub.preference == .usb {
+                    LabeledContent("接收器") {
+                        if hub.paused {
                             HStack(spacing: 9) {
                                 Text("已暂停").foregroundStyle(.secondary)
-                                Button("启动监听") { hub.paused = false }
+                                if hub.preference == .usb { Button("启动监听") { hub.paused = false } }
                             }
                         } else if let issue = hub.usbConnectionIssue {
                             Text(issue).foregroundStyle(.secondary)
@@ -278,8 +279,8 @@ private struct Devices: View {
                     }
                 }
                 if hub.dictation.phase != .idle { DictationResult(hub: hub) }
-                if hub.showUSB && hub.usbInventory != .multiple {
-                    LabeledContent("USB 音频转接") {
+                if hub.showUSB && hub.usbAttached {
+                    LabeledContent("接收器音频") {
                         if hub.microphoneAllowed {
                             Granted()
                         } else {

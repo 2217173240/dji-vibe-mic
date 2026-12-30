@@ -429,9 +429,15 @@ final class Hub {
         case .retrying: return localized("重连中…")
         case .busy: return localized("音频占用中")
         case .unsupported: return localized("不支持此通道")
-        case .live: return localized("已连接")
+        case .live: return link == .usb ? localized("已连接 · 备用") : localized("已连接")
         default: return localized("未连接")
         }
+    }
+
+    // A receiver can supply audio without HID permission when no Bluetooth
+    // path is usable. Never mix that receiver with live Bluetooth controls.
+    private var receiverAudioCandidate: Bool {
+        usbAttached && (link != .bluetooth || audio.hfpRunning)
     }
 
     // The badge indicates audio readiness independently of readers,
@@ -439,7 +445,7 @@ final class Hub {
     private var microphoneReady: Bool {
         guard !paused, !suspended, !reloadingAudio, audioError == nil else { return false }
         return audio.availableRoute(
-            preference: preference, bluetoothLive: link == .bluetooth, usbAttached: usbAttached,
+            preference: preference, bluetoothLive: link == .bluetooth, usbAttached: receiverAudioCandidate,
             microphoneAllowed: microphoneAllowed) != nil
     }
 
@@ -455,19 +461,19 @@ final class Hub {
     var status: String {
         if paused { return localized("已暂停") }
         if requiresCalibration { return localized("需要校准") }
-        if let link { return link == .usb ? localized("USB 已连接") : localized("蓝牙已连接") }
+        if let link { return link == .usb ? localized("接收器已连接") : localized("蓝牙已连接") }
         if preference != .bluetooth {
             switch usbInventory {
-            case .multiple: return localized("多个 USB 接收器")
-            case .single(location: nil): return localized("请检查 USB 连接")
+            case .multiple: return localized("多个接收器")
+            case .single(location: nil): return localized("请检查接收器")
             default: break
             }
         }
         if preference == .usb || (usbAttached && preference != .bluetooth) {
-            if usbState == .busy { return localized("USB 被占用") }
-            if usbState == .needsAccess { return localized("USB 未授权") }
-            if usbAttached { return localized("USB 连接中") }
-            return localized("USB 未连接")
+            if usbState == .busy { return localized("接收器被占用") }
+            if usbState == .needsAccess { return localized("接收器未授权") }
+            if usbAttached { return localized("接收器连接中") }
+            return localized("接收器未连接")
         }
         if !bluetoothAccess { return localized("蓝牙未授权") }
         return bluetoothStatus
@@ -530,7 +536,7 @@ final class Hub {
         }
         if link != nil { return nil }
         if preference != .bluetooth, let usbConnectionIssue { return usbConnectionIssue }
-        if usbState == .needsAccess { return localized("允许输入监控，以便通过 USB 识别发射器上的配对键。") }
+        if usbState == .needsAccess { return localized("允许输入监控，以便通过接收器识别发射器的配对键。") }
         if usbState == .busy { return localized("接收器按键暂时不可用，稍后自动重试。") }
         if preference == .usb { return localized("用数据线将接收器接入这台 Mac。") }
         if audio.hfpRunning { return localized("其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
@@ -559,7 +565,7 @@ final class Hub {
             return localized("暂停期间虚拟麦克风保持静音。启动监听后，在听写应用中选择「\(VM_DEVICE_NAME)」。")
         }
         if preference != .bluetooth, usbAttached, !microphoneAllowed {
-            return localized("USB 转接需允许麦克风访问。仅在虚拟麦克风被使用时读取已识别的 DJI 接收器。")
+            return localized("接收器音频需要麦克风权限。仅在虚拟麦克风被使用时读取已识别的 DJI 接收器。")
         }
         if audio.virtualRunning && stream == nil {
             return localized("当前没有可用音源，虚拟麦克风保持静音。恢复连接后自动继续。")
@@ -851,7 +857,7 @@ final class Hub {
             } else {
                 bluetooth.stop()
             }
-            if preference != .bluetooth && !(bluetooth.state == .live && routes.state.bluetoothAvailable) {
+            if preference.monitorReceiver(bluetoothReady: bluetooth.state == .live && routes.state.bluetoothAvailable) {
                 usb.refresh(usbInventory)
             } else {
                 usb.stop()
@@ -883,9 +889,9 @@ final class Hub {
             }
             audio = routes.state
         }
-        let usbLive = usbState == .live
-        let btLive = radioState == .live && (!usbLive || audio.bluetoothAvailable)
-        let next = preference.select(bluetooth: btLive, usb: usbLive)
+        let next = audio.controlLink(
+            preference: preference, bluetoothLive: radioState == .live,
+            receiverLive: usbAttached && usbState == .live, microphoneAllowed: microphoneAllowed)
         setControlLink(next, transmitter: bluetooth.liveTransmitter)
         updateBattery()
         updateStream()
@@ -918,8 +924,8 @@ final class Hub {
     private func updateStream() {
         defer { scheduleCheck() }
         var desired = audio.route(
-            preference: preference, bluetoothLive: radioState == .live,
-            usbAttached: usbAttached, microphoneAllowed: microphoneAllowed,
+            preference: preference, bluetoothLive: link == .bluetooth,
+            usbAttached: receiverAudioCandidate, microphoneAllowed: microphoneAllowed,
             enabled: monitoring)
         if let failedRoute {
             if desired == failedRoute && uptimeMS() < retryAudioAt {
@@ -963,7 +969,7 @@ final class Hub {
     }
 
     var usesBluetoothTiming: Bool {
-        link == .bluetooth || (link == nil && preference != .usb)
+        link == .bluetooth || (link == nil && !preference.receiverFirst)
     }
 
     func tap() {

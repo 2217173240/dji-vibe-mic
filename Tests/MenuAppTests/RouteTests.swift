@@ -32,7 +32,7 @@ private let ready = AudioRoutes.Snapshot(
                                     case .usb(let device):
                                         #expect(device == receiver)
                                         #expect(attached && permitted && preference != .bluetooth)
-                                        #expect(!bt || preference == .usb)
+                                        #expect(!bt || preference.receiverFirst)
                                     }
                                 }
                                 if demanded {
@@ -267,3 +267,53 @@ private let ready = AudioRoutes.Snapshot(
     #expect(hub.playbackWarning == nil)
 }
 #endif
+
+@Test func preferReceiverFallsBackAndReclaimsOnlyACompletePath() {
+    var snapshot = ready
+    func check(_ expected: Link, attached: Bool = true, hid: Bool = true, permission: Bool = true) {
+        let buttons = snapshot.controlLink(preference: .preferReceiver, bluetoothLive: true,
+            receiverLive: attached && hid, microphoneAllowed: permission)
+        #expect(buttons == expected)
+        let source = snapshot.route(preference: .preferReceiver, bluetoothLive: buttons == .bluetooth,
+            usbAttached: attached && buttons != .bluetooth, microphoneAllowed: permission, enabled: true)
+        #expect(source?.device == 17)
+        #expect(source?.source == (expected == .usb ? .usb(receiver) : .bluetooth))
+    }
+    check(.bluetooth, attached: false)
+    check(.bluetooth, hid: false)
+    check(.bluetooth, permission: false)
+    check(.usb)
+    snapshot.receiver = nil
+    check(.bluetooth)
+    snapshot.receiver = receiver
+    check(.usb)
+    snapshot.hfpRunning = true
+    check(.usb)
+    snapshot.hfpRunning = false
+    check(.bluetooth, attached: false)
+    check(.usb)
+}
+
+@MainActor @Test func receiverPreferenceRestoresAndHandoverClearsThePreviousBeat() throws {
+    let domain = "receiver.preference." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    defaults.set("usb", forKey: "link")
+    let hub = Hub(defaults: defaults)
+    #expect(hub.preference == .usb)
+    hub.preference = .preferReceiver
+    #expect(Hub(defaults: defaults).preference == .preferReceiver)
+    hub.prepareControls()
+    hub.section = .practice
+    var visible: Beat?
+    hub.displayBeat = { visible = $0 }
+    for source in [Link.bluetooth, .usb, .bluetooth, .usb] {
+        hub.setControlLink(source, transmitter: "unit")
+        #expect(visible == nil && hub.result == nil)
+        #expect(hub.usesBluetoothTiming == (source == .bluetooth))
+        hub.tap()
+        #expect(visible != nil)
+    }
+    hub.setControlLink(nil, transmitter: nil)
+    #expect(visible == nil && !hub.usesBluetoothTiming && hub.result == nil)
+}

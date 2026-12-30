@@ -192,12 +192,22 @@ public struct Shutter: Sendable {
 
 public enum Link: String, Sendable { case bluetooth, usb }
 public enum Preference: String, CaseIterable, Sendable {
-    case automatic, bluetooth, usb
+    // Keep the persisted values of the original three modes.
+    case automatic, preferReceiver, bluetooth, usb
+
+    public var receiverFirst: Bool { self == .preferReceiver || self == .usb }
 
     public func select(bluetooth: Bool, usb: Bool) -> Link? {
+        if receiverFirst && usb { return .usb }
         if self != .usb, bluetooth { return .bluetooth }
         if self != .bluetooth, usb { return .usb }
         return nil
+    }
+
+    // The HID collection is opened exclusively. Leave it alone when
+    // Bluetooth wins, but watch for the receiver to return when preferred.
+    public func monitorReceiver(bluetoothReady: Bool) -> Bool {
+        select(bluetooth: bluetoothReady, usb: true) == .usb
     }
 }
 

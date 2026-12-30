@@ -19,8 +19,11 @@ for lang in en zh zh-Hant ja ko; do
         suffix=""
         if [[ "$mode" == dark ]]; then suffix="-dark"; fi
         "$stage/Selector" "$lang" "$mode" "$stage"
-        ffmpeg -v error -y -framerate 20 -i "$stage/%d.png" -filter_complex \
-          'split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' \
-          -loop 0 "$dest/Selector$suffix.gif"
+        # Use 20 ms frames to preserve the short handoff. Generate the palette
+        # separately so ffmpeg need not hold the entire animation in memory.
+        ffmpeg -v error -y -framerate 50 -i "$stage/%d.png" -vf 'palettegen=reserve_transparent=1' \
+          -frames:v 1 -update 1 "$stage/palette.png"
+        ffmpeg -v error -y -framerate 50 -i "$stage/%d.png" -i "$stage/palette.png" \
+          -lavfi 'paletteuse=dither=none:diff_mode=rectangle' -loop 0 -final_delay 2 "$dest/Selector$suffix.gif"
     done
 done

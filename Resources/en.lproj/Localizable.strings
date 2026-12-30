@@ -23,12 +23,14 @@
 "打开蓝牙设置以连接发射器" = "Open Bluetooth settings to connect the transmitter";
 "连接方式" = "Connection";
 "蓝牙优先" = "Prefer Bluetooth";
+"接收器优先" = "Prefer Receiver";
+"已连接 · 备用" = "Connected · Backup";
 "仅蓝牙" = "Bluetooth Only";
-"仅 USB" = "USB Only";
+"仅接收器" = "Receiver Only";
 "发射器" = "Transmitter";
 "自动选择" = "Automatic";
 "已选发射器不在附近" = "Selected transmitter out of range";
-"USB 接收器" = "USB Receiver";
+"接收器" = "Receiver";
 "已暂停" = "Paused";
 "未连接" = "Not connected";
 "允许输入监控…" = "Allow Input Monitoring…";
@@ -52,7 +54,7 @@
 "完成" = "Done";
 "重新检查" = "Check Again";
 "修复说明" = "Repair Guide";
-"USB 音频转接" = "USB Audio";
+"接收器音频" = "Receiver Audio";
 "允许麦克风访问…" = "Allow Microphone Access…";
 "界面语言" = "Language";
 "跟随系统" = "System Default";
@@ -131,22 +133,22 @@
 "连接中…" = "Connecting…";
 "重连中…" = "Reconnecting…";
 "不支持此通道" = "Unsupported channel";
-"USB 已连接" = "USB connected";
+"接收器已连接" = "Receiver connected";
 "蓝牙已连接" = "Bluetooth connected";
-"USB 被占用" = "USB in use";
-"USB 未授权" = "USB not allowed";
-"USB 连接中" = "Connecting USB…";
-"USB 未连接" = "USB disconnected";
+"接收器被占用" = "Receiver busy";
+"接收器未授权" = "Receiver access denied";
+"接收器连接中" = "Connecting receiver…";
+"接收器未连接" = "Receiver disconnected";
 "蓝牙未授权" = "Bluetooth not allowed";
 
 /* Audio and device guidance */
 "系统设备名称：%@" = "System device name: %@";
 "蓝牙输入中" = "Bluetooth in use";
-"USB 输入中" = "USB in use";
+"接收器输入中" = "Receiver in use";
 "静音" = "Silent";
 "音频传输暂时中断（%@），将自动重试。" = "Audio interrupted (%@). Retrying automatically.";
 "请检查接收器与 USB 数据线。" = "Check the receiver and the USB data cable.";
-"允许输入监控，以便通过 USB 识别发射器上的配对键。" = "Allow Input Monitoring to use the transmitter’s pairing button over USB.";
+"允许输入监控，以便通过接收器识别发射器的配对键。" = "Allow Input Monitoring to use the transmitter’s pairing button through the receiver.";
 "接收器按键暂时不可用，稍后自动重试。" = "Button input from the receiver is unavailable. Retrying automatically.";
 "用数据线将接收器接入这台 Mac。" = "Connect the receiver to your Mac with a USB data cable.";
 "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。" = "Another app is using DJI Bluetooth audio. Reconnecting when it’s free.";
@@ -160,7 +162,7 @@
 "请按修复说明重新安装与当前版本配套的音频组件。" = "Follow the repair guide to reinstall the matching audio plug-in.";
 "当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。" = "The plug-in can’t receive audio. Check again, then see the repair guide if needed.";
 "暂停期间虚拟麦克风保持静音。启动监听后，在听写应用中选择「%@」。" = "Audio is silent while paused. When you resume, select “%@” in your dictation app.";
-"USB 转接需允许麦克风访问。仅在虚拟麦克风被使用时读取已识别的 DJI 接收器。" = "Allow microphone access for USB audio. Only a recognized DJI receiver is used, and only on demand.";
+"接收器音频需要麦克风权限。仅在虚拟麦克风被使用时读取已识别的 DJI 接收器。" = "Allow microphone access for receiver audio. Only a recognized DJI receiver is used, and only on demand.";
 "当前没有可用音源，虚拟麦克风保持静音。恢复连接后自动继续。" = "No audio source. The input stays silent until a source reconnects.";
 "只在听写应用中选择此输入。按需传输声音，不改系统输入和输出。" = "Select this input in your dictation app only. Audio streams on demand without changing system defaults.";
 
@@ -214,8 +216,8 @@
 "，" = ", ";
 "键 %@" = "Key %@";
 "请只接入一个 USB 接收器。" = "Connect just one USB receiver.";
-"多个 USB 接收器" = "Multiple USB receivers";
-"请检查 USB 连接" = "Check USB connection";
+"多个接收器" = "Multiple receivers";
+"请检查接收器" = "Check receiver";
 
 /* Bluetooth calibration */
 "快 · 750 ms" = "Fast · 750 ms";

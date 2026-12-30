@@ -106,7 +106,7 @@ extension AudioRoutes.Snapshot {
         if receiving == false { return localized("读取中 · 等待音频") }
         switch source {
         case .bluetooth: return localized("蓝牙输入中")
-        case .usb: return localized("USB 输入中")
+        case .usb: return localized("接收器输入中")
         }
     }
 }
@@ -159,7 +159,7 @@ struct Diagnostics: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(localized("诊断")).font(.headline)
             Group {
-                LabeledContent(localized("按键来源"), value: hub.link == .bluetooth ? "Bluetooth" : hub.link == .usb ? "USB" : "—")
+                LabeledContent(localized("按键来源"), value: hub.link == .bluetooth ? localized("蓝牙") : hub.link == .usb ? localized("接收器") : "—")
                 LabeledContent(localized("蓝牙校准"), value: hub.calibrationLabel)
                 LabeledContent(localized("最近一次确认"), value: localizedKey(hub.lastDelivery.rawValue))
                 LabeledContent(localized("系统发键权限"), value: permission)

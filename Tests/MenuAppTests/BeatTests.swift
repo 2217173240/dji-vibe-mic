@@ -296,12 +296,12 @@ import Testing
     hub.section = .practice
     var beat: Beat?
     hub.displayBeat = { beat = $0 }
-    for link in [Preference.automatic, .bluetooth, .usb] {
+    for link in Preference.allCases {
         hub.preference = link
         for pace in Pace.allCases {
             hub.pace = pace
             hub.tap()
-            #expect(beat?.timing.slot == pace.slot + (link == .usb ? 0 : 350))
+            #expect(beat?.timing.slot == pace.slot + (link.receiverFirst ? 0 : 350))
             #expect(beat?.timing.confirmationDelay == 0)
         }
     }
@@ -434,5 +434,48 @@ func visualAndPhysicalSlotsFollowOrder(order: BeatOrder) {
             input.setOrder(order == .standard ? .legacy : .standard)
             #expect(!input.isPending && beat == nil)
         }
+    }
+}
+
+@MainActor @Test(arguments: BeatOrder.choices)
+func highlightCrossesBothGapsWithoutChangingSelection(order: BeatOrder) throws {
+    for pace in Pace.allCases {
+        for delay: Int? in [nil, 0, 550, 1100] {
+            let timing = BeatTiming(pace: pace, bluetoothDelay: delay, order: order)
+            let beat = Beat(start: 8100, timing: timing, armed: true, selection: nil)
+            for i in 0..<2 {
+                let start = beat.start + timing.window(order.actions[i]).upperBound
+                let end = beat.start + timing.window(order.actions[i + 1]).lowerBound
+                let from = CGFloat(22 + 34 * i)
+                var last = try #require(BeatHighlight.sample(beat, at: start - 1, reduced: false))
+                #expect(last.x == from && last.fraction == 1)
+                #expect(end - start == 150)
+                for time in start..<end {
+                    let step = try #require(BeatHighlight.sample(beat, at: time, reduced: false))
+                    #expect(step.x >= last.x && step.x - last.x < 0.35)
+                    #expect(step.width >= 21 && step.height >= 16 && step.opacity > 0.6)
+                    #expect(step.fraction <= last.fraction)
+                    #expect(beat.active(at: time) == nil)
+                    #expect(BeatHighlight.sample(beat, at: time, reduced: true) == nil)
+                    last = step
+                }
+                let next = try #require(BeatHighlight.sample(beat, at: end, reduced: false))
+                #expect(next.x == from + 34 && next.fraction == 0)
+                #expect(beat.active(at: end) == order.actions[i + 1])
+                #expect(BeatHighlight.sample(beat, at: end, reduced: true)?.fraction == 1)
+            }
+            #expect(BeatHighlight.sample(beat, at: beat.end, reduced: false) == nil)
+        }
+    }
+}
+
+@MainActor @Test func anUnarmedOrConfirmedBeatCannotSlideToAnotherAction() {
+    let timing = BeatTiming(pace: .normal, bluetoothDelay: 550)
+    let held = Beat(start: 0, timing: timing, armed: false, selection: nil)
+    let confirmed = Beat(start: 0, timing: timing, armed: true, selection: .send)
+    for time in [0, 500, 550, 1475, 2475, 3200, 3450, 3950] {
+        #expect(BeatHighlight.sample(held, at: time, reduced: false) == nil)
+        let locked = BeatHighlight.sample(confirmed, at: time, reduced: false)
+        #expect(locked?.x == 56 && locked?.fraction == 1)
     }
 }

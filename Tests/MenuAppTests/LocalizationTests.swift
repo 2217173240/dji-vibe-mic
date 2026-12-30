@@ -55,6 +55,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         #expect(Set(titles).count == 3)
         if language != "zh-Hans" { #expect(Set(titles).isDisjoint(with: tabs)) }
         for key in [
+            "接收器优先", "蓝牙优先", "仅接收器", "仅蓝牙", "接收器", "接收器音频", "已连接 · 备用",
             "按一次结束", "辅助功能", "授权…", "打开设置…", "仅使用听写", "恢复听写快捷键",
             "检查更新", "更新", "重试", "重启音频…", "重启系统音频", "重启音频", "测试听写", "听写条", "虚拟输入", "音频信号", "当前未使用", "诊断…", "系统发键权限", "未发送", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue, UpdateIssue.keychain.rawValue,
             "在设置侧栏中选择「语音」", "在「常规」中选择麦克风", "麦克风", "在「听写」中设置单击快捷键", "全局听写",

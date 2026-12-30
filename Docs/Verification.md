@@ -4,6 +4,12 @@
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 
+## 1.0.10 胶囊过渡与接收器优先
+
+- 使用 SwiftUI 独立渲染默认蓝色、标准蓝牙节拍和 550 ms 补偿。深浅外观分别按 1×、2×、5× 从 0 到 3980 ms 每 20 ms 取一帧。正式控件与确认的预览原型共对比 1,200 帧，逐像素一致。这项检查不测量硬件按键延迟或显示器实际帧率。
+- [动画回归](../Tests/MenuAppTests/BeatTests.swift)覆盖六种顺序、三档速度、接收器和蓝牙补偿。两段 150 ms 过渡均无可选动作。开启「减弱动态效果」时仅在有效时间段静态高亮。收到确认后固定在已选项。
+- [连接回归](../Tests/MenuAppTests/RouteTests.swift)和[优先级测试](../Tests/RemoteCoreTests/ClicksTests.swift)使用合成状态，覆盖两种优先模式与两种固定模式、权限缺失、端点消失、切换取消与偏好保留。本轮未接入匹配的接收器，真实对频、热插拔、按键和音频交接仍须按[硬件清单](Hardware.md)验证。社区支持进度见[更多型号](https://github.com/Misakago/dji-vibe-mic/issues/5)和 [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6)。
+
 ## 1.0.9 单击结束听写、胶囊对齐与繁体中文
 
 - [语言回归](../Tests/MenuAppTests/LocalizationTests.swift)使用 macOS 的语言匹配，确认台湾、香港、澳门选择繁体，中国大陆和新加坡选择简体，明确指定文字系统时尊重该选择。用两种方式导出独立原生窗口，分别跟随繁体系统语言、在英文环境中指定繁体，检查设备、快捷键、试按、校准与设置指引。外部客户端原始截图仍为简体中文。

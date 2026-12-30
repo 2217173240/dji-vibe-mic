@@ -142,3 +142,23 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
         }
     }
 }
+
+@Test func preferredReceiverKeepsWatchingAndOnlyModesNeverCrossOver() {
+    #expect(Preference(rawValue: "automatic") == .automatic)
+    #expect(Preference(rawValue: "usb") == .usb)
+    #expect(Preference(rawValue: "bluetooth") == .bluetooth)
+    for bluetooth in [true, false] {
+        #expect(Preference.preferReceiver.monitorReceiver(bluetoothReady: bluetooth))
+        #expect(Preference.usb.monitorReceiver(bluetoothReady: bluetooth))
+        #expect(!Preference.bluetooth.monitorReceiver(bluetoothReady: bluetooth))
+        #expect(Preference.automatic.monitorReceiver(bluetoothReady: bluetooth) == !bluetooth)
+        for receiver in [true, false] {
+            let bt: Link? = bluetooth ? .bluetooth : nil
+            let rx: Link? = receiver ? .usb : nil
+            #expect(Preference.automatic.select(bluetooth: bluetooth, usb: receiver) == (bt ?? rx))
+            #expect(Preference.preferReceiver.select(bluetooth: bluetooth, usb: receiver) == (rx ?? bt))
+            #expect(Preference.bluetooth.select(bluetooth: bluetooth, usb: receiver) == bt)
+            #expect(Preference.usb.select(bluetooth: bluetooth, usb: receiver) == rx)
+        }
+    }
+}

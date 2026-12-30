@@ -1,10 +1,10 @@
 {
-  "version": "1.0.9",
+  "version": "1.0.10",
   "notes": {
-    "en": "Press once to stop active Codex dictation through dji-vibe-mic. The selector now matches the dictation bar’s border. Try the same gesture in Practice, or switch to Traditional Chinese in Device → Language.",
-    "zh-Hans": "Codex 使用 dji-vibe-mic 听写时，短按一次配对键即可结束，不再弹出胶囊。「试按」也支持这一操作。胶囊内沿已与听写条对齐。新增繁体中文，可在「设备 → 界面语言」切换。",
-    "zh-Hant": "Codex 使用 dji-vibe-mic 聽寫時，短按一次配對鍵即可結束，不會開啟選單。「試按」也支援這項操作。選單內框已與聽寫列對齊。新增繁體中文，可在「裝置 → 介面語言」切換。",
-    "ja": "Codex が dji-vibe-mic で音声入力中は、ペアリングボタンを 1 回押すだけで終了できます。「試し押し」でも同じ操作を試せます。メニューの内枠を音声入力バーに揃えました。繁体字中国語にも対応しました。",
-    "ko": "Codex가 dji-vibe-mic으로 받아쓰는 동안에는 페어링 버튼을 한 번만 누르면 메뉴를 열지 않고 종료됩니다. 연습에서도 이 동작을 시험할 수 있습니다. 메뉴 안쪽 테두리를 받아쓰기 막대에 맞추고 중국어 번체를 추가했습니다."
+    "en": "The highlight glides between actions. Press when it surrounds your choice. Timing and calibration stay the same. In Device, choose Prefer Receiver to use a ready DJI receiver first and fall back to Bluetooth. USB Only is now Receiver Only.",
+    "zh-Hans": "高亮胶囊会平滑移向下一拍，节拍时长和校准不变。「设备」新增「接收器优先」，接收器不可用时自动尝试蓝牙。「仅 USB」更名为「仅接收器」，原有选择保留。",
+    "zh-Hant": "選單的反白框會平順滑向下一拍，節拍長度與校正設定不變。「裝置」新增「接收器優先」，接收器無法使用時會自動嘗試藍牙。「僅 USB」更名為「僅接收器」，保留原有選擇。",
+    "ja": "ハイライトが次の操作へ滑らかに移動します。拍の長さと調整値は変わりません。「レシーバー優先」を選ぶと、レシーバーが使えないときは Bluetooth に切り替わります。「USB のみ」は設定を引き継ぎ、「レシーバーのみ」に変わります。",
+    "ko": "강조 표시가 다음 동작으로 부드럽게 이동합니다. 박자 길이와 보정값은 그대로입니다. ‘수신기 우선’을 선택하면 수신기를 사용할 수 없을 때 Bluetooth로 전환합니다. ‘USB만’은 기존 설정을 유지하며 ‘수신기만’으로 이름이 바뀝니다."
   }
 }

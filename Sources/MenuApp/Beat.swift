@@ -61,6 +61,87 @@ struct BeatTint: Equatable {
     var foreground: Color { luminance > 0.179 ? .black : .white }
 }
 
+// A single moving highlight follows the recognizer's absolute timeline. Its
+// presence during travel never makes a gap selectable.
+struct BeatHighlight {
+    var x: CGFloat
+    var width: CGFloat = 36
+    var height: CGFloat = 22
+    var fraction: CGFloat
+    var opacity: CGFloat = 1
+    var outline: CGFloat = 1
+
+    private static func center(_ index: Int) -> CGFloat { 22 + 34 * CGFloat(index) }
+    private static func ease(_ u: CGFloat) -> CGFloat { u * u * (3 - 2 * u) }
+
+    static func sample(_ beat: Beat, at time: Int, reduced: Bool) -> Self? {
+        let timing = beat.timing
+        let actions = timing.order.actions
+        if let active = beat.active(at: time), let index = actions.firstIndex(of: active) {
+            return Self(x: center(index), fraction: reduced ? 1 : beat.progress(for: active, at: time))
+        }
+        guard beat.armed, !reduced else { return nil }
+        let elapsed = time - beat.start
+        for i in 1..<actions.count {
+            let start = timing.window(actions[i - 1]).upperBound
+            let end = timing.window(actions[i]).lowerBound
+            guard elapsed >= start, elapsed < end else { continue }
+            let u = CGFloat(elapsed - start) / CGFloat(end - start)
+            let travel = ease(u)
+            let pulse = sin(.pi * u)
+            let pinch = pulse * pulse
+            let from = center(i - 1)
+            let x = from + 34 * travel
+            let width = 36 - 15 * pinch
+            // The 36 pt slots overlap by 2 pt. Keep the fill front at that
+            // seam while the trailing edge catches up and the next track opens.
+            let front = from + 18 - 2 * travel
+            let fraction = min(1, max(0, 0.5 + (front - x) / width))
+            return Self(x: x, width: width, height: 22 - 6 * pinch, fraction: fraction,
+                        opacity: 1 - 0.37 * pinch, outline: 1 - 0.65 * pinch)
+        }
+        let start = timing.window(actions[0]).lowerBound
+        if elapsed >= start - 136, elapsed < start {
+            let a = ease(CGFloat(start - elapsed) / 136)
+            return Self(x: center(0) - a * 6, width: 36 - a * 18, height: 22 - a * 9,
+                        fraction: 0, opacity: (1 - a) * (1 - a), outline: 1 - a)
+        }
+        // Only draw the tail if the panel is still waiting for a radio report.
+        if elapsed >= timing.duration, elapsed < timing.duration + 164, time < beat.end {
+            let a = ease(CGFloat(elapsed - timing.duration) / 164)
+            return Self(x: center(actions.count - 1) + a * 10, width: 36 - a * 23, height: 22 - a * 11,
+                        fraction: 1, opacity: (1 - 0.6 * a) * (1 - a), outline: 1 - a)
+        }
+        return nil
+    }
+
+    static func emphasis(_ action: TapAction, beat: Beat, at time: Int, reduced: Bool) -> CGFloat {
+        if reduced || !beat.armed || beat.selection != nil { return beat.active(at: time) == action ? 1 : 0 }
+        let window = beat.timing.window(action)
+        let elapsed = time - beat.start
+        let distance = max(0, window.lowerBound - elapsed, elapsed - window.upperBound)
+        return 1 - ease(min(1, CGFloat(distance) / 62))
+    }
+}
+
+// The curved edge meets the progress position at the middle of the track.
+private nonisolated struct BeatFill: Shape {
+    let fraction: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let x = rect.width * fraction
+        let bow = 3.5 * sin(fraction * .pi)
+        return Path { path in
+            path.move(to: .zero)
+            path.addLine(to: CGPoint(x: x - bow, y: 0))
+            path.addQuadCurve(to: CGPoint(x: x - bow, y: rect.height),
+                              control: CGPoint(x: x + bow, y: rect.midY))
+            path.addLine(to: CGPoint(x: 0, y: rect.height))
+            path.closeSubpath()
+        }
+    }
+}
+
 struct BeatDial: View {
     let beat: Beat
     let time: Int
@@ -75,47 +156,48 @@ struct BeatDial: View {
         let ink: Color = dark ? .white : .black
         let surface: Color = dark ? .black : .white
         let increased = contrast == .increased
-        // The adjacent dictation bar is 30 pt tall including a 1 pt rim.
-        // Keep a solid 28 pt interior independent of the desktop underneath.
         let rim = increased ? ink.opacity(0.65) : Color(.sRGB, white: dark ? 16.0 / 255 : 0.88, opacity: 1)
-        // Keep the selected swatch intact. Use a neutral outline when the
-        // tint itself has less than 3:1 contrast with the capsule.
-        let subtle = dark ? tint.luminance < 0.10 : tint.luminance > 0.30
+        let luminance = tint.luminance
+        let subtle = dark ? luminance < 0.10 : luminance > 0.30
         let outline = increased || subtle || beat.selection != nil
             ? ink.opacity(increased ? 0.90 : 0.62) : tint.color
-        HStack(spacing: -2) {
-            ForEach(beat.timing.order.actions, id: \.self) { action in
-                let highlighted = action == active
-                let icon = Image(systemName: action.symbol)
-                    .font(.system(size: 12, weight: .semibold))
-                    .frame(width: 36, height: 22)
-                let fraction = reduced ? 1 : beat.progress(for: action, at: time)
-                icon.foregroundStyle(ink.opacity(highlighted || increased ? 1 : 0.76))
-                    .background {
-                        if highlighted {
-                            Capsule().fill(subtle ? ink.opacity(0.14) : tint.color.opacity(dark ? 0.30 : 0.19))
-                        }
-                    }
+        // Hold the same glyph color throughout a sweep. Bright swatches on
+        // black (or dark on white) need a contrasting track behind the glyph.
+        let invert = dark ? luminance > (increased ? 0.179 : 0.30) : luminance < (increased ? 0.179 : 0.10)
+        let shell = Capsule(style: .circular)
+        ZStack {
+            shell.fill(surface)
+            shell.strokeBorder(rim, lineWidth: 1)
+            if let highlight = BeatHighlight.sample(beat, at: time, reduced: reduced) {
+                shell.fill(invert ? ink.opacity(0.62) : tint.color.opacity(dark ? 0.27 : 0.14))
                     .overlay {
-                        if highlighted {
-                            // Reveal the fill and its contrasting glyph together.
-                            // Both layers keep the same center throughout the sweep.
-                            icon.foregroundStyle(tint.foreground)
-                                .background(tint.color, in: .capsule)
-                                .mask(alignment: .leading) {
-                                    Rectangle().frame(width: 36 * fraction)
-                                }
-                            Capsule(style: .circular).strokeBorder(outline, lineWidth: 1)
-                        }
+                        BeatFill(fraction: highlight.fraction)
+                            .fill(tint.color)
+                            .clipShape(shell)
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(action.name)
-                    .accessibilityAddTraits(highlighted ? .isSelected : [])
+                    .overlay { shell.strokeBorder(outline.opacity(highlight.outline), lineWidth: 0.95) }
+                    .frame(width: highlight.width, height: highlight.height)
+                    .opacity(highlight.opacity)
+                    .position(x: highlight.x, y: 15)
+                    .accessibilityHidden(true)
+            }
+            HStack(spacing: -2) {
+                ForEach(beat.timing.order.actions, id: \.self) { action in
+                    let strength = BeatHighlight.emphasis(action, beat: beat, at: time, reduced: reduced)
+                    let symbol = Image(systemName: action.symbol)
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 36, height: 22)
+                    symbol.foregroundStyle(ink.opacity(increased ? 1 : 0.76 + 0.24 * strength))
+                        .overlay {
+                            if invert { symbol.foregroundStyle(surface).opacity(strength) }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(action.name)
+                        .accessibilityAddTraits(active == action ? .isSelected : [])
+                }
             }
         }
         .frame(width: 112, height: 30)
-        .background(surface, in: Capsule(style: .circular))
-        .overlay(Capsule(style: .circular).strokeBorder(rim, lineWidth: 1))
         .environment(\.layoutDirection, .leftToRight)
     }
 }

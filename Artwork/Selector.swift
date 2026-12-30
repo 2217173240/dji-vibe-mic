@@ -12,7 +12,7 @@ private struct Demo: View {
     let time: Int
     let captions: [String]
     let dark: Bool
-    static let timing = BeatTiming(pace: .normal, bluetoothDelay: 0)
+    static let timing = BeatTiming(pace: .normal, bluetoothDelay: BeatTiming.defaultDelay)
     static let confirm = timing.window(.undo).lowerBound + timing.slot / 2
     static let second = confirm + 1600
     static let length = second + timing.duration + 1200
@@ -21,7 +21,7 @@ private struct Demo: View {
         let cancel = time >= Self.second
         let t = cancel ? time - Self.second : time
         let chosen = !cancel && t >= Self.confirm
-        let expired = cancel && t >= Self.timing.duration
+        let expired = cancel && t >= Self.timing.duration + Self.timing.confirmationDelay
         let sincePress = chosen ? t - Self.confirm : t
         let pressed = sincePress < 200
         let ripple = min(1, Double(sincePress) / 450)
@@ -81,7 +81,7 @@ private struct Demo: View {
             "ja": ["1 回押して呼び出す", "「取り消し」の点灯を待つ", "もう 1 回押して確定", "取り消し  ⌘Z", "押さずに待つ", "キャンセル · キー送信なし"],
             "ko": ["한 번 눌러 깨우기", "‘실행 취소’가 켜질 때까지 기다리기", "다시 눌러 확정", "실행 취소  ⌘Z", "누르지 않고 기다리기", "취소됨 · 단축키 전송 안 함"],
         ][args[1]]!
-        for (i, time) in stride(from: 0, to: Demo.length, by: 50).enumerated() {
+        for (i, time) in stride(from: 0, to: Demo.length, by: 20).enumerated() {
             try autoreleasepool {
                 let view = Demo(time: time, captions: captions, dark: args[2] == "dark")
                 let renderer = ImageRenderer(content: view)

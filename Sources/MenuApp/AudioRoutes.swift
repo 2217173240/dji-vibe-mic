@@ -64,18 +64,28 @@ final class AudioRoutes {
         var inputReady: Bool { component == .ready && virtualID != nil && virtualWritable }
         var bluetoothAvailable: Bool { inputReady && !hfpRunning }
 
+        // Choose one complete path first. A receiver that lacks its audio
+        // endpoint or permissions must not take controls from usable Bluetooth.
+        // Buttons can still be tried in Practice if neither mic is ready.
+        func controlLink(
+            preference: Preference, bluetoothLive: Bool, receiverLive: Bool, microphoneAllowed: Bool
+        ) -> Link? {
+            preference.select(bluetooth: bluetoothLive && !hfpRunning,
+                              usb: receiverLive && microphoneAllowed && receiver != nil)
+                ?? preference.select(bluetooth: bluetoothLive, usb: receiverLive)
+        }
+
         /// The route a reader would get. This lookup never starts capture.
         func availableRoute(
             preference: Preference, bluetoothLive: Bool, usbAttached: Bool, microphoneAllowed: Bool
         ) -> AudioRoute? {
             guard inputReady, runningKnown, let virtualID else { return nil }
-            if preference != .usb, bluetoothLive, !hfpRunning {
-                return AudioRoute(device: virtualID, source: .bluetooth)
+            switch preference.select(bluetooth: bluetoothLive && !hfpRunning,
+                                     usb: usbAttached && microphoneAllowed && receiver != nil) {
+            case .bluetooth: return AudioRoute(device: virtualID, source: .bluetooth)
+            case .usb: return receiver.map { AudioRoute(device: virtualID, source: .usb($0)) }
+            case nil: return nil
             }
-            if preference != .bluetooth, usbAttached, microphoneAllowed, let receiver {
-                return AudioRoute(device: virtualID, source: .usb(receiver))
-            }
-            return nil
         }
 
         func route(

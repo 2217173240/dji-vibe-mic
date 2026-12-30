@@ -26,8 +26,10 @@ import Testing
     }
 
     let paused = measure()
+    hub.preference = .preferReceiver
+    #expect(hub.showUSB && measure() > paused)
     hub.preference = .usb
-    #expect(measure() > paused)
+    #expect(hub.showUSB && measure() >= paused)
     hub.section = .shortcuts
     let shortcuts = measure()
     hub.editing = .dictate

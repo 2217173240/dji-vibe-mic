@@ -19,7 +19,7 @@ Use the pairing button on a DJI Mic Mini to dictate in short passages, undo an e
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**How to press** · Press once to open the selector. Press again when the action you want lights up, or wait to cancel. **While Codex is dictating through dji-vibe-mic, press once to stop.** The selector stays closed.
+**How to press** · Press once to open the selector. Press again when the highlight fully surrounds your action, or wait to cancel. **While Codex is dictating through dji-vibe-mic, press once to stop.** The selector stays closed.
 
 | Default beat | Shortcut | Action |
 | --- | --- | --- |
@@ -37,9 +37,16 @@ The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts �
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
-**DJI Mic Mini 2 · experimental Bluetooth support** · Connect one transmitter, calibrate in **Practice**, then try a blank document. Thanks to [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) for identifying model names and [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) for testing button reports and audio decoding on one Mini 2. End-to-end dictation, Send, Undo and USB on this model still need hardware testing. Mini 2S, Mic 2 and Mic 3 are outside this release.
+**DJI Mic Mini 2 · experimental Bluetooth support** · Connect one transmitter, calibrate in **Practice**, then try a blank document. Thanks to [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) for identifying model names and [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) for testing button reports and audio decoding on one Mini 2. End-to-end dictation, Send, Undo and receiver support on this model still need hardware testing.
 
 Thanks to [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) for diagnosing the Homebrew build issue with full Xcode.
+
+### Community roadmap · WIP
+
+- [More DJI microphones](https://github.com/Misakago/dji-vibe-mic/issues/5) · We plan to test **DJI Mic Mini 2S, DJI Mic 2 and DJI Mic 3**, expand Mini 2 coverage and investigate whether the original DJI Mic can report button presses.
+- [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6) · The first milestone is button detection with a first-generation Mic Mini and its receiver on Windows 11. This project currently ships for macOS only.
+
+Have one of these devices or want to help build the Windows version? Share your model, firmware and what you observed in the relevant issue. No audio or device identifiers needed.
 
 <a id="install"></a>
 ## Install with Homebrew
@@ -72,9 +79,11 @@ Choose **Device → Language** to use English, Simplified Chinese, Traditional C
 
 **Required for shortcuts** · Choose **Device → Accessibility → Open Settings…** and turn on dji-vibe-mic. If it’s missing, click **+** and select it in Applications. The status updates automatically. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
 
+**Using a receiver?** Pair the transmitter with the DJI receiver and connect **the receiver** to your Mac via USB. In **Device → Connection**, choose **Prefer Receiver** for Bluetooth fallback or **Receiver Only** to stay on the receiver. Allow Input Monitoring for the button and Microphone access for receiver audio. Skip Bluetooth pairing and calibration when using the receiver alone.
+
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. **Calibrate for the Bluetooth menu.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
-3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. Choose Dictate, then press once to stop simulated dictation before trying Send or Undo. Practice never sends shortcuts. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
+3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. Choose Dictate, then press once to stop simulated dictation before trying Send or Undo. Practice never sends shortcuts. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. The receiver skips Bluetooth calibration.
 4. Leave **Practice** and focus a text field. When idle, **Virtual Mic** displays the device name **dji-vibe-mic**. If the name is missing, see [Repair](#repair).
 
 **Bluetooth sound protection** is on by default. Even a short alert played through DJI can interrupt button reports. When macOS switches to DJI on connection, the app tries to restore your previous sound and alert outputs separately. If DJI was already selected at launch or your headphones are gone, check **Device → Sound Settings…** and choose a safe output. The app never guesses a speaker. To use another audio manager, turn off **Device → Diagnostics… → Protect Sound Output**.
@@ -149,9 +158,9 @@ These screenshots follow your GitHub theme. The Device preview uses a sample tra
 
 ## Audio and privacy
 
-- Bluetooth takes priority. While listening is enabled, the app watches the pairing button. It decodes or forwards audio only while a client reads the virtual input. Processing stops when the last client lets go. The input stays silent while paused.
-- On Bluetooth loss, the app can fall back to an authorized, matching DJI USB receiver and switch back on reconnection. Otherwise it supplies silence. The transmitter and receiver must already be paired. The app cannot change their pairing.
-- Bluetooth access is for the direct connection. Practice and Codex setup work without Accessibility. The guide never reads or clicks ChatGPT controls. Accessibility allows the app to send shortcuts. Codex inserts dictated text. Send and Undo work like pressing Return and ⌘Z on your keyboard. The app checks that the same window is in front without inspecting text fields. Return may insert a line break or activate a button, depending on the app. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
+- While listening is enabled, the app watches the pairing button. It decodes or forwards audio only while a client reads the virtual input. Processing stops when the last client lets go. The input stays silent while paused.
+- **Prefer Bluetooth** is the default. Both priority modes use the other available connection if the preferred one is unavailable and switch back when it returns. **Bluetooth Only** and **Receiver Only** never switch. A handover cancels any pending gesture. With no usable source, the virtual input stays silent. The app cannot pair hardware for you.
+- Bluetooth access is for the direct connection. Practice and Codex setup work without Accessibility. The guide never reads or clicks ChatGPT controls. Accessibility allows the app to send shortcuts. Codex inserts dictated text. Send and Undo work like pressing Return and ⌘Z on your keyboard. The app checks that the same window is in front without inspecting text fields. Return may insert a line break or activate a button, depending on the app. Only receiver button events need Input Monitoring. Only receiver audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
 - The app keeps playback choices in memory only. It never changes the default input or falls back to the built-in mic. Any authorized audio client can read the virtual device. A busy mic alone does not identify dictation. For a one-press stop, the app checks that the same Codex dictation bar is visible and Codex is reading this input at button down and again after release. It does not read window titles, screen contents or transcripts.
 - The app does not save or upload audio, read text fields or the clipboard, or record system keystrokes. Your chosen client handles transcription. Network access is limited to checking for and installing updates. Right-click **Software Update** to copy a local diagnostic summary. Nothing is sent automatically.
 
@@ -182,7 +191,7 @@ Use `brew uninstall --cask --zap dji-vibe-mic` to remove preferences too. macOS 
 | Status in Device | What to do |
 | --- | --- |
 | dji-vibe-mic | Check that the client has selected dji-vibe-mic. |
-| In use · Silent | Check the pause state, transmitter connection and USB permissions. |
+| In use · Silent | Check the pause state, transmitter connection and receiver permissions. |
 | Not loaded or Reload pending | The plug-in is installed. Stop playback, calls and recordings. Choose **Restart Audio…** and approve the brief interruption to audio in all apps, or restart your Mac later. No reinstall is needed. |
 | Missing, Damaged or Version mismatch | Stop dictation, run `brew reinstall --cask misakago/tap/dji-vibe-mic` and click Check Again. |
 | Unavailable | Click Check Again. If still unavailable, see [troubleshooting](Docs/Hardware.md). |
