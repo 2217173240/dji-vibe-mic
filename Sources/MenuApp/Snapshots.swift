@@ -36,6 +36,13 @@
                 if CommandLine.arguments.contains("--models") {
                     try await gallery(in: folder, dark: dark)
                 }
+                // Match the three README windows to the tallest tab in this language.
+                let tabHeight = Hub.Section.allCases.map { section in
+                    hub.section = section
+                    let view = NSHostingView(rootView: SettingsView(hub: hub))
+                    view.safeAreaRegions = []
+                    return view.fittingSize.height
+                }.max()
                 for index in 0...4 {
                     let root: AnyView
                     let isMenu = index == 4
@@ -52,7 +59,8 @@
                         } else {
                             hub.section = Hub.Section.allCases[index]
                         }
-                        root = AnyView(SettingsView(hub: hub))
+                        root = AnyView(SettingsView(hub: hub)
+                            .frame(height: index < 3 ? tabHeight : nil, alignment: .top))
                     }
                     let view = NSHostingView(rootView: root)
                     view.safeAreaRegions = []

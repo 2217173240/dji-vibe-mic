@@ -13,28 +13,25 @@ private struct Demo: View {
     let captions: [String]
     let dark: Bool
     static let timing = BeatTiming(pace: .normal, bluetoothDelay: BeatTiming.defaultDelay)
-    static let confirm = timing.window(.undo).lowerBound + timing.slot / 2
-    static let second = confirm + 1600
-    static let length = second + timing.duration + 1200
+    static let dictate = timing.window(.dictate).lowerBound + timing.slot / 2
+    static let recording = dictate + 900
+    static let stop = recording + 1200
+    static let reopen = stop + 1200
+    static let send = reopen + timing.window(.send).lowerBound + timing.slot / 2
+    static let length = send + 1400
 
     var body: some View {
-        let cancel = time >= Self.second
-        let t = cancel ? time - Self.second : time
-        let chosen = !cancel && t >= Self.confirm
-        let expired = cancel && t >= Self.timing.duration + Self.timing.confirmationDelay
-        let sincePress = chosen ? t - Self.confirm : t
+        let second = time >= Self.reopen
+        let t = second ? time - Self.reopen : time
+        let lastPress = [0, Self.dictate, Self.stop, Self.reopen, Self.send].last { $0 <= time } ?? 0
+        let sincePress = time - lastPress
         let pressed = sincePress < 200
         let ripple = min(1, Double(sincePress) / 450)
         let color: Color = dark ? .white : .black
         let blue = BeatTint.standard.color
-        let beat = Beat(start: 0, timing: Self.timing, armed: true, selection: chosen ? .undo : nil)
-        let index: Int
-        if expired { index = 5 }
-        else if t < 700 { index = 0 }
-        else if cancel { index = 4 }
-        else if t < Self.timing.window(.undo).lowerBound { index = 1 }
-        else if t < Self.confirm + 500 { index = 2 }
-        else { index = 3 }
+        let selection: TapAction? = second ? (time >= Self.send ? .send : nil) : (time >= Self.dictate ? .dictate : nil)
+        let beat = Beat(start: 0, timing: Self.timing, armed: true, selection: selection)
+        let index = [Self.dictate, Self.recording, Self.stop, Self.reopen, Self.send].filter { time >= $0 }.count
 
         return VStack(spacing: 18) {
             HStack(spacing: 24) {
@@ -49,15 +46,17 @@ private struct Demo: View {
                         .scaleEffect(pressed ? 0.91 : 1)
                 }
                 .frame(width: 58, height: 78)
-                BeatDial(beat: beat, time: t).scaleEffect(2)
-                    .frame(width: 224, height: 60)
-                    .opacity(expired ? 0 : 1)
-                    .overlay {
-                        if expired {
-                            Image(systemName: "xmark.circle").font(.system(size: 32, weight: .medium))
-                                .foregroundStyle(color.opacity(0.52))
-                        }
+                Group {
+                    // A single press stops active dictation without opening the selector.
+                    if (Self.recording..<Self.reopen).contains(time) {
+                        Image(systemName: time < Self.stop ? "waveform" : "checkmark.circle")
+                            .font(.system(size: 32, weight: .medium))
+                            .foregroundStyle(blue)
+                    } else {
+                        BeatDial(beat: beat, time: t).scaleEffect(2)
                     }
+                }
+                .frame(width: 224, height: 60)
             }
             Text(verbatim: captions[index])
                 .font(.system(size: 19, weight: .medium))
@@ -75,11 +74,11 @@ private struct Demo: View {
         _ = NSApplication.shared
         let args = CommandLine.arguments
         let captions = [
-            "en": ["Press once to wake", "Wait for Undo", "Press again to confirm", "Undo  ⌘Z", "Let the highlights pass", "Cancelled · No shortcut sent"],
-            "zh": ["按一下，唤醒", "等「撤销」亮起", "再按一下，确认", "撤销  ⌘Z", "不再按，等待结束", "已取消，未发送快捷键"],
-            "zh-Hant": ["按一下喚醒", "等「還原」亮起", "再按一下確認", "還原  ⌘Z", "不再按，等候選單消失", "已取消，未送出快速鍵"],
-            "ja": ["1 回押して呼び出す", "「取り消し」の点灯を待つ", "もう 1 回押して確定", "取り消し  ⌘Z", "押さずに待つ", "キャンセル · キー送信なし"],
-            "ko": ["한 번 눌러 깨우기", "‘실행 취소’가 켜질 때까지 기다리기", "다시 눌러 확정", "실행 취소  ⌘Z", "누르지 않고 기다리기", "취소됨 · 단축키 전송 안 함"],
+            "en": ["Press to wake", "Dictate  ⌃⌥D", "Press once to stop", "Dictation stopped", "Press to wake · Wait for Send", "Send  ↩"],
+            "zh": ["按一下，唤醒", "听写  ⌃⌥D", "按一下，结束听写", "听写已结束", "按一下唤醒，等「发送」亮起", "发送  ↩"],
+            "zh-Hant": ["按一下喚醒", "聽寫  ⌃⌥D", "按一下結束聽寫", "聽寫已結束", "按一下喚醒，等「送出」亮起", "送出  ↩"],
+            "ja": ["1 回押して呼び出す", "音声入力  ⌃⌥D", "1 回押して終了", "音声入力を終了しました", "1 回押して「送信」が光るまで待つ", "送信  ↩"],
+            "ko": ["한 번 눌러 깨우기", "받아쓰기  ⌃⌥D", "한 번 눌러 종료하기", "받아쓰기 종료", "한 번 누르고 ‘전송’이 켜질 때까지 기다리기", "전송  ↩"],
         ][args[1]]!
         for (i, time) in stride(from: 0, to: Demo.length, by: 20).enumerated() {
             try autoreleasepool {
