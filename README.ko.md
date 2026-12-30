@@ -56,7 +56,7 @@ DJI Mic의 연결 버튼으로 어느 앱에서나 여러 번 나누어 받아�
 ### 커뮤니티 개발 계획 · WIP
 
 - [DJI 마이크 지원 확대](https://github.com/Misakago/dji-vibe-mic/issues/5) · 송신기 한 대만 연결하고 ‘연습’에서 테스트하세요. 모델, 펌웨어, 연결 방식, 버튼과 오디오 및 재연결 결과를 이슈나 PR로 알려 주세요. 녹음 파일이나 기기 식별 정보는 올리지 마세요.
-- **Windows 11** · 1세대 Mic Mini의 [USB 수신기 연결](https://github.com/Misakago/dji-vibe-mic/issues/6) 또는 [Bluetooth 직접 연결](https://github.com/Misakago/dji-vibe-mic/issues/7)을 테스트해 주세요. [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless)에서 실기 테스트 결과를 공유해 주신 fumimatsu 님께 감사드립니다. 현재 이 프로젝트는 macOS 버전만 배포합니다.
+- **Windows 11** · 현재 이 프로젝트는 macOS 버전만 배포합니다. 1세대 Mic Mini의 [USB 수신기 연결](https://github.com/Misakago/dji-vibe-mic/issues/6) 또는 [Bluetooth 직접 연결](https://github.com/Misakago/dji-vibe-mic/issues/7)을 테스트해 주세요. Windows 수신기 지원은 [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac)와 [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows)의 오픈 소스 포크에서 살펴볼 수 있습니다.
 
 수신기 연구에 도움을 주신 분들 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 

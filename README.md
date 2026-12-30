@@ -56,7 +56,7 @@ Thanks to [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) for diagnos
 ### Community roadmap · WIP
 
 - [More DJI microphones](https://github.com/Misakago/dji-vibe-mic/issues/5) · Test one transmitter in Practice. Share the model, firmware, connection type, button, audio and reconnect results. Issues and pull requests are welcome. Please omit recordings and device identifiers.
-- **Windows 11** · Help test the original Mic Mini with a [USB receiver](https://github.com/Misakago/dji-vibe-mic/issues/6) or over [direct Bluetooth](https://github.com/Misakago/dji-vibe-mic/issues/7). Thanks to fumimatsu for documenting the wireless path in [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless). This project currently ships for macOS only.
+- **Windows 11** · This project currently ships for macOS only. Help test the original Mic Mini with a [USB receiver](https://github.com/Misakago/dji-vibe-mic/issues/6) or over [direct Bluetooth](https://github.com/Misakago/dji-vibe-mic/issues/7). Two open-source forks explore receiver support on Windows — [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) and [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows).
 
 Receiver research by [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 

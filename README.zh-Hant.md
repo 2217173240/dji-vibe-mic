@@ -56,7 +56,7 @@
 ### 社群開發計畫 · WIP
 
 - [更多 DJI 麥克風](https://github.com/Misakago/dji-vibe-mic/issues/5) · 請只連接一枚發射器，在「試按」中測試。歡迎提交 Issue 或 PR，註明機型、韌體、連線方式，以及實體按鍵、收音和重新連線的結果。請勿附上錄音或裝置識別碼。
-- **Windows 11** · 歡迎使用第一代 Mic Mini 測試 [USB 接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)或[藍牙直連](https://github.com/Misakago/dji-vibe-mic/issues/7)。感謝 fumimatsu 在 [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless) 分享藍牙實測結果。本專案目前僅提供 macOS 版。
+- **Windows 11** · 本專案目前僅提供 macOS 版。歡迎使用第一代 Mic Mini 測試 [USB 接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)或[藍牙直連](https://github.com/Misakago/dji-vibe-mic/issues/7)。接收器的實作可參考 [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) 和 [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) 的開源 fork。
 
 接收器研究感謝 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 

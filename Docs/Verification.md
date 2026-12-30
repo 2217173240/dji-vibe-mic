@@ -9,7 +9,7 @@
 - **本机界面。** 运行隔离的调试进程，加载六份独立网格和 60 张光照图。用 Metal 渲染转场、按压反馈和静止姿态，检查模型切换、减少动态效果、五种语言和深浅外观。文档中的已连接状态和电量来自示例数据。
 - **合成回放。** 把相同的一代 Mini 测试报告交给六个候选型号，检查完整按下与松开、试按不发键、模拟点击不验证接收器、损坏帧、换机取消、按键与音频分开判断。独立测试未知名称、共享 USB ID、同端口换设备、多接收器、厂商及型号不匹配时的保护。
 - **本机回归。** 调试构建 202 项、优化构建 194 项，另用 Address Sanitizer 和 Thread Sanitizer 分别复测 202 项。独立宿主覆盖驱动并发读写，隔离安装目录验证安装、回滚和卸载。可移植核心脚本在同一台 Mac 上通过 35 项（含 9 项重连回放）。这些测试未在 Windows 或 Linux 上运行。
-- **实机边界。** 以上不证明六款使用同一协议。一代 Mini 既有结果和 Mini 2 社区蓝牙证据见下文。初代 Mic、Mic 2、Mic 3、Mini 2S 的收音、按键和重连均待[分机型实测](Hardware.md)。Windows 的[接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)与[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)分别跟踪。社区的 [Windows 实测](https://github.com/fumimatsu/mic-mini-wireless/blob/2702fa024fe758b7697b76628f43e530c81fcdeb/WINDOWS-VERIFICATION-ja.md)来自独立项目。
+- **实机边界。** 以上不证明六款使用同一协议。一代 Mini 既有结果和 Mini 2 社区蓝牙证据见下文。初代 Mic、Mic 2、Mic 3、Mini 2S 的收音、按键和重连均待[分机型实测](Hardware.md)。Windows 的[接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)与[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)分别跟踪。Windows 接收器的开源原型见 [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) 和 [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) 的 fork，主仓库尚未发布 Windows 版。
 
 ## 1.0.10 胶囊过渡与接收器优先
 
