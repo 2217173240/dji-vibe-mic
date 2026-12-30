@@ -125,7 +125,6 @@ final class Hub {
     var paused: Bool = false {
         didSet {
             defaults.set(paused, forKey: "paused")
-            update.setPaused(paused)
             if paused {
                 stopDevices()
                 routes.forgetPlayback()
@@ -312,6 +311,19 @@ final class Hub {
     }
 
     let meter = SignalMeter()
+    let battery = TransmitterBattery()
+
+    private func updateBattery() {
+        guard monitoring, settingsVisible, section == .device, link == .bluetooth,
+              let id = bluetooth.liveTransmitter,
+              let tx = transmitters.first(where: { $0.id == id && $0.connected }),
+              transmitters.filter({ $0.name == tx.name }).count == 1 else {
+            battery.observe(nil)
+            return
+        }
+        battery.observe(tx)
+    }
+
     private(set) var codex: CodexStatus = .unavailable
     private var settingsVisible = false
     private var metersVisible: Bool { settingsVisible && (section == .device || practicing) }
@@ -322,6 +334,7 @@ final class Hub {
     }
 
     private func updateMeter() {
+        updateBattery()
         writer.showMeter(metersVisible)
         if !metersVisible { meter.clear() }
         refreshCodex()
@@ -600,7 +613,11 @@ final class Hub {
             return !self.reloadingAudio && !self.dictation.active && !self.suspended && !self.input.isPending && self.calibration == nil && self.editing == nil && self.stream == nil
                 && !self.showingGuide
         }
-        update.start(paused: paused)
+        update.readyToPresent = { [weak self] in
+            guard let self, !self.menuVisible, !self.selectorVisible(), self.notice == nil else { return false }
+            return self.update.isIdle()
+        }
+        update.start()
         bluetooth.changed = { [weak self] in
             guard let self, !self.refreshing else { return }
             self.sync()
@@ -837,6 +854,7 @@ final class Hub {
         let btLive = radioState == .live && (!usbLive || audio.bluetoothAvailable)
         let next = preference.select(bluetooth: btLive, usb: usbLive)
         setControlLink(next, transmitter: bluetooth.liveTransmitter)
+        updateBattery()
         updateStream()
         refreshCodex()
     }

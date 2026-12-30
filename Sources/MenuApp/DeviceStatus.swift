@@ -161,7 +161,7 @@ struct Diagnostics: View {
                 LabeledContent(localized("虚拟麦克风"), value: hub.streamLabel)
                 LabeledContent(localized("输出电平"), value: hub.meter.decibels)
                 if hub.link != nil {
-                    LabeledContent(localized("发射器电量"), value: localized("当前通道未提供"))
+                    LabeledContent(localized("发射器电量"), value: hub.battery.percent.map { "\($0)%" } ?? localized("当前通道未提供"))
                 }
                 Divider()
                 if hub.preference != .usb {

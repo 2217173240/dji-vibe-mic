@@ -341,3 +341,6 @@
 "保护声音输出" = "Protect Sound Output";
 "DJI 连接时，恢复之前的声音和提示音输出。" = "Restore previous sound and alert outputs when DJI connects.";
 "检查登录钥匙串" = "Check login keychain";
+"发现新版本" = "Update Available";
+"稍后" = "Later";
+"未能检查更新" = "Couldn’t Check for Updates";

@@ -53,6 +53,17 @@ nonisolated struct Release: Codable, Equatable, Sendable {
     let caskSHA256: String
     let draft: Bool
     let prerelease: Bool
+    let notes: [String: String]?
+
+    // Display only bounded plain text. All actions and URLs stay local.
+    func summary(for language: String) -> String? {
+        for key in [language, "en"] {
+            guard let value = notes?[key], value.count <= 360 else { continue }
+            let text = value.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+            if !text.isEmpty && text.rangeOfCharacter(from: .controlCharacters) == nil { return text }
+        }
+        return nil
+    }
 
     static func digest(_ hex: String) -> Bool {
         hex.utf8.count == 64 && hex.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }

@@ -6,6 +6,10 @@ import Observation
 
 @Observable
 final class SoftwareUpdate {
+    enum Result: Equatable {
+        case available(Release), current, failed(UpdateIssue)
+    }
+
     enum Phase: Equatable {
         case idle, checking, current, found, waiting, synchronizing, building, finishing, restarting
         case failed(UpdateIssue)
@@ -23,7 +27,10 @@ final class SoftwareUpdate {
     @ObservationIgnored private var schedule: Task<Void, Never>?
     @ObservationIgnored private var job: Task<Void, Never>?
     @ObservationIgnored private var running = false
-    @ObservationIgnored private var paused = false
+    @ObservationIgnored private var reminder: Task<Void, Never>?
+    @ObservationIgnored var present: (Result) -> Void = { _ in }
+    @ObservationIgnored var dismiss: () -> Void = {}
+    @ObservationIgnored var readyToPresent: () -> Bool = { false }
     @ObservationIgnored var safeToReplace: () -> Bool = { false }
     @ObservationIgnored var showAfterRestart: () -> Bool = { false }
     @ObservationIgnored var willRestart: () -> Void = {}
@@ -50,21 +57,45 @@ final class SoftwareUpdate {
             failures: defaults.integer(forKey: "releaseFailures"), now: .now)
     }
 
-    func start(paused: Bool) {
-        self.paused = paused
+    func start() {
         running = true
-        if nextCheck == 0 { check(manual: false) } else { planNextCheck() }
+        if nextCheck == 0 {
+            check(manual: false)
+        } else {
+            planNextCheck()
+            if defaults.integer(forKey: "releaseFailures") == 0 { offerUpdate(manual: false) }
+        }
     }
 
-    func setPaused(_ value: Bool) {
-        paused = value
-        planNextCheck()
+    private func offerUpdate(manual: Bool) {
+        reminder?.cancel()
+        guard let release = candidate else {
+            if manual { present(.current) } else { dismiss() }
+            return
+        }
+        if !manual, let last = defaults.string(forKey: "releaseAnnounced").flatMap(StableVersion.init),
+           release.version <= last { return }
+        reminder = Task { [weak self] in
+            // Wait only while a new release is pending. Never steal focus
+            // from an in-flight press, calibration, or dictation session.
+            var delay = 15
+            while !Task.isCancelled, self?.phase == .found, self?.candidate == release {
+                if manual || self?.readyToPresent() == true {
+                    self?.present(.available(release))
+                    self?.defaults.set(release.version.description, forKey: "releaseAnnounced")
+                    return
+                }
+                do { try await Task.sleep(for: .seconds(delay), tolerance: .seconds(3)) }
+                catch { return }
+                delay = min(120, delay * 2)
+            }
+        }
     }
 
     private func planNextCheck() {
         schedule?.cancel()
         schedule = nil
-        guard running, !paused, job == nil, checkTask == nil else { return }
+        guard running, job == nil, checkTask == nil else { return }
         let wait = max(1, nextCheck)
         schedule = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(wait), tolerance: .seconds(min(600, wait / 10))) } catch {
@@ -76,6 +107,8 @@ final class SoftwareUpdate {
 
     func stop() {
         running = false
+        reminder?.cancel()
+        dismiss()
         schedule?.cancel()
         checkTask?.cancel()
         job?.cancel()
@@ -108,15 +141,20 @@ final class SoftwareUpdate {
                 defaults.set(0, forKey: "releaseFailures")
                 candidate = response.release.version > current ? response.release : nil
                 phase = candidate == nil ? (reportCheck ? .current : .idle) : .found
+                offerUpdate(manual: reportCheck)
             } catch {
                 guard !Task.isCancelled else { return }
                 defaults.set(min(4, defaults.integer(forKey: "releaseFailures") + 1), forKey: "releaseFailures")
-                if reportCheck { phase = .failed(error as? UpdateIssue ?? .offline) }
+                if reportCheck {
+                    let issue = error as? UpdateIssue ?? .offline
+                    phase = .failed(issue)
+                    present(.failed(issue))
+                }
             }
         }
     }
 
-    private func idle() -> Bool {
+    func isIdle() -> Bool {
         guard safeToReplace() else { return false }
         // Query only our input, including while monitoring is paused. A
         // failed query is not evidence that the device is idle.
@@ -129,7 +167,7 @@ final class SoftwareUpdate {
     }
 
     private func awaitIdle(afterInstall: Bool = false) async throws {
-        while !idle() {
+        while !isIdle() {
             phase = afterInstall ? .finishing : .waiting
             try await Task.sleep(for: .seconds(2), tolerance: .milliseconds(300))
         }
@@ -144,6 +182,8 @@ final class SoftwareUpdate {
         guard let release = candidate, release.version > current, job == nil, !installing else { return }
         // A cached, validated candidate is actionable while the automatic
         // refresh is pending. Never install as a side effect of checking.
+        reminder?.cancel()
+        dismiss()
         checkTask?.cancel()
         schedule?.cancel()
         job = Task { [weak self] in

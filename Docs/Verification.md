@@ -4,6 +4,11 @@
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 
+## 1.0.4 发射器电量与更新提醒
+
+- 蓝牙直连一代 DJI Mic Mini 时，独立运行[电量读取代码](../Sources/MenuApp/TransmitterBattery.swift)，通过 macOS 的 `pmset -g accps -xml` 读到 80%，与系统蓝牙设置一致。系统配件标识符可能是 UUID，无法直接与串口地址比较。仅匹配当前已连接发射器的完整名称，发现同名或缺失值时隐藏。未验证不同固件的上报频率或精度。
+- [电量测试](../Tests/MenuAppTests/TransmitterBatteryTests.swift)使用合成配件记录验证同名、无效读数、断开和切换后的迟到结果。[更新测试](../Tests/MenuAppTests/UpdateTests.swift)使用隔离偏好及本地响应验证自动提醒去重、手动检查结果和四语摘要。未在本机覆盖原安装，也未等待实际 24 小时。
+
 ## 1.0.2 蓝牙输出保护
 
 使用一代 DJI Mic Mini 实机、macOS 27.4 与 2.1.2 驱动。独立测试程序编译了开发中的应用路由代码，监听真实 Core Audio 事件并重连蓝牙。时间从首次观察到错误路由至回读确认，包含测试程序开销。

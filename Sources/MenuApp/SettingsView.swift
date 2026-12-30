@@ -119,6 +119,18 @@ private struct Devices: View {
             HStack(spacing: 9) {
                 if hub.radioState == .live, !hub.paused {
                     Text(hub.deviceName).lineLimit(1).truncationMode(.middle)
+                    if let level = hub.battery.percent {
+                        Label {
+                            Text(verbatim: "\(level)%").monospacedDigit()
+                        } icon: {
+                            Image(systemName: "battery.\((level + 12) / 25 * 25)percent")
+                        }
+                        .fixedSize().foregroundStyle(.secondary)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(localized("发射器电量"))
+                        .accessibilityValue(Text(verbatim: "\(level)%"))
+                        .help(localized("发射器电量"))
+                    }
                 }
                 if hub.paused || hub.bluetoothAccess {
                     Text(hub.bluetoothStatus).foregroundStyle(.secondary).fixedSize()

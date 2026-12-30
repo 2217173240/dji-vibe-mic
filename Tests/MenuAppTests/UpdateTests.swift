@@ -1,3 +1,4 @@
+import SwiftUI
 import CryptoKit
 import Foundation
 import Testing
@@ -138,7 +139,7 @@ private func sample(
         }
         return ReleaseFeed.Response(release: try Release.parse(sample()), etag: "release")
     }
-    update.start(paused: true)
+    update.start()
     try await waitFor { update.phase == .found }
     update.check(manual: false)
     #expect(counter.withLock { $0 } == 1)
@@ -163,11 +164,14 @@ private func sample(
     let prefs = UserDefaults(suiteName: domain)!
     defer { prefs.removePersistentDomain(forName: domain) }
     let update = SoftwareUpdate(defaults: prefs) { _, _ in throw UpdateIssue.offline }
-    update.start(paused: true)
+    var results: [SoftwareUpdate.Result] = []
+    update.present = { results.append($0) }
+    update.start()
     try await waitFor { prefs.integer(forKey: "releaseFailures") == 1 }
-    #expect(update.phase == .idle)
+    #expect(update.phase == .idle && results.isEmpty)
     update.check()
     try await waitFor { update.phase == .failed(.offline) }
+    #expect(results == [.failed(.offline)])
     update.stop()
     #expect(BrewUpgrade.categorize("LOCAL_SIGNING: Signing identity changed.") == .keychain)
     #expect(BrewUpgrade.categorize("INPUT_BUSY") == .busy)
@@ -189,11 +193,14 @@ private func sample(
         if step == 2 { throw UpdateIssue.offline }
         return ReleaseFeed.Response(release: try Release.parse(sample()), etag: nil)
     }
-    update.start(paused: false)
+    var results: [SoftwareUpdate.Result] = []
+    update.present = { results.append($0) }
+    update.start()
     update.check()
     update.check()
     #expect(update.phase == .checking)
     try await waitFor { update.phase == .current }
+    #expect(results == [.current])
     #expect(counter.withLock { $0 } == 1)
     prefs.removeObject(forKey: "releaseLastAttempt")
     update.check(manual: false)
@@ -201,4 +208,73 @@ private func sample(
     try await waitFor { update.phase == .failed(.offline) }
     #expect(counter.withLock { $0 } == 2)
     update.stop()
+}
+
+@Test func releaseSummariesMatchTheAppVersionAndFitLegacyClients() throws {
+    let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let data = try Data(contentsOf: root.appendingPathComponent("Distribution/ReleaseNotes.json"))
+    let file = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let info = try Data(contentsOf: root.appendingPathComponent("Resources/Info.plist"))
+    let app = try #require(try PropertyListSerialization.propertyList(from: info, format: nil) as? [String: Any])
+    #expect(file["version"] as? String == app["CFBundleShortVersionString"] as? String)
+    var json = try #require(try JSONSerialization.jsonObject(with: sample()) as? [String: Any])
+    json["notes"] = file["notes"]
+    let release = try Release.parse(JSONSerialization.data(withJSONObject: json))
+    for key in ["en", "zh-Hans", "ja", "ko"] {
+        let text = try #require(release.summary(for: key))
+        #expect(text == release.notes?[key])
+    }
+    #expect(release.summary(for: "fr") == release.notes?["en"])
+    #expect(try Release.parse(sample()).summary(for: "en") == nil)
+}
+
+@MainActor @Test func automaticAlertsWaitAndDeduplicateButManualChecksAlwaysPresent() async throws {
+    let domain = "test.reminder." + UUID().uuidString
+    let prefs = UserDefaults(suiteName: domain)!
+    defer { prefs.removePersistentDomain(forName: domain) }
+    let release = try Release.parse(sample())
+    func makeUpdate() -> SoftwareUpdate {
+        SoftwareUpdate(defaults: prefs, version: stable("0.3.0")) { _, _ in
+            ReleaseFeed.Response(release: release, etag: nil)
+        }
+    }
+    var results: [SoftwareUpdate.Result] = []
+    let busy = makeUpdate()
+    busy.present = { results.append($0) }
+    busy.start()
+    try await waitFor { busy.phase == .found }
+    #expect(results.isEmpty && prefs.string(forKey: "releaseAnnounced") == nil)
+    busy.stop()
+    let idle = makeUpdate()
+    idle.readyToPresent = { true }
+    idle.present = { results.append($0) }
+    idle.start()
+    try await waitFor { results == [.available(release)] }
+    idle.stop()
+    let reopened = makeUpdate()
+    reopened.readyToPresent = { true }
+    reopened.present = { results.append($0) }
+    reopened.start()
+    try await Task.sleep(for: .milliseconds(30))
+    #expect(results.count == 1)
+    reopened.check()
+    try await waitFor { results == [.available(release), .available(release)] }
+    #expect(!reopened.installing)
+    reopened.stop()
+}
+
+@MainActor @Test func updateResultsFitNativePanel() throws {
+    let domain = "test.panel." + UUID().uuidString
+    let prefs = UserDefaults(suiteName: domain)!
+    defer { prefs.removePersistentDomain(forName: domain) }
+    let update = SoftwareUpdate(defaults: prefs, version: stable("1.0.3"))
+    let data = try #require(String(data: sample(version: "1.0.4"), encoding: .utf8))
+    let notes = String(repeating: "New features. ", count: 24)
+    let release = try Release.parse(Data((data.dropLast() + ",\"notes\":{\"en\":\"\(notes)\"}}").utf8))
+    for result in [SoftwareUpdate.Result.available(release), .current, .failed(.offline)] {
+        let view = NSHostingView(rootView: UpdateMessage(result: result, update: update, managed: true,
+                                                        dismiss: {}, openDevice: {}))
+        let size = view.fittingSize
+        #expect(size.width == 408 && size.height > 40 && size.height < 500)
+    }
 }

@@ -108,7 +108,7 @@ In dji-vibe-mic, check that **Shortcuts → Dictate** also shows **⌃⌥D**. If
 
 **Troubleshooting for users and agents.** Start with **Test Dictation**. If necessary, compare with the keyboard test below. No dictation bar? Check the single-tap shortcut and conflicts. No audio? Check the selected mic, microphone permission and virtual input status. If only the physical button fails, check calibration, exit Practice and verify Accessibility access. Use a blank document to avoid submitting a real message.
 
-**Device → Diagnostics…** shows the button source, calibration, last confirmation, keystroke access, loaded driver, signal level and error counts. The meter uses only audio already flowing to the virtual input. A missing battery reading means the current channel does not report a verified value. **Running** only means the Codex desktop app is open. **Using Virtual Mic** requires a matching active input on the app or one of its bundled helper processes.
+**Device → Diagnostics…** shows the button source, calibration, last confirmation, keystroke access, loaded driver, signal level and error counts. The meter uses only audio already flowing to the virtual input. With a direct Bluetooth connection, **Device → Bluetooth** shows the transmitter battery level reported by macOS. It refreshes about once a minute while the pane is visible. The percentage stays hidden on USB or when the reading is missing or ambiguous. **Running** only means the Codex desktop app is open. **Using Virtual Mic** requires a matching active input on the app or one of its bundled helper processes.
 
 **Device → Global dictation → Test Dictation** starts real global dictation. Keep the settings window active and gently tap the mic. The three checks look for a new Codex dictation bar, Core Audio confirming that Codex is using **dji-vibe-mic**, and a signal written to that input. They cannot verify the transcript. Your dictation client processes the audio.
 
@@ -154,7 +154,7 @@ Detected packet loss, a change of window, other keyboard or pointer activity, or
 <a id="update"></a>
 ## Update or uninstall
 
-In **Device → Software Update**, click the version to see release notes. The app automatically checks for stable releases at most once a day and backs off on failures. Check manually at any time. Click **Update** to install through Homebrew once idle. The app reopens with your settings. A healthy, unchanged driver stays in place. If it must change, the app tells you first. For a local build, [migrate to Homebrew](#install).
+In **Device → Software Update**, click the version to see release notes. The app checks for stable releases every 24 hours and backs off on failures. Starting with 1.0.4, each new version gets one automatic pop-up with a summary when idle. Choose **Later** to stay on your version. A manual check always shows a result, even if you’re up to date or offline. Click **Update** to install through Homebrew once idle. The app reopens with your settings. A healthy, unchanged driver stays in place. If it must change, the app tells you first. For a local build, [migrate to Homebrew](#install).
 
 You can also update from Terminal.
 

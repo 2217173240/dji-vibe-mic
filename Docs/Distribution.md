@@ -12,7 +12,8 @@
 - [部署工具](../Scripts/Deploy.swift) 在应用目标目录准备新副本，核对标识和签名，通过同卷原子替换保留旧副本。驱动缺失、损坏或版本改变时才用系统授权对话框操作固定的系统目录。授权后先在受保护的临时目录复核包摘要。拒绝授权或安装失败时恢复旧应用。不会重启 Core Audio。
 - 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。
 - 交互式 `brew install` 首次安装通过校验后，部署工具用系统的 `open` 打开「设备」页。未加载的驱动仍显示待加载状态。迁移、升级、覆盖重装、非交互式部署和源码安装不触发首次打开。原来正在运行的应用按既有规则恢复。打开窗口失败时可从 Finder 启动。
-- 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，核对资源所属标签与清单版本，即使命中 ETag 缓存也重新核对。响应限 4096 字节，超时 18 秒。自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停后不设置周期性定时任务。
+- 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，核对资源所属标签与清单版本，即使命中 ETag 缓存也重新核对。响应限 4096 字节，超时 18 秒。自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停设备监听不影响每日更新检查。
+- 1.0.4 起，清单附带四语纯文本摘要，随清单一起缓存，无额外网络请求。新版本等听写、按键和校准空闲后自动提醒一次。手动检查始终显示结果。只有点击「更新」才会安装。
 - 用户点「更新」后核对应用路径、收据、Tap 远端和工作树。仅对本项目的 Tap 获取 main 并验证指定配方后快进。通过固定参数运行一次 `brew upgrade --cask misakago/tap/dji-vibe-mic`，禁用全局自动更新。CLI 和 GUI 都不设置 `auto_updates true`，从而保留标准 Homebrew 升级语义。
 - 构建前和重新打开前检查虚拟输入占用、待判定手势及系统状态。部署前再次检查实际设备使用情况。运行中的应用以进程锁标识这次更新，校验新应用与收据后由一次性工具等待旧进程退出，重新打开同一路径。系统在进程退出时释放锁。没有驻留更新服务。
 
@@ -63,7 +64,7 @@ gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)" --jq '.commit.verifi
 
 ## 发布顺序
 
-1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交后在本机运行 `./Scripts/verify.sh --full`。
+1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。同步更新 `Distribution/ReleaseNotes.json` 的版本和四语摘要，每种语言不超过 360 个字符。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。刷新截图，提交后在本机运行 `./Scripts/verify.sh --full`。
 2. 在同一提交创建 `vX.Y.Z` 标签并推送。工作树保持干净，运行 `./Scripts/release.sh`。脚本下载该标签的真实归档，与本地 Git 提交逐文件比较，生成 `dist/vX.Y.Z` 下的 Cask、`update.json` 和 `SHA256SUMS`。用 `--check` 可离线演练生成与校验。
 3. 将生成的 `dji-vibe-mic.rb` 原样放入 Tap 的 `Casks`，核对版本与 SHA256，提交并推送同名标签，创建对应的 Tap Release。不要手改已发布版本的配方。
 4. 在主仓库为该标签发布正式 Release，附上生成的 `update.json`、`SHA256SUMS` 和配方。GitHub 自动提供标签源码。以匿名 HTTPS 下载并重新验证三份摘要。最后检查安装、应用内更新、CLI 状态和保留的配置。

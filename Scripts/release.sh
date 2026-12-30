@@ -76,6 +76,17 @@ sed -e "s/@VERSION@/$version/g" -e "s/@SHA@/$sha/g" Distribution/dji-vibe-mic.rb
 recipe_sha="$(file_digest "$stage/$recipe")"
 printf '{"version":"%s","driver":"%s","sourceSHA256":"%s","caskSHA256":"%s","draft":false,"prerelease":false}\n' \
     "$version" "$driver" "$sha" "$recipe_sha" > "$stage/update.json"
+notes=Distribution/ReleaseNotes.json
+test "$(plutil -extract version raw "$notes")" = "$version" || {
+    echo "Update $notes for $tag before publishing." >&2; exit 1
+}
+for language in en zh-Hans ja ko; do
+    summary="$(plutil -extract "notes.$language" raw -expect string "$notes")"
+    [[ -n "${summary//[[:space:]]/}" && ${#summary} -le 360 ]] || {
+        echo "Expected a short summary in $language." >&2; exit 1
+    }
+done
+plutil -insert notes -json "$(plutil -extract notes json -o - "$notes")" "$stage/update.json"
 test "$(wc -c < "$stage/update.json")" -lt 4096
 test "$(plutil -extract version raw "$stage/update.json")" = "$version"
 test "$(plutil -extract driver raw "$stage/update.json")" = "$driver"

@@ -40,6 +40,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private lazy var beat = BeatPanel()
     private var window: NSWindow?
     private let instance = Instance()
+    private let updatePanel = UpdatePanel()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -57,6 +58,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             instance.activateOwner()
             NSApp.terminate(nil)
             return
+        }
+        hub.update.dismiss = { [weak self] in self?.updatePanel.close() }
+        hub.update.present = { [weak self] result in
+            guard let self else { return }
+            updatePanel.show(result, update: hub.update) { [weak self] in self?.show(.device) }
         }
         hub.update.showAfterRestart = { [weak self] in self?.window?.isVisible == true }
         hub.update.willRestart = { NSApp.terminate(nil) }
