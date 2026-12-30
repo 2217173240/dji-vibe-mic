@@ -133,7 +133,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 选择「听写」开始口述，再选一次结束。等文字出现后再追加下一段。选撤销可撤回上一步，检查内容后再选发送。撤销粒度由编辑器决定，应用无法判断听写是否已完成插入。
 
-菜单栏图标右下角的麦克风表示有应用正在使用 DJI 音频。出现斜线表示音频空闲或不可用，配对键仍可能正常连接。按键连接状态见菜单底部。
+菜单栏图标右下角的麦克风表示 DJI 音频已就绪，听写结束后仍会显示。带斜线表示已暂停或音频暂不可用。只有应用读取虚拟麦克风时才会处理音频。配对键连接状态见菜单底部。
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏的快捷键与底栏控制"></picture>
@@ -145,7 +145,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Practice-dark.png"><img src="Docs/Screenshots/Practice.png" width="320" alt="用三维发射器试按"></picture></td>
 </tr></table>
 
-截图来自原生应用，随 GitHub 外观切换。上图展示暂停菜单、虚拟输入空闲时的设备页预览和屏幕试按。
+截图来自原生应用，随 GitHub 外观切换。设备页的发射器和电量为示例数据。菜单展示暂停状态，试按页展示屏幕点按的结果。
 
 ## 音频和隐私
 

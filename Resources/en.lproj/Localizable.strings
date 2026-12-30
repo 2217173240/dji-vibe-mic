@@ -318,6 +318,7 @@
 "试按 · 未听写" = "Practice · Idle";
 "需要授权" = "Allow access";
 "请切回输入框" = "Focus editor";
+"音频已就绪" = "Audio ready";
 "音频未就绪" = "Audio not ready";
 "打开设置…" = "Open Settings…";
 "恢复听写快捷键" = "Reset Dictation Shortcut";

@@ -5,16 +5,11 @@ struct Panel: View {
     let hub: Hub
     let open: (Hub.Section) -> Void
 
-    private func show(_ section: Hub.Section) {
-        hub.menu.dismiss()
-        DispatchQueue.main.async { open(section) }
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             ForEach(hub.visibleActions, id: \.self) { gesture in
                 Button {
-                    show(.shortcuts)
+                    open(.shortcuts)
                 } label: {
                     HStack(spacing: 8) {
                         ActionLabel(gesture: gesture, order: hub.dictationOnly ? nil : hub.order)
@@ -40,7 +35,7 @@ struct Panel: View {
                 .help(hub.paused ? localized("启动监听") : localized("暂停监听"))
                 .accessibilityLabel(hub.paused ? localized("启动监听") : localized("暂停监听"))
                 Button {
-                    show(.device)
+                    open(.device)
                 } label: {
                     Text(hub.status).font(.callout).foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
@@ -52,7 +47,7 @@ struct Panel: View {
                 .help(hub.hint ?? localized("设备设置"))
                 Spacer(minLength: 8)
                 Button {
-                    show(hub.section)
+                    open(hub.section)
                 } label: {
                     Image(systemName: "gearshape").frame(width: 28, height: 28)
                 }
@@ -74,16 +69,6 @@ struct Panel: View {
         .padding(9)
         .frame(minWidth: 236)
         .fixedSize()
-        .background(PanelWindow(menu: hub.menu))
-        .onAppear {
-            hub.menu.begin()
-            hub.menuChanged()
-            hub.refresh()
-        }
-        .onDisappear {
-            hub.menu.end()
-            hub.menuChanged()
-        }
     }
 }
 
@@ -97,25 +82,4 @@ private struct HoverStyle: ButtonStyle {
             )
             .onHover { hovering = $0 }
     }
-}
-
-private struct PanelWindow: NSViewRepresentable {
-    let menu: MenuPlacement
-    final class Probe: NSView {
-        weak var placement: MenuPlacement?
-        override func viewWillMove(toWindow newWindow: NSWindow?) {
-            if let window, placement?.window === window { placement?.attach(nil) }
-            super.viewWillMove(toWindow: newWindow)
-        }
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            if let window { placement?.attach(window) }
-        }
-    }
-    func makeNSView(context: Context) -> Probe {
-        let view = Probe()
-        view.placement = menu
-        return view
-    }
-    func updateNSView(_ view: Probe, context: Context) {}
 }

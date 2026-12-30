@@ -14,6 +14,10 @@ import RemoteCore
         self.read = read
     }
 
+    #if DEBUG
+        func previewCharge() { percent = 80 }
+    #endif
+
     func observe(_ device: Bluetooth.Transmitter?) {
         guard target != device else { return }
         target = device

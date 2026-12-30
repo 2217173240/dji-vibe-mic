@@ -29,7 +29,7 @@
             for dark in [false, true] {
                 NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 hub.paused = false
-                hub.previewDevice()
+                hub.previewConnectedDevice()
                 for index in 0...4 {
                     let root: AnyView
                     let isMenu = index == 4

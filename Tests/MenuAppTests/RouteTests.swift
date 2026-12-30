@@ -76,6 +76,40 @@ private let ready = AudioRoutes.Snapshot(
     #expect(current(true) == nil)
 }
 
+@Test func audioAvailabilityStaysStableWhenTheReaderStartsAndStops() {
+    var snapshot = ready
+    let bt = AudioRoute(device: 17, source: .bluetooth)
+    let usb = AudioRoute(device: 17, source: .usb(receiver))
+    func check(_ expected: AudioRoute?, bluetooth: Bool = true, permitted: Bool = true) {
+        for running in [false, true, false] {
+            snapshot.virtualRunning = running
+            let available = snapshot.availableRoute(
+                preference: .automatic, bluetoothLive: bluetooth, usbAttached: true, microphoneAllowed: permitted)
+            let stream = snapshot.route(
+                preference: .automatic, bluetoothLive: bluetooth, usbAttached: true,
+                microphoneAllowed: permitted, enabled: true)
+            #expect(available == expected)
+            #expect(stream == (running ? expected : nil))
+        }
+    }
+    check(bt, permitted: false)
+    check(usb, bluetooth: false)
+    check(nil, bluetooth: false, permitted: false)
+    snapshot.hfpRunning = true
+    check(usb)
+    check(nil, permitted: false)
+    snapshot.hfpRunning = false
+    check(bt)
+    snapshot.runningKnown = false
+    check(nil)
+    snapshot.runningKnown = true
+    snapshot.component = .stale
+    check(nil)
+    snapshot.component = .ready
+    snapshot.virtualWritable = false
+    check(nil)
+}
+
 @Test func onlyReceiverNamesMatch() {
     #expect(Receiver.matches("Wireless Mic Rx"))
     #expect(Receiver.matches("DJI Mic Mini"))

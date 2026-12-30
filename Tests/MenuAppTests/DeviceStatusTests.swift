@@ -3,7 +3,7 @@ import RemoteCore
 import Testing
 @testable import MenuApp
 
-@MainActor @Test func aButtonConnectionAloneDoesNotActivateTheMenuMicrophone() throws {
+@MainActor @Test func aButtonWithoutAnAudioPathUsesTheSlashedBadge() throws {
     let domain = "menu.badge." + UUID().uuidString
     let defaults = try #require(UserDefaults(suiteName: domain))
     defer { defaults.removePersistentDomain(forName: domain) }
@@ -72,6 +72,37 @@ import Testing
     }
 }
 
+@MainActor @Test func openingTheMenuCancelsAnArmedSelectorBeforeThePanelAppears() throws {
+    final class Clock { var time = 5000 }
+    let domain = "menu.handoff." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    CalibrationProfile(transmitter: "unit", pace: .normal, defaults: defaults).save(550, in: defaults)
+    let clock = Clock()
+    let input = Interaction(now: { clock.time })
+    let hub = Hub(defaults: defaults, input: input)
+    hub.prepareControls()
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    var shown: Beat?
+    hub.displayBeat = { shown = $0 }
+    hub.selectorVisible = { shown != nil }
+    input.onResult = { _, _ in Issue.record("A menu handoff must discard the pending action") }
+    for tick in 0...46 {
+        clock.time = 5000 + tick * 110
+        input.receive(.button(pressed: tick == 15 || tick == 29, milliseconds: tick * 110), arrived: clock.time)
+        if tick == 16 {
+            #expect(shown?.armed == true && input.isPending)
+            hub.setMenuVisible(true)
+            #expect(!hub.canPresentSelector && shown == nil && !input.isPending)
+        }
+        if tick == 30 {
+            hub.setMenuVisible(false)
+            #expect(hub.canPresentSelector)
+        }
+    }
+    #expect(shown == nil && !input.isPending)
+}
+
 @MainActor @Test func missingInitialFocusDoesNotHideTheSelectorOrCaptureALaterTarget() {
     final class Clock { var time = 1000 }
     let clock = Clock()
@@ -130,6 +161,44 @@ import Testing
 }
 
 #if DEBUG
+@MainActor @Test func aConnectedBluetoothMicIsReadyBeforeAndAfterDictation() throws {
+    let domain = "menu.ready." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    hub.previewDevice()
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    for _ in 0..<3 {
+        hub.setControlLink(.bluetooth, transmitter: "unit")
+        #expect(hub.requiresCalibration)
+        #expect(hub.menuIconName == "TransmitterTemplate")
+        #expect(hub.menuAccessibilityLabel.contains(localized("音频已就绪")))
+        #expect(!hub.audio.virtualRunning && hub.stream == nil)
+        #expect(hub.streamLabel == localized("当前未使用"))
+        hub.previewDevice(virtualRunning: true)
+        #expect(hub.menuIconName == "TransmitterTemplate")
+        hub.previewDevice()
+        #expect(hub.menuIconName == "TransmitterTemplate")
+        #expect(hub.stream == nil && !hub.audio.virtualRunning)
+        hub.previewDevice(hfpRunning: true)
+        #expect(hub.menuIconName == "TransmitterIdleTemplate")
+        hub.previewDevice()
+        #expect(hub.menuIconName == "TransmitterTemplate")
+        hub.setControlLink(nil, transmitter: nil)
+        #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    }
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    hub.paused = true
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    #expect(hub.menuAccessibilityLabel.contains(localized("音频未就绪")))
+    hub.paused = false
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    hub.previewDevice()
+    #expect(hub.menuIconName == "TransmitterIdleTemplate")
+    hub.setControlLink(.bluetooth, transmitter: "unit")
+    #expect(hub.menuIconName == "TransmitterTemplate")
+}
+
 @MainActor @Test func aLoadedIdleMicShowsTheDeviceNameAndKeepsClientDetailsInDiagnostics() throws {
     let domain = "test.dji-vibe-mic." + UUID().uuidString
     let defaults = try #require(UserDefaults(suiteName: domain))

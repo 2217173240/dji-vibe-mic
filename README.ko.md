@@ -133,7 +133,7 @@ dji-vibe-mic의 ‘단축키 → 받아쓰기’에도 같은 키를 지정하�
 
 ‘받아쓰기’를 선택해 시작하고 다시 선택해 종료하세요. 글자가 나타나면 다음 문단을 이어서 말하세요. 필요하면 실행 취소를 선택하고 내용을 확인한 뒤 전송을 선택하세요.
 
-메뉴 막대 아이콘 오른쪽 아래의 마이크는 앱이 DJI 오디오를 사용 중임을 나타냅니다. 사선은 오디오 입력이 사용 중이 아니거나 사용할 수 없다는 뜻입니다. 페어링 버튼의 연결 상태는 메뉴 하단에서 확인하세요.
+메뉴 막대 아이콘 오른쪽 아래에 마이크가 표시되면 DJI 오디오 입력이 준비된 상태입니다. 받아쓰기를 마쳐도 마이크 표시는 유지됩니다. 일시 정지 중이거나 오디오 입력을 사용할 수 없으면 사선이 표시됩니다. 앱이 가상 마이크를 사용할 때만 오디오를 처리합니다. 페어링 버튼의 연결 상태는 메뉴 하단에서 확인하세요.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Menu-dark.png"><img src="Docs/Screenshots/ko/Menu.png" width="236" alt="메뉴 막대의 단축키와 하단 제어 버튼"></picture>
@@ -145,7 +145,7 @@ dji-vibe-mic의 ‘단축키 → 받아쓰기’에도 같은 키를 지정하�
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ko/Practice-dark.png"><img src="Docs/Screenshots/ko/Practice.png" width="320" alt="3D 송신기로 연습"></picture></td>
 </tr></table>
 
-실제 앱 화면은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 메뉴는 일시 정지 상태, 기기 화면은 가상 입력 미사용 상태의 미리 보기이며 연습 결과는 화면을 클릭해 얻었습니다.
+스크린샷은 GitHub의 밝은 모드와 어두운 모드에 맞춰 바뀝니다. 기기 화면의 송신기와 배터리 잔량은 예시입니다. 메뉴는 일시 정지 상태를, 연습 화면은 화면에서 버튼을 누른 결과를 보여 줍니다.
 
 ## 오디오 및 개인정보 보호
 

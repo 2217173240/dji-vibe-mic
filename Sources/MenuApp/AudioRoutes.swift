@@ -64,13 +64,11 @@ final class AudioRoutes {
         var inputReady: Bool { component == .ready && virtualID != nil && virtualWritable }
         var bluetoothAvailable: Bool { inputReady && !hfpRunning }
 
-        /// An open button channel is useful even with no audio client.
-        /// An audio client conversely does not need HID or Accessibility access.
-        func route(
-            preference: Preference, bluetoothLive: Bool, usbAttached: Bool, microphoneAllowed: Bool,
-            enabled: Bool
+        /// The route a reader would get. This lookup never starts capture.
+        func availableRoute(
+            preference: Preference, bluetoothLive: Bool, usbAttached: Bool, microphoneAllowed: Bool
         ) -> AudioRoute? {
-            guard enabled, virtualRunning, inputReady, let virtualID else { return nil }
+            guard inputReady, runningKnown, let virtualID else { return nil }
             if preference != .usb, bluetoothLive, !hfpRunning {
                 return AudioRoute(device: virtualID, source: .bluetooth)
             }
@@ -78,6 +76,16 @@ final class AudioRoutes {
                 return AudioRoute(device: virtualID, source: .usb(receiver))
             }
             return nil
+        }
+
+        func route(
+            preference: Preference, bluetoothLive: Bool, usbAttached: Bool, microphoneAllowed: Bool,
+            enabled: Bool
+        ) -> AudioRoute? {
+            guard enabled, virtualRunning else { return nil }
+            return availableRoute(
+                preference: preference, bluetoothLive: bluetoothLive, usbAttached: usbAttached,
+                microphoneAllowed: microphoneAllowed)
         }
     }
 

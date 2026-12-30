@@ -17,27 +17,13 @@ struct MenuApplication: App {
     }
 
     var body: some Scene {
-        MenuBarExtra {
-            Panel(hub: app.hub, open: app.show)
-                .environment(\.locale, AppLanguage.shared.locale)
-        } label: {
-            let label = app.hub.menuAccessibilityLabel
-            if let image = NSImage(named: app.hub.menuIconName) {
-                Image(nsImage: image)
-                    .renderingMode(.template)
-                    .accessibilityLabel(label)
-            } else {
-                // An unpackaged SwiftPM executable has no app resources.
-                Text(verbatim: "DJI").accessibilityLabel(label)
+        Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button(localized("设置…")) { app.show(app.hub.section) }
+                        .keyboardShortcut(",", modifiers: .command)
+                }
             }
-        }
-        .menuBarExtraStyle(.window)
-        .commands {
-            CommandGroup(replacing: .appSettings) {
-                Button(localized("设置…")) { app.show(app.hub.section) }
-                    .keyboardShortcut(",", modifiers: .command)
-            }
-        }
     }
 }
 
@@ -45,6 +31,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let hub = Hub()
     private lazy var beat = BeatPanel()
     private var window: NSWindow?
+    private var menu: StatusMenu?
     private let instance = Instance()
     private let updatePanel = UpdatePanel()
 
@@ -82,6 +69,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self.beat.present(state, tint: self.hub.beatTint)
         }
         hub.openCalibration = { [weak self] in self?.show(.practice) }
+        menu = StatusMenu(hub: hub) { [weak self] section in self?.show(section) }
         hub.start()
         // Opening from Finder must also work if the menu item is hidden.
         // A login launch stays in the menu bar without taking focus.
@@ -103,6 +91,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func show(_ section: Hub.Section) {
+        menu?.dismiss()
         hub.section = section
         hub.practicing = section == .practice
         hub.editing = nil
@@ -141,8 +130,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         guard let window else { return }
         window.title = section.title
-        // MenuBarExtra surrenders activation as it dismisses. Bring this
-        // particular window forward even if the previous app is still active.
+        // The menu is nonactivating. Bring only the requested settings window forward.
         // Never keep a floating level above the user's editor.
         if window.isMiniaturized { window.deminiaturize(nil) }
         if NSApp.isHidden { NSApp.unhide(nil) }
@@ -191,6 +179,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        menu?.stop()
         Focus.releaseTestKeys()
         hub.stop()
     }

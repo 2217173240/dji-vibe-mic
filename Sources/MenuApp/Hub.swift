@@ -51,7 +51,7 @@ final class Hub {
     @ObservationIgnored var displayBlocked: () -> Void = {}
     private(set) var interruptedReports = 0
     private enum Suspension { case session, displays, system, lock }
-    @ObservationIgnored private var suspensions: Set<Suspension> = []
+    private var suspensions: Set<Suspension> = []
     private var suspended: Bool { !suspensions.isEmpty }
     @ObservationIgnored private var refreshing = false
     @ObservationIgnored private var lastInventory = 0
@@ -152,10 +152,12 @@ final class Hub {
         var id: String { title }
     }
     var notice: Notice?
-    @ObservationIgnored let menu = MenuPlacement()
     @ObservationIgnored weak var settingsWindow: NSWindow?
-    var menuVisible: Bool { menu.window?.isVisible == true }
-    func menuChanged() {
+    // Include the brief interval waiting for a cross-display status item.
+    @ObservationIgnored private(set) var menuVisible = false
+    func setMenuVisible(_ visible: Bool) {
+        guard menuVisible != visible else { return }
+        menuVisible = visible
         cancelCalibration()
         input.cancel()
     }
@@ -431,14 +433,22 @@ final class Hub {
         }
     }
 
-    // Use the audio session, not signal level, so pauses in speech never flicker.
+    // The badge indicates audio readiness independently of readers,
+    // calibration and shortcut permissions. Diagnostics report actual use.
+    private var microphoneReady: Bool {
+        guard !paused, !suspended, !reloadingAudio, audioError == nil else { return false }
+        return audio.availableRoute(
+            preference: preference, bluetoothLive: link == .bluetooth, usbAttached: usbAttached,
+            microphoneAllowed: microphoneAllowed) != nil
+    }
+
     var menuIconName: NSImage.Name {
-        audio.activeSource(route: stream, paused: paused) != nil ? "TransmitterTemplate" : "TransmitterIdleTemplate"
+        microphoneReady ? "TransmitterTemplate" : "TransmitterIdleTemplate"
     }
 
     var menuAccessibilityLabel: String {
-        let mic = audio.inputLabel(route: stream, paused: paused, receiving: nil)
-        return [localized("配对键，\(status)"), localized("虚拟麦克风"), mic].joined(separator: " · ")
+        let mic = microphoneReady ? localized("音频已就绪") : localized("音频未就绪")
+        return [localized("配对键，\(status)"), mic].joined(separator: " · ")
     }
 
     var status: String {
@@ -1066,6 +1076,19 @@ final class Hub {
     }
 
     #if DEBUG
+        // The isolated screenshot process has no Bluetooth or keystroke
+        // permissions. Show a connected example without reading a real device.
+        func previewConnectedDevice() {
+            previewDevice()
+            bluetoothAccess = true
+            radioState = .live
+            deviceName = "DJI Mic Mini"
+            setControlLink(.bluetooth, transmitter: "preview")
+            calibratedDelay = BeatTiming.defaultDelay
+            shortcutAccess = .allowed
+            battery.previewCharge()
+        }
+
         // Documentation only. No device connection, saved profile or shortcuts.
         func previewCalibration() {
             setControlLink(.bluetooth, transmitter: "preview")
@@ -1080,10 +1103,13 @@ final class Hub {
             calibration = session
         }
 
-        // Documentation fixture only. A developer may be running a different HAL.
-        func previewDevice(playbackRisk: AudioRoutes.PlaybackRisk = .none) {
-            audio = .init(virtualID: 1, virtualWritable: true, driverVersion: VM_DRIVER_VERSION,
-                          playbackRisk: playbackRisk, component: .ready)
+        // Isolated UI fixture. Never open the developer's actual audio devices.
+        func previewDevice(
+            playbackRisk: AudioRoutes.PlaybackRisk = .none, virtualRunning: Bool = false, hfpRunning: Bool = false
+        ) {
+            audio = .init(
+                virtualID: 1, virtualWritable: true, virtualRunning: virtualRunning, driverVersion: VM_DRIVER_VERSION,
+                hfpRunning: hfpRunning, playbackRisk: playbackRisk, component: .ready)
             codex = .running
         }
 

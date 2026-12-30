@@ -133,7 +133,7 @@ In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃
 
 Choose **Dictate** to start. Choose it again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
 
-The microphone badge on the menu bar icon appears when an app is using DJI audio. A slash means the audio input is idle or unavailable. To check the button connection, open the menu and look at the bottom row.
+The microphone badge means DJI audio is ready, even between dictations. A slash means listening is paused or the audio path is unavailable. Audio processing starts only when an app reads the virtual microphone. The bottom row of the menu shows the button connection.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>
@@ -145,7 +145,7 @@ The microphone badge on the menu bar icon appears when an app is using DJI audio
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Practice-dark.png"><img src="Docs/Screenshots/en/Practice.png" width="320" alt="Practice with the 3D transmitter"></picture></td>
 </tr></table>
 
-These native screenshots follow your GitHub theme. They show the paused menu, a preview of Device with the virtual input idle and a practice gesture.
+These screenshots follow your GitHub theme. The Device preview uses a sample transmitter and battery level. The menu shows listening paused, and Practice shows an on-screen press.
 
 ## Audio and privacy
 

@@ -4,8 +4,8 @@
 
 | 范围 | 实现与验证 |
 | --- | --- |
-| [菜单栏](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar#Menu-bar-extras) | 15 点圆角方形机身与三维模型共用 DJI 铭牌轮廓。右下角只有两种状态。虚拟麦克风正被读取且已接通 DJI 音频时显示麦克风，其余情况显示带斜线的麦克风。按键连接状态另见菜单底部。两种[模板图像](https://developer.apple.com/documentation/appkit/nsimage/istemplate)均为 21 × 19 点，颜色随系统切换。默认弹窗为 236 × 150 点，上面三行显示操作与键帽，下方只有启动或暂停、状态文字、设置和退出。长组合键可以自然撑宽。面板可见期间不向前台应用发键。 |
-| [菜单栏控件](https://developer.apple.com/documentation/swiftui/menubarextra) | HIG 优先建议简单菜单。本面板有实时击次、组合键提示和一行可独立操作的控件，采用系统提供的 `MenuBarExtra` 窗口样式。菜单栏空间不足时可从 Finder 打开设置。 |
+| [菜单栏](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar#Menu-bar-extras) | 15 点圆角方形机身与三维模型共用 DJI 铭牌轮廓。蓝牙直连或 USB 接收器能向虚拟麦克风提供音频时，右下角显示麦克风，听写起止不改变角标。暂停或音频不可用时显示斜线。两种[模板图像](https://developer.apple.com/documentation/appkit/nsimage/istemplate)均为 21 × 19 点，颜色随系统切换。旁白报告音频是否就绪，菜单底部显示按键连接状态，实际读取情况见诊断。 |
+| [菜单栏控件](https://developer.apple.com/documentation/appkit/nsstatusitem) | 系统状态项下方使用不激活应用的 AppKit 面板，内嵌 SwiftUI 菜单。常规三行布局高 150 点，最小宽度 236 点，长组合键可以自然撑宽。下方只有启动或暂停、状态文字、设置和退出。从点击图标到收起面板期间，不向前台应用发键。菜单栏空间不足时可从 Finder 打开设置。 |
 | [设置窗口](https://developer.apple.com/design/human-interface-guidelines/settings) | 菜单收起后激活应用，把设置移到当前空间并置于前景。窗口使用普通层级，切换到编辑器后不会一直遮挡。窗口高度和辅助功能标题随页面变化，重新打开时恢复上次标签。 |
 | [标签](https://developer.apple.com/design/human-interface-guidelines/tab-views)与[材质](https://developer.apple.com/design/human-interface-guidelines/materials) | 三个简短文字标签位于上沿，用[系统玻璃材质](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)铺满导航栏背景。macOS 27 与相应 SDK 使用原生[标签选择器](https://developer.apple.com/documentation/swiftui/pickerstyle/tabs)，macOS 26 使用原生分段控件。「设备」和「快捷键」使用固定分组，按行数和说明文字的实际高度确定窗口尺寸。两页都没有滚动容器，录入快捷键和显示冲突提示时保留原来的说明区域。 |
 | [按钮](https://developer.apple.com/design/human-interface-guidelines/buttons)与[辅助功能](https://developer.apple.com/design/human-interface-guidelines/accessibility) | 底栏控件至少 28 点高，图标按钮 28 × 28 点，映射行 31 点高。状态用文字表达，试按结果有文字、描边与选中语义。使用系统文字色和材质，尊重深浅色、提高对比度、降低透明度以及减弱动态效果设置。 |
@@ -23,17 +23,20 @@
 
 ## 菜单栏首次定位
 
-双屏切换时，图标和弹窗可能先沿用上一块屏幕的右边距，图标稍后才移动到新位置。本机在 macOS 27.4 复现过图标横坐标从 1351 变为 1160，弹窗仍停在 1351 的情况。SwiftUI 的 [onAppear](https://developer.apple.com/documentation/swiftui/view/onappear%28perform%3A%29) 发生在首帧绘制前，延后一轮检查仍可能早于图标移动。
+双屏切换时，系统可能先把按钮移到目标屏幕，再更新按钮尺寸和横坐标。1.0.6 能校正最终位置，但用户会看到弹窗先出现在旧位置。本机在 macOS 27.4 的一次跨屏点击中，按钮横坐标约 26 毫秒后才从 1351 变为 1115。
 
 [NSScreen.main](https://developer.apple.com/documentation/appkit/nsscreen/main) 跟随键盘焦点。鼠标直接移到另一块屏幕点击时，焦点可能仍在原屏。菜单开始展开时只取一次 [NSEvent.mouseLocation](https://developer.apple.com/documentation/appkit/nsevent/mouselocation)，用 [NSMouseInRect](https://developer.apple.com/documentation/foundation/nsmouseinrect%28_%3A_%3A_%3A%29) 判断所在菜单栏。上下排列的屏幕共用边界时，内屏最上沿的点击归内屏。多屏副本和合成点击事件的背景见 [MenuBarExtraAccess 的讨论](https://github.com/orchetect/MenuBarExtraAccess/discussions/1) 和 [macOS 27 状态栏点击实测](https://actondon.com/blog/macos-27-status-item-clicks)。
 
-系统按钮位置尚未更新时，先用点击位置及按钮宽度定位。菜单展开期间只认这块屏幕上本应用的 `NSStatusBarButton`，按[移动](https://developer.apple.com/documentation/appkit/nswindow/didmovenotification)、[尺寸变化](https://developer.apple.com/documentation/appkit/nswindow/didresizenotification)、[跨屏](https://developer.apple.com/documentation/appkit/nswindow/didchangescreennotification)及可见性变化校正弹窗。键盘打开时沿用系统选择的屏幕。菜单关闭或显示器重排后丢弃本次点击坐标，不监听全局鼠标事件。
+使用 macOS 27 SDK 构建并运行在 macOS 27 及以上时，由 [AppKit 状态项代理](https://developer.apple.com/documentation/appkit/nsstatusitem/expandedinterfacedelegate)管理展开和收起。macOS 26 或旧 SDK 使用按钮的目标与动作。键盘打开时沿用系统选定的按钮位置。
+
+如果本应用的按钮已经覆盖点击点，立即定位。否则，暂时观察按钮窗口的[移动](https://developer.apple.com/documentation/appkit/nswindow/didmovenotification)、[尺寸变化](https://developer.apple.com/documentation/appkit/nswindow/didresizenotification)、[跨屏](https://developer.apple.com/documentation/appkit/nswindow/didchangescreennotification)及可见性变化，匹配后立即结束观察。90 毫秒内仍无法匹配才用点击位置和按钮宽度估算。面板在隐藏状态完成测量、布局和定位，随后一次性显示。展开后即使内容改变大小，也沿用同一锚点。收起或重排显示器会取消待显示的面板。无需全局鼠标监听。
 
 ## 复核方法
 
 - 运行 `./Scripts/screenshots.sh`，检查 [Screenshots](Screenshots) 中深浅外观下的八张图。导出工具使用独立配置，不打开实际音频或按键设备。只在调试构建里捕获自身设置窗口，菜单由相同的 SwiftUI 视图在固定系统背景上绘制。实际菜单的半透明效果会随桌面变化。
 - 运行 `./Scripts/verify.sh`，检查应用名称、签名、归档、依赖、许可证与调试组件隔离。单元测试还检查快捷键朗读、页面恢复和试按隔离。
 - 保持焦点在外屏窗口，直接点击内屏菜单栏图标，收起后反向操作。分别点图标左右边缘、中心和屏幕上沿。第一次打开就应对齐，移入菜单后弹窗不跟随鼠标。再检查靠近屏幕右缘、较宽快捷键、仅听写模式及菜单栏图标重新排列的情况。
+- 蓝牙连接且虚拟麦克风就绪时，开始听写前、听写中、结束听写后均应显示麦克风。核对诊断中的实际读取状态随客户端变化。暂停、断开且无可用 USB 回退时应显示斜线，恢复后斜线消失。
 - 手动检查时，分别打开三个标签并关闭窗口，从 Finder 再打开。确认标题与选中项匹配，暂停状态保持不变。检查最宽按键组合、Esc、重复映射和窗口失焦。安装更多设备或授权后，连接、权限与音频提示仍应在对应行内。
 - 更改单击快捷键，检查「配置 Codex」图解、提示和旁白读法同步变化。指引打开时不发送快捷键，关闭时丢弃未完成的按键序列。切换到其他应用、切换标签或锁屏时收起指引。设备页的「打开设置…」一次直达系统辅助功能列表，开启权限后自动刷新状态。未获得发键权限时，胶囊应正常唤醒并阻止实际发键。设备页「诊断…」显示上次确认的结果。
 - 本机以 macOS 27.4 验证。macOS 26 兼容路径、完整旁白听读、所有系统辅助功能偏好组合和不同屏幕缩放仍需在对应环境复核。

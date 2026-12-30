@@ -1,9 +1,9 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "notes": {
-    "en": "The menu now opens under the icon on the display you click, even when another display has focus. The new transmitter icon shows a microphone while an app uses DJI audio. A slash means the microphone is idle or unavailable.",
-    "zh-Hans": "修复跨屏首次点击时菜单偏移的问题。即使焦点仍在另一块屏幕，菜单也会对齐你点击的图标。新的发射器图标用麦克风角标表示音频正在使用，空闲或不可用时显示斜线。",
-    "ja": "別のディスプレイにフォーカスがあるとき、最初のクリックでメニューの位置がずれる問題を修正しました。新しい送信機アイコンには、アプリが DJI の音声を使用中はマイクが、未使用時や利用できないときは斜線付きのマイクが表示されます。",
-    "ko": "다른 디스플레이에 포커스가 있을 때 처음 클릭한 메뉴가 아이콘에서 벗어나던 문제를 수정했습니다. 새 송신기 아이콘에는 앱이 DJI 오디오를 사용하는 동안 마이크가 표시됩니다. 사용 중이 아니거나 사용할 수 없을 때는 마이크에 사선이 표시됩니다."
+    "en": "The menu opens under the icon on the first click after switching displays, without flashing in the old position. The microphone badge stays visible whenever DJI audio is ready, even between dictations. A slash means listening is paused or audio is unavailable.",
+    "zh-Hans": "修复跨屏首次点击时菜单先闪现再归位的问题。DJI 音频就绪时，菜单栏的麦克风角标会一直显示，听写结束后也不变。只有暂停监听或音频不可用时才显示斜线。",
+    "ja": "ディスプレイを切り替えて最初にクリックしたとき、メニューが一瞬ずれた位置に表示される問題を修正しました。DJI の音声入力が可能な間は、音声入力を終えてもマイクのアイコンが表示されます。一時停止中や音声入力が利用できないときだけ斜線が付きます。",
+    "ko": "다른 디스플레이에서 처음 클릭할 때 메뉴가 이전 위치에 잠깐 나타나던 문제를 해결했습니다. DJI 오디오 입력이 준비되면 받아쓰기를 마친 뒤에도 마이크 표시가 유지됩니다. 일시 정지 중이거나 오디오 입력을 사용할 수 없을 때만 사선이 표시됩니다."
   }
 }

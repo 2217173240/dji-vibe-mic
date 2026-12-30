@@ -122,8 +122,8 @@ private func writePNG(_ context: CGContext, to url: URL) throws {
 }
 
 private enum Badge: String, CaseIterable {
-    case active = "TransmitterTemplate"
-    case idle = "TransmitterIdleTemplate"
+    case ready = "TransmitterTemplate"
+    case unavailable = "TransmitterIdleTemplate"
 }
 
 // Inset the microphone into the shell, with a transparent gap around it.
@@ -149,7 +149,7 @@ private func drawBadge(_ badge: Badge, in context: CGContext, scale: Int) {
     context.addLine(to: CGPoint(x: center.x + radius, y: center.y + 0.75))
     context.strokePath()
 
-    guard badge == .idle else { return }
+    guard badge == .unavailable else { return }
     // Place the diagonal through pixel centers at both resolutions.
     let offset: CGFloat = scale == 1 ? 0 : 0.25
     let slash = CGMutablePath()

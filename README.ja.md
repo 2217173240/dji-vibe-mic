@@ -133,7 +133,7 @@ dji-vibe-mic の「ショートカット → 音声入力」も同じキーに�
 
 「音声入力」を選んで開始し、もう一度選んで終了します。文字が表示されてから次の段落を追加します。必要なら取り消し、確認してから送信を選んでください。
 
-メニューバーのアイコン右下にあるマイクは、アプリが DJI の音声を使用中であることを示します。斜線が付くのは音声入力が未使用または利用できないときです。ペアリングボタンの接続状態はメニュー下部で確認できます。
+メニューバーのアイコン右下のマイクは、DJI の音声入力が可能な状態を示します。音声入力を終えても表示は変わりません。一時停止中や音声入力が利用できないときは斜線が付きます。音声を処理するのは、アプリが仮想マイクを使用している間だけです。ペアリングボタンの接続状態はメニュー下部で確認できます。
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Menu-dark.png"><img src="Docs/Screenshots/ja/Menu.png" width="236" alt="メニューバーのショートカットと操作ボタン"></picture>
@@ -145,7 +145,7 @@ dji-vibe-mic の「ショートカット → 音声入力」も同じキーに�
 <td width="33%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/ja/Practice-dark.png"><img src="Docs/Screenshots/ja/Practice.png" width="320" alt="3D 送信機で試し押し"></picture></td>
 </tr></table>
 
-スクリーンショットは実際のアプリのもので、GitHub の外観に合わせて切り替わります。メニューは一時停止中、デバイス画面は仮想入力が未使用のプレビュー、試し押しは画面上での操作です。
+スクリーンショットは GitHub の外観に合わせて切り替わります。デバイス画面の送信機とバッテリー残量は表示例です。メニューは一時停止中の状態、試し押しは画面上で操作した結果です。
 
 ## オーディオとプライバシー
 
