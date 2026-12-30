@@ -56,7 +56,7 @@ DJI Mic のリンクボタンで、入力中のアプリに少しずつ話して
 ### コミュニティ開発計画 · WIP
 
 - [DJI マイクの対応機種を拡大](https://github.com/Misakago/dji-vibe-mic/issues/5) · 送信機を 1 台だけ接続して「試し押し」でお試しください。機種、ファームウェア、接続方法、ボタン・音声・再接続の結果を Issue や PR でお知らせください。録音や機器の識別情報は不要です。
-- **Windows 11** · 本プロジェクトでは現在 macOS 版のみを配布しています。初代 Mic Mini の [USB レシーバー接続](https://github.com/Misakago/dji-vibe-mic/issues/6)と [Bluetooth 直接接続](https://github.com/Misakago/dji-vibe-mic/issues/7)の検証にご協力ください。Windows でのレシーバー接続については、[HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) と [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) のオープンソースのフォークをご覧ください。
+- **Windows 11** · 本プロジェクトでは現在 macOS 版のみを配布しています。初代 Mic Mini の [USB レシーバー接続](https://github.com/Misakago/dji-vibe-mic/issues/6)と [Bluetooth 直接接続](https://github.com/Misakago/dji-vibe-mic/issues/7)の検証にご協力ください。Windows でのレシーバー接続については、[HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) と [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) のオープンソースのフォークをご覧ください。[@2217173240](https://github.com/2217173240) さんをはじめ、皆さんと一緒に Windows 版を開発できればうれしいです。
 
 レシーバー調査に感謝 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 

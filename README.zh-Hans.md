@@ -56,7 +56,7 @@
 ### 社区共建计划 · WIP
 
 - [更多 DJI 麦克风](https://github.com/Misakago/dji-vibe-mic/issues/5) · 请只连一枚发射器，在「试按」中测试。欢迎提 Issue 或 PR，注明型号、固件、连接方式，以及实体按键、收音、重连的结果。请勿附上录音或设备标识。
-- **Windows 11** · 本项目目前仅发布 macOS 版。欢迎用一代 Mic Mini 测试 [USB 接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)或[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)。接收器方案可参考 [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) 和 [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) 的开源 fork。
+- **Windows 11** · 本项目目前仅发布 macOS 版。欢迎用一代 Mic Mini 测试 [USB 接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)或[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)。接收器方案可参考 [HYAIPE](https://github.com/HYAIPE/dji-viber-mic/tree/4e1697301d8779942a7da21e3fe2fc1d74ae74ac) 和 [AugmentedCamel](https://github.com/AugmentedCamel/dji-vibe-mic/tree/4530602bc5ab2fd95d5ce81c6d7599c9c981176a/Windows) 的开源 fork。邀请 [@2217173240](https://github.com/2217173240) 和社区伙伴一起开发 Windows 版。
 
 接收器研究致谢 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 
