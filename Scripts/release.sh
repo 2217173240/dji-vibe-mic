@@ -8,10 +8,10 @@ driver="$(plutil -extract CFBundleShortVersionString raw Driver/Info.plist)"
 pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ "$version" =~ $pattern && "$driver" =~ $pattern ]] || { echo 'Expected a stable x.y.z version.' >&2; exit 1; }
 grep -Fqx "#define VM_DRIVER_VERSION \"$driver\"" Sources/MicAudio/include/MicAudio.h || exit 1
-# Keep the four guides in sync with the Cask and the app’s repair link.
+# Keep all guides in sync with the Cask and the app’s repair link.
 # Older English installations open README.en.md directly for setup and repair.
 cmp -s README.md README.en.md || { echo 'Sync the legacy English guide with cp README.md README.en.md' >&2; exit 1; }
-guides=(README.md README.zh-Hans.md README.ja.md README.ko.md)
+guides=(README.md README.zh-Hans.md README.zh-Hant.md README.ja.md README.ko.md)
 for guide in "${guides[@]}"; do
     for other in "${guides[@]}"; do
         if [[ "$guide" != "$other" ]] && ! grep -Fq "]($other)" "$guide"; then
@@ -22,7 +22,7 @@ for guide in "${guides[@]}"; do
     case "$guide" in
         README.md) folder=Docs/Screenshots/en ;;
         README.zh-Hans.md) folder=Docs/Screenshots ;;
-        *) folder="Docs/Screenshots/${guide:7:2}" ;;
+        *) locale="${guide#README.}"; folder="Docs/Screenshots/${locale%.md}" ;;
     esac
     for animation in "$folder"/Selector{,-dark}.gif; do
         if [[ ! -s "$animation" || "$(head -c 6 "$animation")" != GIF89a ]] ||
@@ -80,7 +80,7 @@ notes=Distribution/ReleaseNotes.json
 test "$(plutil -extract version raw "$notes")" = "$version" || {
     echo "Update $notes for $tag before publishing." >&2; exit 1
 }
-for language in en zh-Hans ja ko; do
+for language in en zh-Hans zh-Hant ja ko; do
     summary="$(plutil -extract "notes.$language" raw -expect string "$notes")"
     [[ -n "${summary//[[:space:]]/}" && ${#summary} -le 360 ]] || {
         echo "Expected a short summary in $language." >&2; exit 1

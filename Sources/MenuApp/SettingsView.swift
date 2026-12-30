@@ -469,7 +469,7 @@ private struct Shortcuts: View {
                         Button("恢复默认快捷键") { hub.resetBindings() }.disabled(hub.editing != nil)
                     }
                 } footer: {
-                    Text("菜单出现后，等目标图标亮起再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。")
+                    Text("图标亮起时再按一下确认，等待即取消。Codex 听写中，短按一次即可结束。快速双击可能切换连接模式。")
                 }
             }
         }
@@ -513,7 +513,13 @@ private struct Practice: View {
         .padding(.top, 3)
         .onChange(of: hub.resultIndex) { _, _ in
             if let result = hub.result {
-                AccessibilityNotification.Announcement(hub.dictationOnly ? result.name : localized("识别为\(hub.order.label(result))，\(result.name)")).post()
+                let announcement: String
+                if result == .dictate {
+                    announcement = hub.practiceListening ? localized("试按 · 听写中") + " " + localized("按一次结束") : localized("试按 · 未听写")
+                } else {
+                    announcement = localized("识别为\(hub.order.label(result))，\(result.name)")
+                }
+                AccessibilityNotification.Announcement(announcement).post()
             }
         }
     }
@@ -527,17 +533,24 @@ private struct PracticeCards: View {
         HStack(spacing: 16) {
             ForEach(hub.visibleActions, id: \.self) { gesture in
                 let selected = result == gesture
+                let stop = !hub.dictationOnly && hub.practiceListening && gesture == .dictate
+                let unavailable = hub.practiceListening && gesture != .dictate
+                let title = hub.dictationOnly ? gesture.name : hub.order.label(gesture) + " · " + gesture.name
                 VStack(spacing: 8) {
-                    Image(systemName: gesture.symbol).foregroundStyle(selected ? Color.accentColor : .secondary).accessibilityHidden(true)
-                    Text(hub.dictationOnly ? gesture.name : hub.order.label(gesture) + " · " + gesture.name).fontWeight(.medium)
+                    Image(systemName: stop ? "stop.fill" : gesture.symbol)
+                        .frame(height: 16)
+                        .foregroundStyle(selected ? Color.accentColor : .secondary).accessibilityHidden(true)
+                    Text(stop ? localized("按一次结束") : title).fontWeight(.medium)
                     Keycaps(shortcut: hub.bindings[gesture])
                 }
+                .foregroundStyle(unavailable ? .secondary : .primary)
                 .padding(.vertical, 12)
                 .frame(width: 122)
                 .background(selected ? Color.accentColor.opacity(0.09) : .clear, in: .rect(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(selected ? Color.accentColor : .clear))
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
+                .accessibilityHidden(unavailable)
             }
         }
     }

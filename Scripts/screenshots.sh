@@ -4,9 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ./Scripts/build.sh debug
 dest="${1:-$PWD/Docs/Screenshots}"
-for lang in zh-Hans en ja ko; do
+for lang in zh-Hans zh-Hant en ja ko; do
     case "$lang" in
         zh-Hans) region=zh_CN; folder="$dest" ;;
+        zh-Hant) region=zh_TW; folder="$dest/zh-Hant" ;;
         en) region=en_US; folder="$dest/en" ;;
         ja) region=ja_JP; folder="$dest/ja" ;;
         ko) region=ko_KR; folder="$dest/ko" ;;

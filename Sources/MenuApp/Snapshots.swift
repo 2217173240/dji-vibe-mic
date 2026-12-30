@@ -6,6 +6,8 @@
     /// Documentation export only. No device discovery or keystrokes. Capture
     /// just the view's own window, so native glass is composited by macOS.
     enum Snapshots {
+        private enum PracticeError: Error { case didNotStart, didNotStop }
+
         static func run(directory: String) {
             let domain = "preview." + UUID().uuidString
             let defaults = UserDefaults(suiteName: domain)!
@@ -85,6 +87,13 @@
                         try bitmap.representation(using: .png, properties: [:])?.write(to: url)
                     } else {
                         try await export(window, to: url)
+                    }
+                    if index == 2 {
+                        // Exercise the one-press stop before showing the calibration targets.
+                        guard hub.practiceListening else { throw PracticeError.didNotStart }
+                        hub.tap()
+                        try await Task.sleep(for: .milliseconds(370))
+                        guard !hub.practiceListening, hub.result == .dictate else { throw PracticeError.didNotStop }
                     }
                     window.orderOut(nil)
                     window.contentView = nil

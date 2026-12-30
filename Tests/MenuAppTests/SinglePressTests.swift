@@ -15,7 +15,7 @@ import Testing
     init() {
         input.directDictation = { [unowned self] in
             checks += 1
-            return intent
+            return intent ? .toggle : nil
         }
         input.onBeat = { [unowned self] in shown = $0 }
         input.selectorVisible = { [unowned self] in shown != nil }
@@ -71,7 +71,7 @@ import Testing
     }
 }
 
-@MainActor @Test func menuAlwaysRequiresConfirmationIncludingAfterUpgrade() throws {
+@MainActor @Test func menuStartsByConfirmationAndStopsWithOnePressIncludingAfterUpgrade() throws {
     for legacy in [nil, true, false] as [Bool?] {
         let domain = "test.dji-vibe-mic." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: domain))
@@ -80,20 +80,26 @@ import Testing
         let run = ButtonRun()
         let hub = Hub(defaults: defaults, input: run.input)
         #expect(!hub.dictationOnly && defaults.object(forKey: "quickStart") == nil)
-        hub.prepareControls()
+        hub.prepareControls { _ in
+            Issue.record("Practice must not inspect real dictation")
+            return nil
+        }
         hub.section = .practice
         var shown: Beat?
         hub.displayBeat = { shown = $0 }
         hub.selectorVisible = { shown != nil }
         run.idle(12)
-        for before in [false, true] {
-            run.report(true)
-            run.idle(13)
-            #expect(shown != nil && hub.result == nil && hub.practiceListening == before)
-            run.report(true)
-            run.idle(12)
-            #expect(shown == nil && hub.result == .dictate && hub.practiceListening != before)
-        }
+        run.report(true)
+        run.idle(13)
+        #expect(shown != nil && hub.result == nil && !hub.practiceListening)
+        run.report(true)
+        run.idle(12)
+        #expect(shown == nil && hub.result == .dictate && hub.practiceListening)
+        run.report(true)
+        run.report()
+        #expect(shown == nil && hub.result == nil && hub.practiceListening)
+        run.idle(12)
+        #expect(shown == nil && hub.result == .dictate && !hub.practiceListening)
         run.report(true)
         run.idle(65)
         #expect(shown == nil && hub.result == nil && !hub.practiceListening)
@@ -140,7 +146,7 @@ import Testing
 @MainActor @Test func directUSBAndPreviewNeverIssueAnEditingAction() async throws {
     for preview in [false, true] {
         let input = Interaction()
-        input.directDictation = { true }
+        input.directDictation = { .toggle }
         input.selectorVisible = { false }
         input.onBeat = { #expect($0 == nil) }
         var fired: [TapAction] = []
@@ -195,7 +201,193 @@ import Testing
             for input in [CodexInput.idle, .ambiguous, .other, .virtual] {
                 let sample = DictationSample(bar: bar, input: input, running: running)
                 #expect(!sample.busy == (bar == nil && !running && input == .idle))
+                let session = DictationSession(client: 8, device: 9, sample: sample)
+                #expect((session != nil) == (bar != nil && running && input == .virtual))
             }
         }
     }
 }
+
+@MainActor private func liveSession(client: Int32 = 8, device: UInt32 = 9, bar: UInt32 = 41) -> DictationSession {
+    DictationSession(client: client, device: device, sample: DictationSample(bar: bar, input: .virtual, running: true))!
+}
+
+@MainActor @Test func onePressStopsOnlyTheOriginalCapture() {
+    let original = liveSession()
+    for end in [original, nil, liveSession(client: 7), liveSession(device: 10), liveSession(bar: 42)] {
+        let run = ButtonRun()
+        var current: DictationSession? = original
+        run.input.directDictation = { current.map(Interaction.DirectPress.stop) }
+        run.idle(12)
+        run.report(true)
+        run.report()
+        #expect(run.shown == nil && run.results.isEmpty)
+        current = end
+        run.idle(60)
+        #expect(run.results == (end == original ? [.dictate] : []))
+        #expect(!run.input.isPending && run.shown == nil)
+    }
+}
+
+@MainActor @Test func captureEndingBetweenReportsCancelsEvenIfTheWindowIsReused() {
+    let run = ButtonRun()
+    run.input.directDictation = { .stop(liveSession()) }
+    run.idle(12)
+    run.report(true)
+    run.input.captureEnded()
+    run.idle(16)
+    #expect(run.results.isEmpty && !run.input.isPending && run.shown == nil)
+}
+
+@MainActor @Test func startingDictationWhileTheMenuIsUpCancelsPendingActions() {
+    for (tick, action) in [(14, TapAction.dictate), (23, .send), (32, .undo)] {
+        let run = ButtonRun()
+        var listening = false
+        run.input.directDictation = { listening ? .stop(liveSession()) : nil }
+        run.idle(12)
+        run.report(true)
+        run.idle(tick - 1)
+        run.report(true)
+        #expect(run.shown?.selection == action)
+        listening = true
+        run.idle(15)
+        #expect(run.results.isEmpty && !run.input.isPending && run.shown == nil)
+    }
+}
+
+@MainActor @Test func aPressDuringDictationCannotConfirmAnOlderSendEvenIfCaptureEndsBeforeRelease() {
+    let run = ButtonRun()
+    var listening = false
+    run.input.directDictation = { listening ? .stop(liveSession()) : nil }
+    run.idle(12)
+    run.report(true)
+    run.idle(22)
+    listening = true
+    run.report(true)
+    listening = false
+    run.idle(16)
+    #expect(run.results.isEmpty && !run.input.isPending && run.shown == nil)
+}
+
+@MainActor @Test func aWithheldStopDoesNotBlockTheNextAttempt() {
+    let run = ButtonRun()
+    run.input.directDictation = { .stop(liveSession()) }
+    run.idle(12)
+    for _ in 0..<2 {
+        run.report(true)
+        run.idle(5)
+    }
+    // Neither attempt was posted, so there was no successful toggle to deduplicate.
+    #expect(run.results == [.dictate, .dictate] && run.shown == nil)
+}
+
+@MainActor @Test func aSlowSessionCheckCannotDeliverALateToggle() {
+    let run = ButtonRun()
+    var finish = false
+    run.input.directDictation = { [unowned run] in
+        if finish { run.time += 101 }
+        return .stop(liveSession())
+    }
+    run.idle(12)
+    run.report(true)
+    finish = true
+    run.idle(12)
+    #expect(run.results.isEmpty && run.shown == nil)
+}
+
+@MainActor @Test func repeatedStopsDoNotToggleALingeringBarOrBlockANewCapture() {
+    let run = ButtonRun()
+    var session = liveSession()
+    var delivered = 0
+    run.input.directDictation = { .stop(session) }
+    run.input.onResult = { [unowned run] action, _ in
+        #expect(action == .dictate)
+        delivered += 1
+        run.input.didPost()
+    }
+    run.idle(12)
+    run.report(true)
+    run.idle(5)
+    run.report(true) // First reader has not torn down yet.
+    run.idle(5)
+    #expect(delivered == 1)
+    session = liveSession(bar: 42)
+    run.report(true)
+    run.idle(5)
+    #expect(delivered == 2)
+    run.input.captureEnded() // A fresh stream can reuse the same bar.
+    run.report(true)
+    run.idle(5)
+    #expect(delivered == 3)
+}
+
+@MainActor @Test func usbStopRechecksTheSessionAfterRelease() async throws {
+    for ended in [false, true] {
+        let input = Interaction()
+        var active = true
+        input.directDictation = { active ? .stop(liveSession()) : nil }
+        input.onBeat = { #expect($0 == nil) }
+        var actions = [TapAction]()
+        input.onResult = { action, _ in actions.append(action) }
+        input.usb(true, at: uptimeMS())
+        input.usb(false, at: uptimeMS())
+        #expect(actions.isEmpty && input.isPending)
+        active = !ended
+        try await Task.sleep(for: .milliseconds(240))
+        #expect(actions == (ended ? [] : [.dictate]))
+        #expect(!input.isPending)
+    }
+}
+
+#if DEBUG
+    @MainActor @Test func physicalPressChecksCodexOnlyForMenuModeAndNeverOnIdleReports() throws {
+        let domain = "test.dji-vibe-mic." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let run = ButtonRun()
+        let hub = Hub(defaults: defaults, input: run.input)
+        var reads = 0
+        hub.prepareControls { [unowned run] audio in
+            #expect(audio.virtualRunning)
+            reads += 1
+            return run.intent ? liveSession(device: 1) : nil
+        }
+        hub.previewConnectedDevice()
+        hub.previewDevice(virtualRunning: true)
+        // Inject a focus token and intercept the result. Never post a real shortcut.
+        let target = Focus(pid: 1, window: 2, inputStamp: [])
+        run.input.captureFocus = { _, _ in target }
+        run.input.canSend = { true }
+        var actions = [TapAction]()
+        run.input.onResult = { action, focus in
+            #expect(focus?.window == target.window)
+            actions.append(action)
+        }
+        var shown: Beat?
+        hub.displayBeat = { shown = $0 }
+        hub.selectorVisible = { shown != nil }
+        run.idle(150)
+        #expect(reads == 0)
+        for order in BeatOrder.choices {
+            hub.order = order
+            run.idle(15)
+            run.report(true)
+            #expect(shown == nil)
+            run.idle(12)
+            #expect(shown == nil)
+        }
+        #expect(reads == 12 && actions == Array(repeating: .dictate, count: 6))
+        run.intent = false // Another application is still reading the virtual mic.
+        run.report(true)
+        run.report()
+        #expect(shown?.armed == true && reads == 13)
+        run.idle(60)
+        hub.dictationOnly = true
+        run.idle(12)
+        run.report(true)
+        run.idle(12)
+        #expect(reads == 13)
+        #expect(actions.count == 7)
+        #expect(shown == nil)
+    }
+#endif

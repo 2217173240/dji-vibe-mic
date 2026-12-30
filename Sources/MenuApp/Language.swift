@@ -6,13 +6,14 @@ import Observation
 @Observable
 final class AppLanguage {
     enum Choice: String, CaseIterable {
-        case system, english = "en", chinese = "zh-Hans", japanese = "ja", korean = "ko"
+        case system, english = "en", chinese = "zh-Hans", traditionalChinese = "zh-Hant", japanese = "ja", korean = "ko"
 
         var name: String {
             switch self {
             case .system: localized("跟随系统")
             case .english: "English"
             case .chinese: "简体中文"
+            case .traditionalChinese: "繁體中文"
             case .japanese: "日本語"
             case .korean: "한국어"
             }

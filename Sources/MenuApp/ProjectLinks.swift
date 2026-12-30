@@ -6,6 +6,7 @@ nonisolated enum ProjectLinks {
         let page =
             switch language {
             case "zh-Hans": "/blob/main/README.zh-Hans.md"
+            case "zh-Hant": "/blob/main/README.zh-Hant.md"
             case "ja": "/blob/main/README.ja.md"
             case "ko": "/blob/main/README.ko.md"
             default: ""

@@ -10,9 +10,9 @@
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>ja</string><string>ko</string></array>
-    <key>CFBundleShortVersionString</key><string>1.0.8</string>
-    <key>CFBundleVersion</key><string>21</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>zh-Hant</string><string>ja</string><string>ko</string></array>
+    <key>CFBundleShortVersionString</key><string>1.0.9</string>
+    <key>CFBundleVersion</key><string>22</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
     <key>LSMultipleInstancesProhibited</key><true/>
     <key>LSUIElement</key><true/>

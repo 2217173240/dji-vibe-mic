@@ -207,6 +207,7 @@ final class Hub {
         guard canCalibrate, profile != nil, !lifecycleActive || profileDevice == bluetooth.liveTransmitter else { return }
         cancelCalibration()
         input.reset(pace, changedDevice: true)
+        practiceListening = false
         result = nil
         calibration = Calibration(pace: pace, order: order) { [weak settingsWindow] in
             guard let window = settingsWindow else { return false }
@@ -582,9 +583,17 @@ final class Hub {
     func cancelSetup() { guide?.close() }
     func refreshGuideLanguage() { guide?.render() }
 
-    func prepareControls() {
+    func prepareControls(
+        readSession: @escaping @MainActor (AudioRoutes.Snapshot) -> DictationSession? = DictationSession.current
+    ) {
         input.reset(pace)
-        input.directDictation = { [weak self] in self?.dictationOnly == true }
+        input.directDictation = { [weak self] in
+            guard let self else { return nil }
+            if self.dictationOnly { return .toggle }
+            if self.practicing { return self.practiceListening ? .toggle : nil }
+            guard self.canPresentSelector, self.hasAudioPath, let session = readSession(self.audio) else { return nil }
+            return .stop(session)
+        }
         input.canSend = { [weak self] in
             guard let self else { return false }
             return !self.reloadingAudio && !self.dictation.active && self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
@@ -617,7 +626,10 @@ final class Hub {
                 } else {
                     self.lastDelivery = focus?.send(self.bindings[gesture]) ?? self.input.blockedReason
                 }
-                if self.lastDelivery == .posted { return }
+                if self.lastDelivery == .posted {
+                    self.input.didPost()
+                    return
+                }
                 self.withheld &+= 1
                 self.displayBlocked()
             }
@@ -862,6 +874,7 @@ final class Hub {
         transmitters = bluetooth.devices
         deviceName = bluetooth.name
         if audio != routes.state {
+            if !routes.state.virtualRunning || !routes.state.runningKnown { input.captureEnded() }
             if audio.virtualID != routes.state.virtualID || audio.receiver != routes.state.receiver
                 || audio.hfpRunning != routes.state.hfpRunning
                 || audio.component != routes.state.component || audio.virtualWritable != routes.state.virtualWritable

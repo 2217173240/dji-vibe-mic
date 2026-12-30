@@ -220,7 +220,7 @@ private func sample(
     var json = try #require(try JSONSerialization.jsonObject(with: sample()) as? [String: Any])
     json["notes"] = file["notes"]
     let release = try Release.parse(JSONSerialization.data(withJSONObject: json))
-    for key in ["en", "zh-Hans", "ja", "ko"] {
+    for key in ["en", "zh-Hans", "zh-Hant", "ja", "ko"] {
         let text = try #require(release.summary(for: key))
         #expect(text == release.notes?[key])
     }

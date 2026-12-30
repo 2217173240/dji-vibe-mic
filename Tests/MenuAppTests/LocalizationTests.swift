@@ -7,8 +7,8 @@ private let resources = URL(fileURLWithPath: #filePath)
     .appendingPathComponent("Resources", isDirectory: true)
 
 private let guides = [
-    "en": "", "zh-Hans": "/blob/main/README.zh-Hans.md", "ja": "/blob/main/README.ja.md",
-    "ko": "/blob/main/README.ko.md",
+    "en": "", "zh-Hans": "/blob/main/README.zh-Hans.md",
+    "zh-Hant": "/blob/main/README.zh-Hant.md", "ja": "/blob/main/README.ja.md", "ko": "/blob/main/README.ko.md",
 ]
 
 private func table(_ language: String, name: String = "Localizable") throws -> [String: String] {
@@ -55,7 +55,7 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
         #expect(Set(titles).count == 3)
         if language != "zh-Hans" { #expect(Set(titles).isDisjoint(with: tabs)) }
         for key in [
-            "辅助功能", "授权…", "打开设置…", "仅使用听写", "恢复听写快捷键",
+            "按一次结束", "辅助功能", "授权…", "打开设置…", "仅使用听写", "恢复听写快捷键",
             "检查更新", "更新", "重试", "重启音频…", "重启系统音频", "重启音频", "测试听写", "听写条", "虚拟输入", "音频信号", "当前未使用", "诊断…", "系统发键权限", "未发送", "试按配对键", "复制诊断信息", UpdateIssue.changed.rawValue, UpdateIssue.tools.rawValue, UpdateIssue.keychain.rawValue,
             "在设置侧栏中选择「语音」", "在「常规」中选择麦克风", "麦克风", "在「听写」中设置单击快捷键", "全局听写",
             "单击快捷键", "当前听写快捷键", "返回步骤", "查看截图", "完成",
@@ -90,6 +90,25 @@ private func table(_ language: String, name: String = "Localizable") throws -> [
     #expect(ProjectLinks.guide("de") == ProjectLinks.guide("en"))
     #expect(ProjectLinks.migrate.fragment == "install")
     #expect(ProjectLinks.repair.fragment == "repair")
+}
+
+@Test func chineseSystemPreferencesUseTheRequestedScript() throws {
+    let raw = try Data(contentsOf: resources.appendingPathComponent("Info.plist"))
+    let plist = try PropertyListSerialization.propertyList(from: raw, format: nil)
+    let info = try #require(plist as? [String: Any])
+    let languages = try #require(info["CFBundleLocalizations"] as? [String])
+    for (locale, expected) in [
+        ("zh-TW", "zh-Hant"), ("zh-HK", "zh-Hant"), ("zh-MO", "zh-Hant"),
+        ("zh-CN", "zh-Hans"), ("zh-SG", "zh-Hans"), ("zh-Hans-HK", "zh-Hans"),
+    ] {
+        let match = Bundle.preferredLocalizations(from: languages, forPreferences: [locale, "en"])
+        #expect(match.first == expected, "\(locale)")
+    }
+    let traditional = try table("zh-Hant")
+    #expect(traditional["听写"] == "聽寫")
+    #expect(traditional["发送"] == "送出")
+    #expect(traditional["撤销"] == "還原")
+    #expect(traditional["按一次结束"] == "按一次結束")
 }
 
 @MainActor @Test func languageOverrideRestoresAndResetsWithoutChangingSystemPreferences() throws {

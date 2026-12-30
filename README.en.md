@@ -2,7 +2,7 @@
 
 <img align="right" width="10%" src="Docs/Icon.png" alt="Black transmitter with a brushed silver DJI plate and a blue status light">
 
-**English** · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+**English** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 **One button. Three actions. Any app.**
 
@@ -19,11 +19,11 @@ Use the pairing button on a DJI Mic Mini to dictate in short passages, undo an e
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**How to press** · Press once to open the selector. Press again when the action you want lights up. Wait to cancel.
+**How to press** · Press once to open the selector. Press again when the action you want lights up, or wait to cancel. **While Codex is dictating through dji-vibe-mic, press once to stop.** The selector stays closed.
 
 | Default beat | Shortcut | Action |
 | --- | --- | --- |
-| Beat 1 | ⌃⌥D | Start or stop dictation. |
+| Beat 1 | ⌃⌥D | Start dictation. Press once to stop. |
 | Beat 2 | Return ↩ | Send, insert a line break or confirm, depending on the active app. |
 | Beat 3 | ⌘Z | Undo the editor’s last operation. |
 
@@ -68,13 +68,13 @@ To migrate a previous local build, stop dictation and use the same install comma
 <a id="setup"></a>
 ## First use
 
-Choose **Device → Language** to use English, Simplified Chinese, Japanese or Korean, or keep the system default. Select **dji-vibe-mic (Virtual)** in your dictation client. Driver 2.1.2 changes the display name and keeps the same device UID. If the previous name is still listed, restart your Mac when convenient and reopen the client.
+Choose **Device → Language** to use English, Simplified Chinese, Traditional Chinese, Japanese or Korean, or keep the system default. Select **dji-vibe-mic (Virtual)** in your dictation client. Driver 2.1.2 changes the display name and keeps the same device UID. If the previous name is still listed, restart your Mac when convenient and reopen the client.
 
 **Required for shortcuts** · Choose **Device → Accessibility → Open Settings…** and turn on dji-vibe-mic. If it’s missing, click **+** and select it in Applications. The status updates automatically. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
 
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. **Calibrate for the Bluetooth menu.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
-3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
+3. Check all three actions with the transmitter in **Practice**. You can also click the 3D mic. Choose Dictate, then press once to stop simulated dictation before trying Send or Undo. Practice never sends shortcuts. The first beat starts at 550 ms. Pressing between beats cancels the selection. The selector follows the system appearance. Adjust **Beat length** and **Highlight color** in **Shortcuts**. Each transmitter and beat length has its own local calibration. USB skips Bluetooth calibration.
 4. Leave **Practice** and focus a text field. When idle, **Virtual Mic** displays the device name **dji-vibe-mic**. If the name is missing, see [Repair](#repair).
 
 **Bluetooth sound protection** is on by default. Even a short alert played through DJI can interrupt button reports. When macOS switches to DJI on connection, the app tries to restore your previous sound and alert outputs separately. If DJI was already selected at launch or your headphones are gone, check **Device → Sound Settings…** and choose a safe output. The app never guesses a speaker. To use another audio manager, turn off **Device → Diagnostics… → Protect Sound Output**.
@@ -131,7 +131,7 @@ If a shortcut is blocked, check **Device → Diagnostics… → Last confirmatio
 
 In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃⌥D** again. Once the text appears, click the Codex prompt and try the same sequence with the pairing button.
 
-Choose **Dictate** to start. Choose it again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
+Choose **Dictate** to start. **Press once to stop**, even during a pause in speech. If the app cannot confirm that Codex is dictating, the selector opens as usual. Choose **Dictate** if you still need to stop. Wait for the text to appear before adding another passage. Use Undo to correct a mistake and Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
 
 The microphone badge means DJI audio is ready, even between dictations. A slash means listening is paused or the audio path is unavailable. Audio processing starts only when an app reads the virtual microphone. The bottom row of the menu shows the button connection.
 
@@ -152,7 +152,7 @@ These screenshots follow your GitHub theme. The Device preview uses a sample tra
 - Bluetooth takes priority. While listening is enabled, the app watches the pairing button. It decodes or forwards audio only while a client reads the virtual input. Processing stops when the last client lets go. The input stays silent while paused.
 - On Bluetooth loss, the app can fall back to an authorized, matching DJI USB receiver and switch back on reconnection. Otherwise it supplies silence. The transmitter and receiver must already be paired. The app cannot change their pairing.
 - Bluetooth access is for the direct connection. Practice and Codex setup work without Accessibility. The guide never reads or clicks ChatGPT controls. Accessibility allows the app to send shortcuts. Codex inserts dictated text. Send and Undo work like pressing Return and ⌘Z on your keyboard. The app checks that the same window is in front without inspecting text fields. Return may insert a line break or activate a button, depending on the app. Only USB button events need Input Monitoring. Only USB audio forwarding needs this app’s Microphone permission. The dictation client has its own permissions.
-- The app keeps playback choices in memory only. It never changes the default input or falls back to the built-in mic. Any authorized audio client can read the virtual device. Its activity flag is shared across clients and cannot identify dictation.
+- The app keeps playback choices in memory only. It never changes the default input or falls back to the built-in mic. Any authorized audio client can read the virtual device. A busy mic alone does not identify dictation. For a one-press stop, the app checks that the same Codex dictation bar is visible and Codex is reading this input at button down and again after release. It does not read window titles, screen contents or transcripts.
 - The app does not save or upload audio, read text fields or the clipboard, or record system keystrokes. Your chosen client handles transcription. Network access is limited to checking for and installing updates. Right-click **Software Update** to copy a local diagnostic summary. Nothing is sent automatically.
 
 Detected packet loss, a change of window, other keyboard or pointer activity, or a device switch cancels a pending gesture. Use one transmitter per receiver because USB HID reports may not distinguish them. See the [protocol notes](Docs/Protocol.md) and [interface review](Docs/Interface.md).

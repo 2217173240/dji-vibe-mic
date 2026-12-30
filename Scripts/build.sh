@@ -78,7 +78,7 @@ fi
 iconutil -c icns -o "$bundle/Contents/Resources/AppIcon.icns" "$staging/AppIcon.iconset"
 cp "$staging"/Transmitter{,Idle}Template{,@2x}.png "$bundle/Contents/Resources/"
 cp LICENSE "$bundle/Contents/Resources/LICENSE.txt"
-for locale in en zh-Hans ja ko; do
+for locale in en zh-Hans zh-Hant ja ko; do
     folder="$locale.lproj"
     plutil -lint "Resources/$folder/"*.strings >/dev/null
     mkdir "$bundle/Contents/Resources/$folder"

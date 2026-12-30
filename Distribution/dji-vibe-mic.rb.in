@@ -45,8 +45,8 @@ cask "dji-vibe-mic" do
     If Device reports a conflict, choose a safe output in Sound Settings.
     In Voice, select dji-vibe-mic (Virtual) and set the single-tap shortcut to Control-Option-D.
     Allow Accessibility in Device to send shortcuts. Use Test Dictation to check the virtual input.
-    Press once to open the menu.
-    Press again when the action lights up. Avoid rapid double presses.
+    Press once to open the menu, then press again when the action lights up.
+    During Codex dictation, press once to stop. Avoid rapid double presses.
     For Bluetooth menu control, calibrate in Practice. Dictation Only skips the menu.
     If Virtual Mic shows "Not loaded" or "Reload pending", use Restart Audio or restart your Mac.
   EOS

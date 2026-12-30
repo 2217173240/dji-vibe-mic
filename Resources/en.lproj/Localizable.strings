@@ -81,7 +81,8 @@
 "慢 · 650 ms" = "Slow · 650 ms";
 "恢复默认快捷键" = "Restore Defaults";
 "试按…" = "Practice…";
-"菜单出现后，等目标图标亮起再按一下确认。不再按就取消。请勿快速双击，以免切换连接模式。" = "When the menu appears, press again as the action lights up, or wait to cancel. Rapid presses may switch connection modes.";
+"图标亮起时再按一下确认，等待即取消。Codex 听写中，短按一次即可结束。快速双击可能切换连接模式。" = "Press again as the action lights up or wait to cancel. During Codex dictation, press once to stop. Rapid presses may switch modes.";
+"按一次结束" = "Press to Stop";
 "虚拟麦克风电平" = "Dictation mic level";
 "结束试按" = "Done";
 "识别为%@，%@" = "Detected %@, %@";

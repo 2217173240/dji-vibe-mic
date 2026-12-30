@@ -23,14 +23,16 @@ private enum InputMessage {
     case install, remove
 
     var text: String {
-        let languages = ["en", "zh-Hans", "ja", "ko"]
+        let languages = ["en", "zh-Hans", "zh-Hant", "ja", "ko"]
         return switch (self, Bundle.preferredLocalizations(from: languages).first) {
         case (.install, "zh-Hans"): "安装或更新虚拟麦克风 dji-vibe-mic。不会重启音频服务，系统可能需要稍后重启 Mac。"
+        case (.install, "zh-Hant"): "安裝或更新虛擬麥克風 dji-vibe-mic。音訊服務不會重新啟動，稍後可能需要重新啟動 Mac。"
         case (.install, "ja"): "仮想マイク「dji-vibe-mic」をインストールまたは更新します。オーディオサービスは再起動しません。後で Mac の再起動が必要な場合があります。"
         case (.install, "ko"): "가상 마이크 dji-vibe-mic을 설치하거나 업데이트합니다. 오디오 서비스는 재시작하지 않습니다. 나중에 Mac을 재시동해야 할 수 있습니다."
         case (.install, _):
             "Install or update the dji-vibe-mic virtual input without restarting audio services. You may need to restart your Mac later."
         case (.remove, "zh-Hans"): "移除虚拟麦克风 dji-vibe-mic 和安装收据。不会重启音频服务。"
+        case (.remove, "zh-Hant"): "移除虛擬麥克風 dji-vibe-mic 和安裝收據。音訊服務不會重新啟動。"
         case (.remove, "ja"): "仮想マイク「dji-vibe-mic」とインストール記録を削除します。オーディオサービスは再起動しません。"
         case (.remove, "ko"): "가상 마이크 dji-vibe-mic과 설치 기록을 삭제합니다. 오디오 서비스는 재시작하지 않습니다."
         case (.remove, _): "Remove the dji-vibe-mic virtual input and its installation receipt without restarting audio services."

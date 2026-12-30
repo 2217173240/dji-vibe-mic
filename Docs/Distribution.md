@@ -14,7 +14,7 @@
 - 当前 Homebrew 在升级或重装的准备阶段也会调用卸载脚本。脚本只在直接父进程的 Homebrew 命令明确为卸载时移除文件，不记录参数。命令无法识别时停止并保留组件。Homebrew 更改此接口时需重新做安装、升级、回滚和删除实测。
 - 交互式 `brew install` 首次安装通过校验后，部署工具用系统的 `open` 打开「设备」页。未加载的驱动仍显示待加载状态。迁移、升级、覆盖重装、非交互式部署和源码安装不触发首次打开。原来正在运行的应用按既有规则恢复。打开窗口失败时可从 Finder 启动。
 - 版本检查使用 [GitHub 最新正式 Release 的固定资源](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) `update.json`。应用只接受三个非负整数的稳定版本、配套的驱动版本和两个 SHA256。限定 HTTPS 重定向，核对资源所属标签与清单版本，即使命中 ETag 缓存也重新核对。响应限 4096 字节，超时 18 秒。自动检查间隔至少 24 小时，连续失败最多退避到 8 天。暂停设备监听不影响每日更新检查。
-- 1.0.4 起，清单附带四语纯文本摘要，随清单一起缓存，无额外网络请求。新版本等听写、按键和校准空闲后自动提醒一次。手动检查始终显示结果。只有点击「更新」才会安装。
+- 1.0.4 起，清单附带多语言纯文本摘要，随清单一起缓存，无额外网络请求。新版本等听写、按键和校准空闲后自动提醒一次。手动检查始终显示结果。只有点击「更新」才会安装。
 - 用户点「更新」后核对应用路径、收据、Tap 远端和工作树。仅对本项目的 Tap 获取 main 并验证指定配方后快进。通过固定参数运行一次 `brew upgrade --cask misakago/tap/dji-vibe-mic`，禁用全局自动更新。CLI 和 GUI 都不设置 `auto_updates true`，从而保留标准 Homebrew 升级语义。
 - 构建前和重新打开前检查虚拟输入占用、待判定手势及系统状态。部署前再次检查实际设备使用情况。运行中的应用以进程锁标识这次更新，校验新应用与收据后由一次性工具等待旧进程退出，重新打开同一路径。系统在进程退出时释放锁。没有驻留更新服务。
 
@@ -36,13 +36,13 @@ macOS 应用和音频驱动都在本机测试。主仓库没有 GitHub Actions �
 ./Scripts/verify.sh --full
 ```
 
-默认的 `./Scripts/verify.sh` 会运行单元测试、独立 HAL 宿主、打包和安装回退测试。加上 `--full` 会依次检查四语文档、离线发布归档、优化构建以及应用和驱动的地址与线程安全。发布归档取自当前 Git 提交。检查使用合成音频和临时应用副本，不申请管理员权限，不启动真实音频流，不写入系统音频目录。实机验证方法见[测试记录](Verification.md)。
+默认的 `./Scripts/verify.sh` 会运行单元测试、独立 HAL 宿主、打包和安装回退测试。加上 `--full` 会依次检查各语言文档、离线发布归档、优化构建以及应用和驱动的地址与线程安全。发布归档取自当前 Git 提交。检查使用合成音频和临时应用副本，不申请管理员权限，不启动真实音频流，不写入系统音频目录。实机验证方法见[测试记录](Verification.md)。
 
 ## 设计文件
 
 [Blender 建模脚本](../Artwork/Transmitter.py) 参考[一代黑色发射器的外观](https://store.dji.com/cn/product/dji-mic-mini-tx-black?vid=177921)与[外形尺寸](https://www.dji.com/mic-mini/specs)。铭牌使用[三维模型的毫米轮廓](../Artwork/Inlay.json)和拉丝金属材质。外壳、背夹、穿孔网格、侧键、灯罩和金属边均为三维几何体。Cycles 使用材质和棚灯渲染，只有发光通道参与柔光合成。
 
-维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。运行 `./Scripts/selector.sh` 可用原生 BeatDial 与真实节拍时间表生成四语深浅色 GIF，需本机安装 FFmpeg，仅文档生成时使用。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
+维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、繁体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，简体中文、繁体中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.zh-Hant.md`、`README.ja.md` 和 `README.ko.md`。运行 `./Scripts/selector.sh` 可用原生 BeatDial 与真实节拍时间表生成五种语言的深浅色 GIF，需本机安装 FFmpeg，仅文档生成时使用。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
 
 ## 本机签名和系统权限
 
@@ -72,7 +72,7 @@ gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)" --jq '.commit.verifi
 
 ## 发布顺序
 
-1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。同步更新 `Distribution/ReleaseNotes.json` 的版本和四语摘要，每种语言不超过 360 个字符。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。按上面的范围完成本地验收，核对提交签名。
+1. 更新 `Resources/Info.plist` 的短版本号和递增构建号。同步更新 `Distribution/ReleaseNotes.json` 的版本和五种语言的摘要，每种语言不超过 360 个字符。仅在驱动变动时更新 `Driver/Info.plist` 与 `MicAudio.h`，保持虚拟设备 UID 稳定。按上面的范围完成本地验收，核对提交签名。
 2. 在同一提交创建 `vX.Y.Z` 标签并推送。工作树保持干净，运行 `./Scripts/release.sh`。脚本下载该标签的真实归档，与本地 Git 提交逐文件比较，生成 `dist/vX.Y.Z` 下的 Cask、`update.json` 和 `SHA256SUMS`。用 `--check` 可离线演练生成与校验。
 3. 将生成的 `dji-vibe-mic.rb` 原样放入 Tap 的 `Casks`，核对版本与 SHA256，提交并推送同名标签，创建对应的 Tap Release。不要手改已发布版本的配方。
 4. 在主仓库为该标签发布正式 Release，附上生成的 `update.json`、`SHA256SUMS` 和配方。GitHub 自动提供标签源码。以匿名 HTTPS 下载并重新验证三份摘要。最后检查安装、应用内更新、CLI 状态和保留的配置。

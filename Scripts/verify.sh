@@ -70,7 +70,7 @@ cmp Docs/Screenshots/Codex/SingleTap.png "$resources/Codex/SingleTap.png"
 test "$(plutil -extract CFBundleName raw Driver/Info.plist)" = dji-vibe-mic
 grep -Fxq '#define VM_DEVICE_NAME "dji-vibe-mic"' Sources/MicAudio/include/MicAudio.h
 cmp "$stage/AppIcon.iconset/icon_512x512.png" Docs/Icon.png
-for locale in en zh-Hans ja ko; do
+for locale in en zh-Hans zh-Hant ja ko; do
     for table in Localizable InfoPlist; do
         cmp "Resources/$locale.lproj/$table.strings" "$resources/$locale.lproj/$table.strings"
     done

@@ -5,7 +5,8 @@ import Observation
 import RemoteCore
 import SwiftUI
 
-/// Sample only during an explicit test. Window titles and pixels are never requested.
+/// Sample during an explicit test or at the edges of a physical press.
+/// Window titles and pixels are never used.
 struct DictationSample {
     let bar: CGWindowID?
     let input: CodexInput
@@ -15,7 +16,7 @@ struct DictationSample {
 
     var matched: Bool { bar != nil && input == .virtual && running }
 
-    static func read(app: NSRunningApplication, device: AudioDeviceID) -> Self? {
+    static func read(app: NSRunningApplication, device: AudioDeviceID, requireBar: Bool = false) -> Self? {
         guard !app.isTerminated, let top = NSScreen.screens.first?.frame.maxY,
               let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
                   kCGNullWindowID) as? [[String: Any]] else { return nil }
@@ -29,9 +30,35 @@ struct DictationSample {
                   }) else { return nil }
             return entry[kCGWindowNumber as String] as? CGWindowID
         }
-        guard bars.count <= 1, let running = try? AudioHardwareDevice(id: device).isRunningInAProcess
+        guard bars.count <= 1, !requireBar || !bars.isEmpty,
+              let running = try? AudioHardwareDevice(id: device).isRunningInAProcess
         else { return nil }
         return Self(bar: bars.first, input: CodexInput.inspect(app, device: device), running: running)
+    }
+}
+
+/// A shortcut toggles dictation. Only a live bar and its owner's capture
+/// together can turn a single press into Stop, even during silence.
+struct DictationSession: Equatable {
+    let client: pid_t
+    let device: AudioDeviceID
+    let bar: CGWindowID
+
+    init?(client: pid_t, device: AudioDeviceID, sample: DictationSample) {
+        guard client > 0, device != kAudioObjectUnknown, sample.matched,
+              let bar = sample.bar, bar != kCGNullWindowID else { return nil }
+        self.client = client
+        self.device = device
+        self.bar = bar
+    }
+
+    static func current(_ audio: AudioRoutes.Snapshot) -> Self? {
+        guard audio.inputReady, audio.runningKnown, audio.virtualRunning, let device = audio.virtualID else { return nil }
+        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: CodexSetup.bundleID)
+            .filter { !$0.isTerminated }
+        guard apps.count == 1, let app = apps.first,
+              let sample = DictationSample.read(app: app, device: device, requireBar: true) else { return nil }
+        return Self(client: app.processIdentifier, device: device, sample: sample)
     }
 }
 
