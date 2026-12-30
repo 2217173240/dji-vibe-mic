@@ -7,7 +7,7 @@ out="$(mktemp -d "${TMPDIR:-/tmp}/dvm-fail.XXXXXXXX")"
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$out"/{Scripts,bin,Resources,Driver,Sources/MicAudio/include}
 mkdir -p "$out"/build/{Delivery.noindex,Products.noindex/dji-vibe-mic.app}
-cp Scripts/{build.sh,compile-release.sh,Deploy.swift} "$out/Scripts/"
+cp Scripts/{build.sh,compile-release.sh,Deploy.swift,LocalSigning.swift} "$out/Scripts/"
 cp Sources/MicAudio/include/MicAudio.h "$out/Sources/MicAudio/include/"
 cp Resources/Info.plist "$out/Resources/"
 cp Driver/Info.plist "$out/Driver/"

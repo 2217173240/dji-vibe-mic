@@ -42,6 +42,15 @@ macOS 应用和音频驱动都在本机测试。主仓库没有 GitHub Actions �
 
 维护者可用 Blender 5.3.1 运行 `./Artwork/render.sh`，在 `build/Art` 得到可编辑工程和透明渲染。全部尺寸使用同一渲染，小尺寸裁切稍紧。若只需创建工程，可给 Blender 脚本传入 --scene-only。导出脚本只保留 sRGB 像素，移除场景与渲染元数据。普通构建从 `Resources` 的透明图合成 macOS 图标。`./Scripts/screenshots.sh` 使用独立的调试构建导出简体中文、英语、日语和韩语的深浅色截图。英文首页为 `README.md`，中文、日文和韩文分别使用 `README.zh-Hans.md`、`README.ja.md` 和 `README.ko.md`。运行 `./Scripts/selector.sh` 可用原生 BeatDial 与真实节拍时间表生成四语深浅色 GIF，需本机安装 FFmpeg，仅文档生成时使用。旧版本的安装与修复入口会直接打开 `README.en.md`，修改英文首页后用 `cp README.md README.en.md` 同步这个兼容地址。
 
+## 本机签名和系统权限
+
+macOS 用[指定要求](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/)判断应用身份。临时签名的要求绑定单次构建的哈希，重新编译后可能丢失原有授权。1.0.3 起，Homebrew 和源码安装共用[本机签名流程](../Scripts/LocalSigning.swift)。直接运行构建目录里的临时应用不走安装流程。
+
+- 安装器在普通用户会话中生成专用的自签名代码签名证书。登录钥匙串中的名称为 `dji-vibe-mic Local Signing`。私钥通过匿名管道导入，标为不可导出，仅将系统 codesign 工具列为受信任的签名工具。不改变证书信任设置，不向钥匙串添加根证书，不读写 TCC 数据库。驱动仍单独签名。
+- [本地签名](https://developer.apple.com/library/archive/technotes/tn2206/_index.html)用于让设备识别后续版本，不提供开发者身份证明或公证。使用同一账户能调用 codesign 的进程也可能使用该密钥。仅安装可信来源的代码。旧版首次迁移可能仍需重新授权。后续安装在替换前验证新包满足上一版本的指定要求，身份不匹配或钥匙串不可用时停止。
+- 卸载及清除偏好保留钥匙串身份，便于重装。彻底停用时可在「钥匙串访问」中删除该专用证书及其关联私钥。已删除身份且无法恢复时，先卸载原应用再安装，重新允许所需权限。
+- [独立签名测试](../Tests/Deployment/Signing.sh)使用一次性测试钥匙串，比较两次构建的代码哈希与指定要求，并确认切换签名者会被拒绝。系统仍自行决定各项授权。
+
 ## 提交签名
 
 主仓库和 Homebrew Tap 的新提交都必须在 GitHub 显示 **Verified**。使用 GitHub 网页签名或 `createCommitOnBranch` 创建提交。使用本地签名时，先确认提交者邮箱已在 GitHub 验证，且与签名身份匹配。不要为匹配密钥而公开私人邮箱。

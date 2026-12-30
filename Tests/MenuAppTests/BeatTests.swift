@@ -88,7 +88,6 @@ import Testing
     let defaults = UserDefaults(suiteName: domain)!
     defer { defaults.removePersistentDomain(forName: domain) }
     let hub = Hub(defaults: defaults)
-    hub.quickStart = false // Exercise the selector on the first press.
     hub.prepareControls()
     hub.section = .practice
     var visible: Beat?
@@ -293,7 +292,6 @@ import Testing
     let defaults = UserDefaults(suiteName: domain)!
     defer { defaults.removePersistentDomain(forName: domain) }
     let hub = Hub(defaults: defaults)
-    hub.quickStart = false // Exercise the selector on the first press.
     hub.prepareControls()
     hub.section = .practice
     var beat: Beat?

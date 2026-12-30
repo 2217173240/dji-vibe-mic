@@ -75,6 +75,7 @@ nonisolated enum UpdateIssue: String, Error {
     case space = "可用空间不足"
     case busy = "麦克风正在使用"
     case changed = "安装源有本地更改"
+    case keychain = "检查登录钥匙串"
     case denied = "未获安装授权"
     case integrity = "校验未通过"
     case tools = "检查命令行工具"

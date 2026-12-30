@@ -5,24 +5,13 @@ import Observation
 import RemoteCore
 import SwiftUI
 
-/// Sample during an explicit test or at the edges of an opt-in quick start. Window titles and pixels are never requested.
+/// Sample only during an explicit test. Window titles and pixels are never requested.
 struct DictationSample {
     let bar: CGWindowID?
     let input: CodexInput
     let running: Bool
 
     var busy: Bool { bar != nil || input != .idle || running }
-    // One-shot evidence only. Missing evidence, a client holding the mic,
-    // or an on-screen dictation bar always falls back to the selector.
-    static func idleClient(_ audio: AudioRoutes.Snapshot) -> pid_t? {
-        guard audio.inputReady, audio.runningKnown, !audio.virtualRunning,
-              let device = audio.virtualID else { return nil }
-        let clients = NSRunningApplication.runningApplications(withBundleIdentifier: CodexSetup.bundleID)
-            .filter { !$0.isTerminated }
-        guard clients.count == 1, let client = clients.first,
-              let sample = read(app: client, device: device), !sample.busy else { return nil }
-        return client.processIdentifier
-    }
 
     var matched: Bool { bar != nil && input == .virtual && running }
 

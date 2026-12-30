@@ -39,12 +39,8 @@ final class Interaction {
     }
     // Capture the choice at the first edge. A change of state can cancel
     // a direct press, never reinterpret it as a menu confirmation.
-    enum DirectPress: Equatable {
-        case toggle
-        case start(client: pid_t, device: UInt32)
-    }
-    var directDictation: () -> DirectPress? = { nil }
-    private var direct: DirectPress?
+    var directDictation: () -> Bool = { false }
+    private var direct = false
     var canSend: () -> Bool = { false }
     var captureFocus: (Int, (DeliveryStatus) -> Void) -> Focus? = { Focus.current(since: $0, blocked: $1) }
     private(set) var blockedReason: DeliveryStatus = .window
@@ -81,7 +77,7 @@ final class Interaction {
         }
         self.pace = pace
         pending?.cancel()
-        direct = nil
+        direct = false
         focus = nil
         radioStart = nil
         lastSource = nil
@@ -95,7 +91,7 @@ final class Interaction {
         // Closing settings can also rebuild the recognizers. A later reset
         // cannot infer the quiet period from an already cancelled gesture.
         if isPending { quarantine(at: now(), pace: pace) }
-        direct = nil
+        direct = false
         radioStart = nil
         if timed.deadline != nil { timed.interrupt(at: now()) }
         if radio.clicks.deadline != nil { radio.interrupt() }
@@ -139,10 +135,10 @@ final class Interaction {
     private func finish(_ gesture: TapAction) {
         // A confirmation is provisional through release and the idle guard.
         // Don't deliver it if the selector vanished during that interval.
-        if let expected = direct {
-            direct = nil
+        if direct {
+            direct = false
             let check = now()
-            guard gesture == .dictate, directDictation() == expected, now() - check < 100 else {
+            guard gesture == .dictate, directDictation(), now() - check < 100 else {
                 cancel()
                 return
             }
@@ -175,7 +171,7 @@ final class Interaction {
             warmup = nil
         }
         let first = radio.clicks.deadline == nil
-        if first { direct = nil }
+        if first { direct = false }
         if case .button(let pressed, let device) = event {
             if first && pressed {
                 radioStart = (arrived, device)
@@ -199,7 +195,7 @@ final class Interaction {
                 return
             }
         }
-        if let result = radio.consume(event, directDictation: direct != nil) {
+        if let result = radio.consume(event, directDictation: direct) {
             finish(result)
         } else {
             progress(radio.clicks, first: first, arrived: arrived)
@@ -244,8 +240,8 @@ final class Interaction {
             cancel()
             return
         }
-        if first { direct = pressed && !timed.isBlocked(at: time) ? directDictation() : nil }
-        timed.update(pressed: pressed, at: time, directDictation: direct != nil)
+        if first { direct = pressed && !timed.isBlocked(at: time) && directDictation() }
+        timed.update(pressed: pressed, at: time, directDictation: direct)
         progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
         pending = Task { [weak self, now] in

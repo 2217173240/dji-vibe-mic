@@ -16,7 +16,7 @@ if (( major >= 27 )); then swift_flags+=(-D DVM_SDK_27); fi
 # caller removes it, even if one of the compilers fails.
 trap 'wait' EXIT
 cp Scripts/Deploy.swift "$out/main.swift"
-xcrun --sdk macosx swiftc "${swift_flags[@]}" "$out/main.swift" Sources/MenuApp/UpdateLease.swift -o "$out/Deploy" &
+xcrun --sdk macosx swiftc "${swift_flags[@]}" "$out/main.swift" Scripts/LocalSigning.swift Sources/MenuApp/UpdateLease.swift -o "$out/Deploy" &
 deploy=$!
 xcrun --sdk macosx swiftc "${swift_flags[@]}" Scripts/Icon.swift -o "$out/Draw" &
 art=$!

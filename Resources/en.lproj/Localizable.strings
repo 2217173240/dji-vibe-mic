@@ -65,7 +65,7 @@
 "点击录入，Esc 取消" = "Click to record. Press Esc to cancel.";
 "配对键" = "Pairing button";
 "按下组合键，或轻点一个修饰键。按 Esc 取消。" = "Press a key combination or tap a modifier. Press Esc to cancel.";
-"点击右侧按键更改。请将全局听写快捷键也设为 %@，选择按一次开始、再按一次结束。" = "Click a shortcut to change it. Set global dictation to %@. Press once to start and again to stop.";
+"点击右侧快捷键更改。请将 Codex「全局听写 → 单击快捷键」也设为 %@。" = "Click a shortcut to change it. In Codex, set Global dictation → Single-tap shortcut to %@.";
 "节拍顺序" = "Beat order";
 "高亮颜色" = "Highlight color";
 "绿色" = "Green";
@@ -313,9 +313,7 @@
 "授权辅助功能" = "Allow Accessibility access";
 "无需校准" = "Not required";
 "仅使用听写" = "Dictation Only";
-"单击开始听写" = "Start Dictation with One Press";
 "短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。" = "Press once to start, again to stop. No menu, Send or Undo. Avoid rapid double presses.";
-"Codex 空闲时，短按一次开始听写。正在听写或状态不明时，短按唤醒菜单。" = "Press once to start when Codex is idle. During dictation or if the state is unclear, a press opens the menu.";
 "试按 · 听写中" = "Practice · Dictating";
 "试按 · 未听写" = "Practice · Idle";
 "需要授权" = "Allow access";
@@ -342,3 +340,4 @@
 "声音设置…" = "Sound Settings…";
 "保护声音输出" = "Protect Sound Output";
 "DJI 连接时，恢复之前的声音和提示音输出。" = "Restore previous sound and alert outputs when DJI connects.";
+"检查登录钥匙串" = "Check login keychain";

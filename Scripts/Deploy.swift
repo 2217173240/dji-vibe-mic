@@ -236,6 +236,14 @@ private struct Failure: Error, CustomStringConvertible {
     if replace { try check(app, id: bundleID) }
     let migrate = app.path == "/Applications/" + name && present(localApp)
     if migrate { try check(localApp, id: bundleID) }
+    #if !DEPLOYMENT_TEST
+        // Sign in the invoking user's session, outside the build sandbox.
+        // Finish every identity check before asking the running app to quit.
+        let previous = replace ? app : (migrate ? localApp : nil)
+        try LocalSigning.seal(prepared, previous: previous,
+            keychain: home.appendingPathComponent("Library/Keychains/login.keychain-db").path)
+        try check(prepared, id: bundleID, version: version)
+    #endif
     // Brew may re-run the previous installer to recover from a failed
     // upgrade. Leave an identical, verified installation completely alone,
     // including when a client began recording while the new build ran.

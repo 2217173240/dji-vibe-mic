@@ -169,6 +169,7 @@ private func sample(
     update.check()
     try await waitFor { update.phase == .failed(.offline) }
     update.stop()
+    #expect(BrewUpgrade.categorize("LOCAL_SIGNING: Signing identity changed.") == .keychain)
     #expect(BrewUpgrade.categorize("INPUT_BUSY") == .busy)
     #expect(BrewUpgrade.categorize("Apple Command Line Tools are missing.") == .tools)
     #expect(BrewUpgrade.categorize("Update Apple Command Line Tools. Found Swift 6.1.") == .tools)

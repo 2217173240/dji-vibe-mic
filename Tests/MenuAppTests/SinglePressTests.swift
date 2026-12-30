@@ -6,7 +6,7 @@ import Testing
 @MainActor private final class ButtonRun {
     var time = 5000
     var tick = 0
-    var intent: Interaction.DirectPress? = .toggle
+    var intent = true
     var results: [TapAction] = []
     var shown: Beat?
     var checks = 0
@@ -52,9 +52,8 @@ import Testing
 }
 
 @MainActor @Test func directPressCannotSurviveAmbiguity() {
-    for fault in ["held", "lost", "duplicate", "disconnected", "late", "extra", "mode", "client", "device", "busy", "cancel"] {
+    for fault in ["held", "lost", "duplicate", "disconnected", "late", "extra", "mode", "cancel"] {
         let run = ButtonRun()
-        run.intent = .start(client: 8, device: 50)
         run.idle(12)
         run.report(true)
         switch fault {
@@ -64,10 +63,7 @@ import Testing
         case "late": run.report(delay: 200)
         case "disconnected": run.input.reset(.normal, changedDevice: true)
         case "extra": run.report(); run.report(true)
-        case "mode": run.intent = .toggle
-        case "client": run.intent = .start(client: 9, device: 50)
-        case "device": run.intent = .start(client: 8, device: 51)
-        case "busy": run.intent = nil
+        case "mode": run.intent = false
         default: run.input.cancel()
         }
         run.idle(45)
@@ -75,41 +71,37 @@ import Testing
     }
 }
 
-@MainActor @Test func quickStartIsDecidedOnceAndMenuRemainsUsableDuringDictation() {
-    let run = ButtonRun()
-    run.intent = .start(client: 9, device: 13)
-    run.idle(10)
-    run.report(true)
-    run.idle(15)
-    #expect(run.results == [.dictate])
-    run.intent = nil
-    run.report(true)
-    run.idle(22)
-    #expect(run.shown != nil)
-    run.intent = .start(client: 9, device: 13)
-    run.report(true)
-    run.idle(4)
-    #expect(run.results == [.dictate, .send])
-    #expect(run.checks == 3)
+@MainActor @Test func menuAlwaysRequiresConfirmationIncludingAfterUpgrade() throws {
+    for legacy in [nil, true, false] as [Bool?] {
+        let domain = "test.dji-vibe-mic." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        if let legacy { defaults.set(legacy, forKey: "quickStart") }
+        let run = ButtonRun()
+        let hub = Hub(defaults: defaults, input: run.input)
+        #expect(!hub.dictationOnly && defaults.object(forKey: "quickStart") == nil)
+        hub.prepareControls()
+        hub.section = .practice
+        var shown: Beat?
+        hub.displayBeat = { shown = $0 }
+        hub.selectorVisible = { shown != nil }
+        run.idle(12)
+        for before in [false, true] {
+            run.report(true)
+            run.idle(13)
+            #expect(shown != nil && hub.result == nil && hub.practiceListening == before)
+            run.report(true)
+            run.idle(12)
+            #expect(shown == nil && hub.result == .dictate && hub.practiceListening != before)
+        }
+        run.report(true)
+        run.idle(65)
+        #expect(shown == nil && hub.result == nil && !hub.practiceListening)
+        #expect(hub.lastDelivery == .none)
+    }
 }
 
-@MainActor @Test func onePressIsTheDefaultButAnExplicitChoiceSurvivesRelaunch() throws {
-    let domain = "quickStart." + UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: domain))
-    defer { defaults.removePersistentDomain(forName: domain) }
-    let fresh = Hub(defaults: defaults)
-    #expect(fresh.quickStart && !fresh.dictationOnly)
-    defaults.set(false, forKey: "paused")
-    let upgraded = Hub(defaults: defaults)
-    #expect(upgraded.quickStart)
-    upgraded.quickStart = false
-    let disabled = Hub(defaults: defaults)
-    #expect(!disabled.quickStart)
-    disabled.quickStart = true
-    #expect(Hub(defaults: defaults).quickStart)
-}
-
-@MainActor @Test func dictationOnlyOverridesQuickStartWithoutLosingSavedOrderOrTiming() throws {
+@MainActor @Test func dictationOnlyRetainsSavedOrderAndTiming() throws {
     let domain = "test.dji-vibe-mic." + UUID().uuidString
     let defaults = try #require(UserDefaults(suiteName: domain))
     defer { defaults.removePersistentDomain(forName: domain) }
@@ -117,7 +109,7 @@ import Testing
     let hub = Hub(defaults: defaults, input: run.input)
     hub.prepareControls()
     hub.setControlLink(.bluetooth, transmitter: "test")
-    #expect(hub.quickStart && !hub.dictationOnly && hub.requiresCalibration)
+    #expect(!hub.dictationOnly && hub.requiresCalibration)
     hub.order = .legacy
     hub.dictationOnly = true
     #expect(hub.visibleActions == [.dictate] && !hub.requiresCalibration)
@@ -132,7 +124,7 @@ import Testing
     #expect(!hub.practiceListening && hub.result == .dictate)
     #expect(hub.lastDelivery == .none)
     let restored = Hub(defaults: defaults)
-    #expect(restored.quickStart && restored.dictationOnly)
+    #expect(restored.dictationOnly)
     restored.setControlLink(.bluetooth, transmitter: "test")
     restored.dictationOnly = false
     #expect(restored.requiresCalibration && restored.visibleActions == BeatOrder.legacy.actions)
@@ -148,7 +140,7 @@ import Testing
 @MainActor @Test func directUSBAndPreviewNeverIssueAnEditingAction() async throws {
     for preview in [false, true] {
         let input = Interaction()
-        input.directDictation = { .toggle }
+        input.directDictation = { true }
         input.selectorVisible = { false }
         input.onBeat = { #expect($0 == nil) }
         var fired: [TapAction] = []
@@ -174,7 +166,6 @@ import Testing
     let run = ButtonRun()
     let hub = Hub(defaults: defaults, input: run.input)
     hub.prepareControls()
-    hub.quickStart = false
     hub.section = .practice
     run.idle(12)
     run.report(true)
@@ -186,14 +177,6 @@ import Testing
     hub.dictationOnly = false
     run.idle(18)
     #expect(!run.input.isPending && hub.result == nil)
-    hub.quickStart = true
-    // A down level before the new mode has seen a release may be a held key.
-    run.report(true)
-    run.idle(18)
-    #expect(!hub.practiceListening && hub.result == nil)
-    run.report(true)
-    run.idle(18)
-    #expect(hub.practiceListening && hub.result == .dictate)
     var shown: Beat?
     hub.displayBeat = { shown = $0 }
     hub.selectorVisible = { shown != nil }
@@ -202,11 +185,11 @@ import Testing
     #expect(shown != nil && hub.result == nil)
     run.report(true)
     run.idle(12)
-    #expect(!hub.practiceListening && hub.result == .dictate)
+    #expect(hub.practiceListening && hub.result == .dictate)
     #expect(hub.lastDelivery == .none)
 }
 
-@MainActor @Test func singlePressRequiresAllIdleEvidenceForQuickStart() {
+@MainActor @Test func diagnosticsRequireAllIdleEvidence() {
     for bar in [nil, UInt32(41)] {
         for running in [false, true] {
             for input in [CodexInput.idle, .ambiguous, .other, .virtual] {
@@ -215,5 +198,4 @@ import Testing
             }
         }
     }
-    #expect(DictationSample.idleClient(.init()) == nil)
 }

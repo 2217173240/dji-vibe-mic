@@ -370,14 +370,9 @@ private struct Shortcuts: View {
         SettingsGroups {
             Section {
                 Toggle("仅使用听写", isOn: $hub.dictationOnly)
-                if !hub.dictationOnly {
-                    Toggle("单击开始听写", isOn: $hub.quickStart)
-                }
             } footer: {
                 if hub.dictationOnly {
                     Text("短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。")
-                } else if hub.quickStart {
-                    Text("Codex 空闲时，短按一次开始听写。正在听写或状态不明时，短按唤醒菜单。")
                 }
             }
             .toggleStyle(.switch)
@@ -422,7 +417,7 @@ private struct Shortcuts: View {
                     let showHint = hub.editing == nil && hub.shortcutIssue == nil
                     Text(
                         localized(
-                            "点击右侧按键更改。请将全局听写快捷键也设为 \(hub.bindings[.dictate].keycaps.joined())，选择按一次开始、再按一次结束。")
+                            "点击右侧快捷键更改。请将 Codex「全局听写 → 单击快捷键」也设为 \(hub.bindings[.dictate].keycaps.joined())。")
                     )
                     .opacity(showHint ? 1 : 0)
                     .accessibilityHidden(!showHint)
@@ -484,7 +479,7 @@ private struct Practice: View {
             PracticeCards(hub: hub, result: hub.result)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
-            if hub.dictationOnly || hub.quickStart {
+            if hub.dictationOnly {
                 Text(hub.practiceListening ? "试按 · 听写中" : "试按 · 未听写")
                     .font(.callout).foregroundStyle(.secondary)
             }

@@ -89,13 +89,6 @@ final class Hub {
             refresh()
         }
     }
-    var quickStart: Bool {
-        didSet {
-            guard oldValue != quickStart else { return }
-            defaults.set(quickStart, forKey: "quickStart")
-            modeChanged()
-        }
-    }
     var dictationOnly: Bool {
         didSet {
             guard oldValue != dictationOnly else { return }
@@ -369,7 +362,7 @@ final class Hub {
             .contains { defaults.object(forKey: $0) != nil }
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
         protectPlayback = defaults.object(forKey: "protectPlayback") as? Bool ?? true
-        quickStart = defaults.object(forKey: "quickStart") as? Bool ?? true
+        defaults.removeObject(forKey: "quickStart") // Retired in 1.0.3. Never migrate it to Dictation Only.
         dictationOnly = defaults.bool(forKey: "dictationOnly")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")
@@ -558,15 +551,7 @@ final class Hub {
 
     func prepareControls() {
         input.reset(pace)
-        input.directDictation = { [weak self] in
-            guard let self else { return nil }
-            if self.dictationOnly { return .toggle }
-            guard self.quickStart, self.canPresentSelector else { return nil }
-            if self.practicing { return self.practiceListening ? nil : .toggle }
-            guard self.ready, uptimeMS() >= self.quickStartAfter, let device = self.audio.virtualID,
-                  let client = DictationSample.idleClient(self.audio) else { return nil }
-            return .start(client: client, device: device)
-        }
+        input.directDictation = { [weak self] in self?.dictationOnly == true }
         input.canSend = { [weak self] in
             guard let self else { return false }
             return !self.reloadingAudio && !self.dictation.active && self.ready && !self.practicing && !self.menuVisible && self.editing == nil && !self.showingGuide
@@ -599,12 +584,7 @@ final class Hub {
                 } else {
                     self.lastDelivery = focus?.send(self.bindings[gesture]) ?? self.input.blockedReason
                 }
-                if self.lastDelivery == .posted {
-                    // A toggle can take time to surface. Repeated presses
-                    // during that transition must use the normal menu.
-                    if gesture == .dictate { self.quickStartAfter = uptimeMS() + 2500 }
-                    return
-                }
+                if self.lastDelivery == .posted { return }
                 self.withheld &+= 1
                 self.displayBlocked()
             }
@@ -970,7 +950,6 @@ final class Hub {
         input.reset(pace)
     }
 
-    @ObservationIgnored private var quickStartAfter = 0
     private(set) var shortcutAccess: Focus.Access = .denied
     @ObservationIgnored private var accessTask: Task<Void, Never>?
     @ObservationIgnored var readAccess: () -> Focus.Access = { Focus.access }

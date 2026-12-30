@@ -19,7 +19,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 [Install](#install) · [Pair](#setup) · [Set up Codex](#codex) · [Update or uninstall](#update)
 
-**How to press** · When Codex is idle, press once to start dictation. During dictation, press once to open the selector, then press again when the action you want lights up. Wait to cancel.
+**How to press** · Press once to open the selector. Press again when the action you want lights up. Wait to cancel.
 
 | Default beat | Shortcut | Action |
 | --- | --- | --- |
@@ -29,10 +29,7 @@ Use the pairing button on a first-generation DJI Mic Mini to dictate in short pa
 
 The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts → Beat order**. Upgrading keeps your current order. Shortcuts stay with their actions.
 
-In **Shortcuts**, **Start Dictation with One Press** is on by default and **Dictation Only** is off. Updates keep your saved choices.
-
-- **Start Dictation with One Press** starts dictation when Codex is running and appears idle. During dictation, shortly after a toggle, or if the state is unclear, press once to open the usual menu. Choose Dictate to stop.
-- **Dictation Only** sends just the dictation shortcut. Press once to start and once to stop. This takes priority over quick start and hides the menu, Send and Undo. No beat calibration is needed. Avoid rapid double presses in every mode.
+**Shortcuts → Dictation Only** is optional and off by default. Press once to start and once to stop. This skips the selector, Send, Undo and beat calibration. Avoid rapid double presses in either mode.
 
 **Why drop rapid clicks?** The first-generation DJI Mic Mini firmware can interpret two quick presses of the pairing button as a command to switch to receiver mode. [DJI documents this with a blinking blue LED](https://repair.dji.com/help/content?customId=01700007737&spaceId=17&re=CN&lang=zh-CN&documentType=&paperDocType=ARTICLE). We also saw a Mac with a steady blue connection disconnect and the LED blink green. The Mac cannot intercept this firmware action. Press once, wait for the highlight, then press again. If the LED blinks green, stop and [reconnect](#setup).
 
@@ -60,9 +57,9 @@ The [tap](https://github.com/Misakago/homebrew-tap) verifies the SHA256 digest o
 
 The first Homebrew install opens **Device** automatically. You can reopen dji-vibe-mic from Finder or Spotlight.
 
-macOS asks for administrator approval to write the audio plug-in. The builds are ad hoc signed and **have not been notarized by Apple**. Leave Gatekeeper enabled and run Homebrew as your regular user. The installer never restarts the audio service. If the virtual mic is waiting to load, see [Repair](#repair).
+macOS asks for administrator approval to write the audio plug-in. The app is locally signed and **has not been notarized by Apple**. Leave Gatekeeper enabled and run Homebrew as your regular user. The installer never restarts the audio service. If the virtual mic is waiting to load, see [Repair](#repair).
 
-To migrate a previous local build, stop dictation and use the same install command. The installer checks existing copies, including the one in `~/Applications`, and preserves preferences. If you made other copies, keep just the one in Applications. macOS may ask you to renew permissions after signing.
+To migrate a previous local build, stop dictation and use the same install command. The installer checks existing copies, including the one in `~/Applications`, and preserves preferences. If you made other copies, keep just the one in Applications. From 1.0.3, the installer keeps a dedicated signing identity in your login keychain. When migrating from an older signature, macOS may ask you to allow Bluetooth and Accessibility again. Future updates reuse the same identity.
 
 <a id="setup"></a>
 ## First use
@@ -130,7 +127,7 @@ If a shortcut is blocked, check **Device → Diagnostics… → Last confirmatio
 
 In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃⌥D** again. Once the text appears, click the Codex prompt and try the same sequence with the pairing button.
 
-Press once to start. To stop, press to open the menu and press again when **Dictate** lights up. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
+Choose **Dictate** to start. Choose it again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>

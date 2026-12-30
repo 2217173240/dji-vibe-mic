@@ -116,6 +116,7 @@ echo 'PASS: archived application, driver, package layout and dependencies'
 # Keep Mac builds and sanitizers local. Run each suite in sequence so the
 # timing fixtures do not contend with another test process.
 if [[ "${1:-}" == --full ]]; then
+    /bin/bash Tests/Deployment/Signing.sh "$app"
     ./Scripts/release.sh --check
     ./Scripts/test-buffer.sh
     SANITIZE=address ./Scripts/test-driver.sh

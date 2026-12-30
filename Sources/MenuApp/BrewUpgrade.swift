@@ -101,6 +101,7 @@ nonisolated enum BrewUpgrade {
 
     static func categorize(_ output: String) -> UpdateIssue {
         let text = output.lowercased()
+        if text.contains("local_signing:") { return .keychain }
         if text.contains("input_busy") { return .busy }
         if text.contains("apple command line tools") || text.contains("xcode-select --install") { return .tools }
         if text.contains("authorization cancelled") || text.contains("permission denied") { return .denied }
