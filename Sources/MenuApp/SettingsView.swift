@@ -427,6 +427,7 @@ private struct Shortcuts: View {
                         Text("按下组合键，或轻点一个修饰键。按 Esc 取消。")
                     }
                 }
+                .frame(minHeight: 32, alignment: .topLeading)
             }
             if !hub.dictationOnly {
                 Section {
