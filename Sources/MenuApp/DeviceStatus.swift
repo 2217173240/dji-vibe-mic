@@ -137,7 +137,7 @@ extension AudioRoutes.Snapshot {
 }
 
 struct Diagnostics: View {
-    let hub: Hub
+    @Bindable var hub: Hub
     private var permission: String {
         switch hub.shortcutAccess {
         case .allowed: localized("已允许")
@@ -164,6 +164,11 @@ struct Diagnostics: View {
                     LabeledContent(localized("发射器电量"), value: localized("当前通道未提供"))
                 }
                 Divider()
+                if hub.preference != .usb {
+                    Toggle(localized("保护声音输出"), isOn: $hub.protectPlayback)
+                        .toggleStyle(.switch).controlSize(.mini)
+                        .help(localized("DJI 连接时，恢复之前的声音和提示音输出。"))
+                }
                 LabeledContent(localized("重连次数"), value: String(hub.reconnects))
                 LabeledContent(localized("按键报告中断"), value: String(hub.interruptedReports))
                 LabeledContent(localized("音频错误"), value: String(hub.audioFailures))

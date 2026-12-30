@@ -37,12 +37,23 @@
 
 ## 独立听写输入
 
-[AudioRoutes.swift](../Sources/MenuApp/AudioRoutes.swift) 观察设备清单、服务重启和[设备运行状态](https://developer.apple.com/documentation/coreaudio/audiohardwaredevice/isrunninginaprocess)。检测到蓝牙发射器时，只读比对[声音输出](https://developer.apple.com/documentation/coreaudio/audiohardwaresystem/defaultoutputdevice)和[提示音输出](https://developer.apple.com/documentation/coreaudio/audiohardwaresystem/defaultsoundeffectsdevice)的设备 ID，仅保留是否指向 DJI 的判断结果。应用不查询默认输入，不修改任何系统默认设备。
+### 蓝牙输出保护
+
+[IOBluetoothDevice](https://developer.apple.com/documentation/iobluetooth/iobluetoothdevice) 可以打开 RFCOMM 通道。没有找到公开且稳定的逐设备禁用 HFP 接口。Apple 将[默认输出候选资格](https://developer.apple.com/documentation/coreaudio/audiohardwaredevice/canbedefaultoutputdevice)作为只读属性公开，本机原生 DJI 端点也不允许写入。应用保留系统的设备列表和配对状态。
+
+[AudioRoutes.swift](../Sources/MenuApp/AudioRoutes.swift) 使用 [Core Audio 通知](https://developer.apple.com/documentation/coreaudio/audioobjectaddpropertylistenerblock%28_%3A_%3A_%3A_%3A%29)观察设备清单、服务重启、[运行状态](https://developer.apple.com/documentation/coreaudio/audiohardwaredevice/isrunninginaprocess)、声音和提示音输出。事件合并后，在主线程读取最新状态。[OutputProtection.swift](../Sources/MenuApp/OutputProtection.swift) 只使用 [AudioHardwareSystem](https://developer.apple.com/documentation/coreaudio/audiohardwaresystem) 的两种播放输出设置接口。参考了 [bt-mic-guard](https://github.com/yuhr123/bt-mic-guard) 的事件驱动恢复、[SwitchAudioSource](https://github.com/deweller/switchaudio-osx) 的输出分类以及 [AudioPin](https://github.com/luorenyu/AudioPin) 的设备优先级设计。
+
+- **目标。** 监听时分别学习两个有效输出。UID 与可用的输出数据源标识经临时随机密钥计算摘要，仅在内存中比较。耳机消失后系统临时选择的扬声器不作为恢复依据。无历史、目标不可用或身份不明时不猜测。暂停、仅 USB、关闭保护和退出会清除历史。
+- **时机。** 每个新出现的 DJI 蓝牙输出有 6 秒识别窗口。唤醒或音频服务重启时重新识别端点。系统没有提供切换者的身份，窗口内手动选中 DJI 也可能触发一次恢复。窗口外保留选择。仅在写入前再次确认当前输出仍是同一 DJI、原目标可用且有资格时才操作。不会查询或设置默认输入。其他应用直接打开原生 DJI 通话输入仍可能占用链路。
+- **限流。** 每个输出角色每个窗口最多尝试一次，写入间隔至少 3 秒。监听回读并在 380 毫秒后补一次核对，只有确认目标才计为恢复。未解决的冲突在设备页给出指引。诊断只包含各角色冲突与确认恢复次数及原因代码。连接和输出切换之间存在时间差，无法拦截已经开始的播放。
+- **控制。** 默认开启。使用其他路由管理工具时，可在「设备 → 诊断…」关闭「保护声音输出」。
 
 **为什么提示音也会导致停报？** 本机实测，在虚拟输入空闲时，仅向原生 DJI 输出送约 0.55 秒全零数据就会启动 SCO 通话链路，随后按键串口停报并重连。改用内置扬声器，在两组共 6 轮「读取虚拟输入 3 秒 → 释放 → 静音播放」中均收到非零输入且未出现串口重连。两组为本地 Core Audio 对照实验，未调用在线听写。与 [MicFlow 的实机记录](https://github.com/Lucas-learner/MicFlow/blob/main/DEVELOPMENT.md)一致，不代表所有固件和系统版本。
 
+### 虚拟输入
+
 - **按需传输。** 虚拟设备的 UID 为 `local.dji-vibe-mic.input.v2`。只有设备已加载、写入属性可用且客户端正在读取时，才打开解码或 USB 转接。试按和电平表都不能独立启动声音处理。最后一位读取者退出后，释放源、解码器和暂存 PCM。
-- **回退顺序。** 蓝牙优先时，使用可用且未被通话音频占用的蓝牙链路，其次是获准的指定 USB 接收器，最后是静音。仅蓝牙和仅 USB 模式不跨链路。恢复时仍然使用同一个虚拟输入。不会更改系统设置、改变硬件配对或切到内置麦克风。
+- **回退顺序。** 蓝牙优先时，使用可用且未被通话音频占用的蓝牙链路，其次是获准的指定 USB 接收器，最后是静音。仅蓝牙和仅 USB 模式不跨链路。恢复时仍然使用同一个虚拟输入。不会更改系统默认输入、改变硬件配对或切到内置麦克风。
 - **交接边界。** [AudioWriter.swift](../Sources/MenuApp/AudioWriter.swift) 为每次交接更换代次。旧回调即使晚到也不能向新会话写入。串行队列按旧写入、清空、新写入排序，最多接收 4 批待写数据，丢弃超过 120 ms 的积压。按键处理不等待跨进程写入。
 - **传输格式。** [MicAudio.c](../Sources/MicAudio/MicAudio.c) 唯一的属性写操作针对虚拟设备的自定义属性 `pcm2`。CFData 的前 8 字节是主机字节序的 `mach_absolute_time`，之后为浮点 PCM。只有时间戳表示清空。读取属性始终返回空数据。
 - **写入隔离。** 驱动按 HAL 提供的进程 ID 限制并发写入。当前写入者有 500 毫秒的续期时间，期间拒绝其他进程写入或清空。更换写入者、租期届满或 PCM 入口时间相隔超过 260 ms 时，先清队列。语音包必须在 150 ms 内到达。当前写入者的空包清空指令保留会话、时间顺序与未来时间检查，允许排队超过 150 ms。该机制不鉴别首位写入者的签名，拥有本机 HAL 写入能力的其他进程仍可能先取得写入权。客户端读取虚拟输入的授权由系统管理。

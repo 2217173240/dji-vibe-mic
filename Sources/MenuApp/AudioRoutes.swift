@@ -21,7 +21,7 @@ nonisolated struct AudioRoute: Equatable, Sendable {
 }
 
 /// Observe IO and detect whether macOS routes playback to a DJI headset.
-/// No system route is ever set or restored by the app.
+/// Only OutputProtection may restore a previous playback route.
 final class AudioRoutes {
     private var component = ComponentCache()
     private let system = AudioHardwareSystem.shared
@@ -29,8 +29,12 @@ final class AudioRoutes {
     private var watched: Set<AudioObjectID> = []
     var onChange: () -> Void = {}
     var onRestart: () -> Void = {}
-    private var watchingOutputs = false
-    var observingAll: Bool { observing.count == watched.count + (watchingOutputs ? 4 : 2) }
+    private var protection: OutputProtection?
+    private var confirmation: Task<Void, Never>?
+    private var queued = false
+    private var generation = 0
+    var playbackSummary: String { protection?.summary ?? "inactive" }
+    var observingAll: Bool { observing.count == watched.count + 4 }
 
     nonisolated enum PlaybackRisk: String, Sendable {
         case none, output, effects, both
@@ -82,14 +86,20 @@ final class AudioRoutes {
         var address = AudioObjectPropertyAddress(
             mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain)
+        let token = generation
         let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             DispatchQueue.main.async {
-                guard let self, !self.observing.isEmpty else { return }
+                guard let self, self.generation == token else { return }
                 if selector == kAudioHardwarePropertyServiceRestarted {
                     self.stop()
                     self.onRestart()
-                } else {
-                    self.onChange()
+                } else if !self.queued {
+                    self.queued = true
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self, self.generation == token else { return }
+                        self.queued = false
+                        self.onChange()
+                    }
                 }
             }
         }
@@ -98,20 +108,30 @@ final class AudioRoutes {
         }
     }
 
+    func forgetPlayback() { protection = nil }
+
     func stop() {
+        confirmation?.cancel()
+        confirmation = nil
+        protection?.resume()
+        removeListeners()
+    }
+
+    private func removeListeners() {
+        generation &+= 1
+        queued = false
         for (id, var address, listener) in observing {
             AudioObjectRemovePropertyListenerBlock(id, &address, .main, listener)
         }
         observing.removeAll()
         watched = []
-        watchingOutputs = false
     }
 
     static func mayCapture(inputStreams: Int?) -> Bool {
         inputStreams != 0 // unknown remains conservative
     }
 
-    func update(observeChanges: Bool, force: Bool = false) {
+    func update(observeChanges: Bool, protect: Bool, force: Bool = false) {
         // Fail closed on loss of the audio service. An old route must not
         // retain a decoder or a capture session after its device disappears.
         let devices = (try? system.devices) ?? []
@@ -127,13 +147,7 @@ final class AudioRoutes {
             else { return nil }
             return Receiver(uid: uid, name: name)
         }
-        let headset = devices.filter {
-            guard let transport = try? $0.transportType,
-                [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE].contains(transport),
-                let name = try? $0.name
-            else { return false }
-            return MiniName.matches(name)
-        }
+        let headset = devices.filter { OutputProtection.isMini($0) }
         var updated = Snapshot()
         if let virtual {
             updated.virtualID = virtual.id
@@ -161,27 +175,42 @@ final class AudioRoutes {
         updated.component = InputComponent.resolve(
             disk: component.disk(force: force), loaded: virtual != nil,
             version: updated.driverVersion, writable: updated.virtualWritable)
-        // Only keep the match, never another device name or ID.
         let headsetIDs = Set(headset.map(\.id))
-        if !headsetIDs.isEmpty {
-            updated.playbackRisk = .detect(headsets: headsetIDs,
-                output: try? system.defaultOutputDevice?.id,
-                effects: try? system.defaultSoundEffectsDevice?.id)
-        }
         let watch = headsetIDs.union([virtual?.id].compactMap { $0 })
         if !observeChanges {
             stop()
-        } else if !observingAll || watch != watched || watchingOutputs != !headsetIDs.isEmpty {
-            stop()
+        } else if !observingAll || watch != watched {
+            removeListeners()
             watched = watch
-            watchingOutputs = !headsetIDs.isEmpty
-            if watchingOutputs {
-                observe(system.id, selector: kAudioHardwarePropertyDefaultOutputDevice)
-                observe(system.id, selector: kAudioHardwarePropertyDefaultSystemOutputDevice)
-            }
+            // Learn the two previous routes before a transmitter arrives.
+            observe(system.id, selector: kAudioHardwarePropertyDefaultOutputDevice)
+            observe(system.id, selector: kAudioHardwarePropertyDefaultSystemOutputDevice)
             observe(system.id, selector: kAudioHardwarePropertyDevices)
             observe(system.id, selector: kAudioHardwarePropertyServiceRestarted)
             for id in watch { observe(id, selector: kAudioDevicePropertyDeviceIsRunningSomewhere) }
+        }
+        if !protect {
+            forgetPlayback()
+            confirmation?.cancel()
+            confirmation = nil
+        } else if observeChanges {
+            if protection == nil { protection = OutputProtection() }
+            let outputs = headset.filter { (try? $0.outputStreamConfiguration.isEmpty) == false }
+            protection?.update(devices: devices, headsets: Set(outputs.map(\.id)), now: uptimeMS())
+            if protection?.needsConfirmation == true {
+                confirmation?.cancel()
+                confirmation = Task { [weak self] in
+                    do { try await Task.sleep(for: .milliseconds(380)) } catch { return }
+                    guard let self, !Task.isCancelled else { return }
+                    self.confirmation = nil
+                    self.onChange()
+                }
+            }
+        }
+        if !headsetIDs.isEmpty && confirmation == nil {
+            updated.playbackRisk = .detect(headsets: headsetIDs,
+                output: try? system.defaultOutputDevice?.id,
+                effects: try? system.defaultSoundEffectsDevice?.id)
         }
         state = updated
     }

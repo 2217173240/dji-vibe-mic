@@ -8,13 +8,14 @@ if [[ $# -gt 1 || ( $# -eq 1 && "${1:-}" != --full ) ]]; then
     exit 2
 fi
 export SANITIZE=0
-# Only the read-only headset conflict check may inspect the two playback
-# defaults. Never read the default input or mutate a system route.
-if grep -REn 'kAudioHardwarePropertyDefaultInput|defaultInputDevice|AVCaptureDevice\.default|setDefault(Input|Output|SystemOutput|SoundEffects)Device|default(Output|SoundEffects)Device[[:space:]]*=' Sources Driver ||
-    grep -REn --exclude=AudioRoutes.swift 'kAudioHardwarePropertyDefault|default(Output|SystemOutput|SoundEffects)Device' Sources Driver; then
+# Never access default input. Confine playback writes to the guarded recovery path.
+if grep -REn 'kAudioHardwarePropertyDefaultInput|defaultInputDevice|AVCaptureDevice\.default|setDefaultInputDevice|default(Output|SoundEffects)Device[[:space:]]*=' Sources Driver ||
+    grep -REn --exclude=AudioRoutes.swift --exclude=OutputProtection.swift 'kAudioHardwarePropertyDefault|[dD]efault(Output|SystemOutput|SoundEffects)Device' Sources Driver ||
+    grep -REn --exclude=OutputProtection.swift 'setDefault(Output|SystemOutput|SoundEffects)Device' Sources Driver; then
     echo 'Unexpected default audio device access' >&2
     exit 1
 fi
+test "$(grep -Ec 'setDefault(Output|SoundEffects)Device\(' Sources/MenuApp/OutputProtection.swift)" = 2
 test "$(grep -Ec 'kAudioHardwarePropertyDefault|default(Output|SoundEffects)Device' Sources/MenuApp/AudioRoutes.swift)" = 4
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c

@@ -82,6 +82,13 @@ final class Hub {
     var beatTint: BeatTint {
         didSet { defaults.set(beatTint.rgb, forKey: "beatTint") }
     }
+    var protectPlayback: Bool {
+        didSet {
+            guard oldValue != protectPlayback else { return }
+            defaults.set(protectPlayback, forKey: "protectPlayback")
+            refresh()
+        }
+    }
     var quickStart: Bool {
         didSet {
             guard oldValue != quickStart else { return }
@@ -126,7 +133,12 @@ final class Hub {
         didSet {
             defaults.set(paused, forKey: "paused")
             update.setPaused(paused)
-            if paused { stopDevices() } else { refresh() }
+            if paused {
+                stopDevices()
+                routes.forgetPlayback()
+            } else {
+                refresh()
+            }
         }
     }
     private(set) var bindings: Bindings
@@ -356,6 +368,7 @@ final class Hub {
         let existing = ["beatCalibrationSalt", "lastPane", "pace", "paused", "link", "shortcuts", "releaseLastAttempt"]
             .contains { defaults.object(forKey: $0) != nil }
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
+        protectPlayback = defaults.object(forKey: "protectPlayback") as? Bool ?? true
         quickStart = defaults.object(forKey: "quickStart") as? Bool ?? true
         dictationOnly = defaults.bool(forKey: "dictationOnly")
         order = initial
@@ -794,7 +807,7 @@ final class Hub {
         guard lifecycleActive, !suspended, !refreshing else { return }
         refreshing = true
         lastInventory = uptimeMS()
-        routes.update(observeChanges: monitoring, force: force)
+        routes.update(observeChanges: monitoring, protect: protectPlayback && preference != .usb && !paused, force: force)
         bluetoothAccess = Bluetooth.allowed
         usbAccess = USB.allowed
         let inventory = USB.inventory
@@ -1030,6 +1043,7 @@ final class Hub {
         let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
+            "Playback protection \(protectPlayback ? routes.playbackSummary : "off")",
             "Link \(paused ? "paused" : (link?.rawValue ?? "offline")) · DJI playback route \(audio.playbackRisk.rawValue)",
             "Input \(streamLabel) · loaded \(audio.driverVersion ?? "-") · expected \(VM_DRIVER_VERSION)",
             "Calibration \(calibrationLabel) · last shortcut \(lastDelivery.rawValue) · blocked \(withheld)",
