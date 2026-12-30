@@ -1,9 +1,117 @@
 import MetalKit
+import RemoteCore
 import SwiftUI
+
+extension MicModel {
+    var supportURL: URL {
+        let slug = title.dropFirst("DJI ".count).lowercased().replacingOccurrences(of: " ", with: "-")
+        return URL(string: ProjectLinks.compatibility.absoluteString + "#user-content-" + slug)!
+    }
+
+    @MainActor var support: String {
+        switch self {
+        case .mini: localized("已支持")
+        case .mini2: localized("蓝牙实验支持")
+        case .mini2S, .mic, .mic2, .mic3: localized("兼容性待验证")
+        }
+    }
+}
+
+/// The selection belongs to this Practice session. No hardware selection,
+/// pairing preference or calibration profile is changed by browsing.
+struct ModelSwitcher: View {
+    let hub: Hub
+    private var model: MicModel { hub.practiceModel }
+
+    private func step(_ offset: Int) {
+        let models = MicModel.allCases
+        guard let index = models.firstIndex(of: model) else { return }
+        let next = models[(index + offset + models.count) % models.count]
+        hub.preview(next == hub.detectedModel ? nil : next)
+    }
+
+    private func arrow(_ offset: Int) -> some View {
+        Button { step(offset) } label: {
+            Image(systemName: offset < 0 ? "chevron.left" : "chevron.right")
+                .font(.title3.weight(.medium))
+                .frame(width: 36, height: 36)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .accessibilityLabel(offset < 0 ? localized("上一款") : localized("下一款"))
+        .help(offset < 0 ? localized("上一款") : localized("下一款"))
+    }
+
+    private var unknown: Bool {
+        hub.previewModel == nil && hub.detectedModel == nil &&
+            (hub.link != nil || hub.radioState == .unsupported || hub.radioState == .noReports ||
+                (hub.usbAttached && hub.preference != .bluetooth && !hub.paused))
+    }
+
+    private var status: String? {
+        if hub.physicalPracticePress == .usb { return localized("接收器按键已响应") }
+        if hub.physicalPracticePress == .bluetooth { return localized("蓝牙按键已响应") }
+        if hub.previewModel != nil { return localized("预览") }
+        if hub.requiresReceiverCheck { return localized("请试按配对键") }
+        if unknown { return localized("型号未知 · 预览") }
+        if hub.link == .usb || (hub.link == nil && hub.usbAttached && hub.radioModel == nil && !hub.paused && hub.preference != .bluetooth) {
+            return localized("按接收器预览")
+        }
+        if hub.detectedModel == nil { return localized("预览") }
+        if hub.link == nil { return hub.bluetoothStatus }
+        return nil
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
+                arrow(-1)
+                PracticeMic(model: model, count: hub.taps) { hub.tap() }.id(model)
+                arrow(1)
+            }
+            HStack(spacing: 8) {
+                Menu {
+                    Picker("预览型号", selection: Binding(
+                        get: { hub.previewModel }, set: { value in hub.preview(value) }
+                    )) {
+                        Text("跟随连接").tag(MicModel?.none)
+                        Divider()
+                        ForEach(MicModel.allCases, id: \.self) { item in
+                            Text(verbatim: item.title).tag(Optional(item))
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Text(verbatim: model.title).fontWeight(.medium)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("切换预览不会改变设备连接。")
+                if let status {
+                    Text(status).foregroundStyle(.secondary).font(.callout)
+                }
+                Link(destination: unknown ? ProjectLinks.compatibility : model.supportURL) {
+                    HStack(spacing: 3) {
+                        Text(unknown ? localized("反馈兼容性") : model.support)
+                        Image(systemName: "arrow.up.right").imageScale(.small).accessibilityHidden(true)
+                    }
+                }
+                .buttonStyle(.link)
+                .font(.callout)
+                .help("查看兼容进度或反馈实测结果")
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 24)
+        }
+    }
+}
 
 /// The same accepted down edge drives the model for a radio, USB or screen tap.
 /// Nothing here handles shortcuts, owns an audio session or polls a device.
 struct PracticeMic: View {
+    let model: MicModel
     let count: Int
     let tap: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -21,15 +129,8 @@ struct PracticeMic: View {
                     base.overlay {
                         Color.clear.keyframeAnimator(initialValue: 0.0, trigger: startTurn) { _, orbit in
                             let angle = minimizeMotion ? 1.0 : orbit
-                            TransmitterView(pose: PracticePose(turn: angle, pressure: minimizeMotion ? 0 : amount))
-                                .overlay {
-                                    Capsule()
-                                        .fill(.tint.opacity(0.24))
-                                        .stroke(.tint, lineWidth: 1.25)
-                                        .frame(width: 14, height: 39)
-                                        .offset(x: minimizeMotion ? -58 : -58 + 2 * amount, y: -5)
-                                        .opacity(amount * min(1, max(0, (angle - 0.68) * 5)))
-                                }
+                            TransmitterView(model: model,
+                                pose: PracticePose(turn: angle, pressure: amount, reduced: minimizeMotion))
                         } keyframes: { _ in
                             if minimizeMotion {
                                 MoveKeyframe(1)
@@ -66,9 +167,11 @@ nonisolated struct PracticePose: Equatable {
     let first: Int
     let blend: Float
     let camera: SIMD4<Float>
+    let pulse: Float
 
-    init(turn: Double, pressure: Double) {
-        let press = Float(max(0, min(1, pressure)))
+    init(turn: Double, pressure: Double, reduced: Bool = false) {
+        pulse = Float(max(0, min(1, pressure)))
+        let press: Float = reduced ? 0 : pulse
         let time = Float(max(0, min(1, turn))) * 35
         func progress(_ frame: Float) -> Float {
             let u = Double(frame) / 35
@@ -89,7 +192,20 @@ nonisolated struct PracticePose: Equatable {
     }
 }
 
+extension MicModel {
+    nonisolated func assets(in base: URL) -> URL {
+        self == .mini ? base : base.appendingPathComponent(rawValue, isDirectory: true)
+    }
+
+    // The original Mini exposes its left side. The other studio cameras
+    // orbit right, with the button cap moving in the opposite direction.
+    nonisolated var lensAndTravel: SIMD2<Float> {
+        self == .mini ? SIMD2(-1, 0.512) : SIMD2(1, -0.26)
+    }
+}
+
 private struct TransmitterView: NSViewRepresentable {
+    let model: MicModel
     let pose: PracticePose
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSView, context: Context) -> CGSize? {
@@ -98,12 +214,12 @@ private struct TransmitterView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSView {
         let folder = Bundle.main.resourceURL?.appendingPathComponent("Practice", isDirectory: true)
-        if let folder, let renderer = try? MicView(resources: folder) { return renderer }
+        if let folder, let renderer = try? MicView(resources: folder, model: model) { return renderer }
         let fallback = NSImageView()
         fallback.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         fallback.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         fallback.imageScaling = .scaleProportionallyUpOrDown
-        fallback.image = folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("Rest.png")) }
+        fallback.image = folder.flatMap { NSImage(contentsOf: model.assets(in: $0).appendingPathComponent("Rest.png")) }
             ?? NSImage(systemSymbolName: "mic", accessibilityDescription: nil)
         return fallback
     }
@@ -120,11 +236,14 @@ final class MicView: MTKView {
     private let depth: MTLDepthStencilState
     private let vertices: MTLBuffer
     private let maps: [MTLTexture]
+    private let rig: SIMD2<Float>
     var pose = PracticePose(turn: 0, pressure: 0) {
         didSet { if oldValue != pose { needsDisplay = true } }
     }
 
-    init(resources: URL) throws {
+    init(resources base: URL, model: MicModel = .mini) throws {
+        let resources = model.assets(in: base)
+        rig = model.lensAndTravel
         let data = try Data(contentsOf: resources.appendingPathComponent("Transmitter.mesh"))
         let z = MTLDepthStencilDescriptor()
         z.depthCompareFunction = .less
@@ -171,14 +290,16 @@ final class MicView: MTKView {
             let encoder = command.makeRenderCommandEncoder(descriptor: pass)
         else { return }
         var lens = pose.camera
-        var blend = pose.blend
+        var setup = rig
+        var light = SIMD2(pose.blend, pose.pulse)
         encoder.setRenderPipelineState(pipeline)
         encoder.setDepthStencilState(depth)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
         encoder.setVertexBytes(&lens, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+        encoder.setVertexBytes(&setup, length: MemoryLayout<SIMD2<Float>>.stride, index: 2)
         encoder.setFragmentTexture(maps[pose.first], index: 0)
         encoder.setFragmentTexture(maps[pose.first + 1], index: 1)
-        encoder.setFragmentBytes(&blend, length: MemoryLayout<Float>.stride, index: 0)
+        encoder.setFragmentBytes(&light, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertices.length / 8)
         encoder.endEncoding()
         command.present(surface)
@@ -192,32 +313,34 @@ final class MicView: MTKView {
     private static let program = """
         #include <metal_stdlib>
         using namespace metal;
-        struct Point { float4 clip [[position]]; float2 first; float2 second; };
-        float3 project(float3 pos, float u) {
-            float yaw = (-32.20576f*M_PI_F/180.0f) * u;
+        struct Point { float4 clip [[position]]; float2 first; float2 second; float cap [[flat]]; };
+        float3 project(float3 pos, float u, float side) {
+            float yaw = (side*32.20576f*M_PI_F/180.0f) * u;
             float pitch = (15.4f*M_PI_F/180.0f) * u;
             float3 p = pos - float3(0,0.28f,0.57f*u)/24.0f;
             float3 right = float3(cos(yaw),sin(yaw),0);
             float3 eye = float3(sin(yaw)*cos(pitch),-cos(yaw)*cos(pitch),sin(pitch));
             float3 view = float3(dot(p,right),dot(p,cross(eye,right)),dot(p,eye));
             float k = 1.0f - view.z*(18.0f/103.0f);
-            float2 xy = (view.xy/k+float2(0.052f,-0.012f)*u)*float2(1,1.25f);
+            float2 xy = (view.xy/k+float2(-side*0.052f,-0.012f)*u)*float2(1,1.25f);
             return float3(xy,0.5f-0.45f*view.z);
         }
         float2 uv(float3 p) { return 0.5f + p.xy*float2(0.5f,-0.5f); }
         vertex Point pose(device const short4 *mesh [[buffer(0)]], constant float4 &lens [[buffer(1)]],
-                          uint id [[vertex_id]]) {
+                          constant float2 &rig [[buffer(2)]], uint id [[vertex_id]]) {
             short4 v = mesh[id];
             float3 p = float3(v.xyz)/32767.0f;
-            float3 down = p + float3(float(v.w)*(0.512f/24.0f),0,0);
-            float3 eye = project(mix(p,down,lens.w),lens.x);
-            return {float4(eye,1), uv(project(p,lens.y)), uv(project(lens.y==1.0f ? down : p,lens.z))};
+            float3 down = p + float3(float(v.w)*(rig.y/24.0f),0,0);
+            float3 eye = project(mix(p,down,lens.w),lens.x,rig.x);
+            return {float4(eye,1), uv(project(p,lens.y,rig.x)),
+                    uv(project(lens.y==1.0f ? down : p,lens.z,rig.x)), float(v.w)};
         }
         fragment half4 light(Point in [[stage_in]], texture2d<half> first [[texture(0)]],
-                             texture2d<half> second [[texture(1)]], constant float &blend [[buffer(0)]]) {
+                             texture2d<half> second [[texture(1)]], constant float2 &light [[buffer(0)]]) {
             constexpr sampler s(filter::linear, address::clamp_to_edge);
             half4 a = first.sample(s,in.first), b = second.sample(s,in.second);
-            half4 c = mix(a,b,half(blend));
+            half4 c = mix(a,b,half(light.x));
+            c.rgb = mix(c.rgb, half3(0.12h,0.53h,1.0h), half(0.45f*in.cap*light.y));
             return half4(c.rgb*c.a,c.a);
         }
         """

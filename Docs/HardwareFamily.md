@@ -1,6 +1,6 @@
 # DJI Mic Mini 系列型号与功能对照
 
-核对日期为 2026-12-29。范围包括 Mic Mini、Mic Mini 2、Mic Mini 2S 的发射器（TX）、接收器（RX）、充电盒及共用配件。**主要验收目标为一代 DMMT01 单发射器和 DMMR01。1.0.5 起，DMMT02 仅实验支持蓝牙直连**，见[社区验证范围](Verification.md)。DJI 公布的混连能力不能证明 Mac 上的串口协议、USB 标识或按键行为相同。各条链路须分别验证。
+核对日期为 2026-12-29。范围包括 Mic Mini、Mic Mini 2、Mic Mini 2S 的发射器（TX）、接收器（RX）、充电盒及共用配件。**主要验收目标为一代 DMMT01 单发射器和 DMMR01。DMMT02 有蓝牙实验支持，2.0 也允许其他候选机型尝试同一数据通道**，见[社区验证范围](Verification.md)。DJI 公布的混连能力不能证明 Mac 上的串口协议、USB 标识或按键行为相同。各条链路须分别验证。
 
 [组合](#kits) · [物理参数](#physical) · [按键和灯](#controls) · [声道和处理](#audio) · [固件与冲突](#versions) · [官方资料索引](#sources) · [一代项目约束](HardwareEvidence.md)
 

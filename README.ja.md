@@ -6,7 +6,7 @@
 
 **ボタンはひとつ。操作は3つ。どのアプリでも。**
 
-DJI Mic Mini のペアリングボタンで、Codex やほかの入力欄に少しずつ話して書き、取り消し、送信できます。集音はマイクに、文字起こしはデスクトップの音声入力機能に、編集は手元のアプリに。メニューバーのこのツールは、三者をつなぎます。
+DJI Mic のリンクボタンで、入力中のアプリに少しずつ話して書き、送信や取り消しができます。集音はマイク、音声認識（ASR）は音声入力アプリ、編集は使用中のアプリが担当します。Codex での音声コーディングにも、グローバルショートカットに対応する別の音声入力アプリでの執筆にも使えます。
 
 **独立したオープンソースプロジェクトです。** DJI、OpenAI、Apple との提携関係はなく、各社の公認製品でもありません。
 
@@ -37,16 +37,28 @@ DJI Mic Mini のペアリングボタンで、Codex やほかの入力欄に少�
 
 [Mac での検証結果](Docs/Verification.md) · [実機チェックリスト](Docs/Hardware.md)
 
+### 2.0 · お使いの DJI Mic を試す
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="610" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+</p>
+
+「試し押し」では、識別できた機種を自動表示します。矢印や機種名から 6 機種の 3D プレビューを切り替えても、接続先は変わりません。共通レシーバーの場合、送信機の機種を特定できないことがあります。機種名の隣から対応状況を確認し、結果を報告できます。
+
+**初代 DJI Mic Mini** が実機検証の基準です。以下の Bluetooth ペアリング手順は初代用です。他機種は各マニュアルに従ってください。
+
 **DJI Mic Mini 2 · Bluetooth 接続に試験対応**　送信機を 1 台だけ接続し、「試し押し」で調整してから空の書類でお試しください。機種名の判定方法を示した [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) さん、Mini 2 実機 1 台でボタン信号と音声の復号を確認した [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) さんに感謝します。音声入力全体、送信、取り消し、レシーバー接続は Mini 2 では未検証です。
+
+**DJI Mic Mini 2S、DJI Mic 2、DJI Mic 3、初代 DJI Mic** も実機で試せます。互換性のある Bluetooth シリアルポートまたはレシーバーのボタン入力を検出すると、初代 Mini の通信方式を試します。初代 Mic はレシーバーからお試しください。4 機種は実機検証待ちです。音声とボタンは個別に確認してください。
 
 フル版 Xcode での Homebrew ビルド問題を特定した [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) さんにも感謝します。
 
 ### コミュニティ開発計画 · WIP
 
-- [DJI マイクの対応機種を拡大](https://github.com/Misakago/dji-vibe-mic/issues/5) · **DJI Mic Mini 2S、DJI Mic 2、DJI Mic 3** への対応を計画しています。Mini 2 の検証を進め、初代 DJI Mic からボタン操作を取得できるかも調べます。
-- [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6) · まず Windows 11 で初代 Mic Mini のレシーバー経由のボタン入力を検証します。現在、このプロジェクトが配布しているのは macOS 版のみです。
+- [DJI マイクの対応機種を拡大](https://github.com/Misakago/dji-vibe-mic/issues/5) · 送信機を 1 台だけ接続して「試し押し」でお試しください。機種、ファームウェア、接続方法、ボタン・音声・再接続の結果を Issue や PR でお知らせください。録音や機器の識別情報は不要です。
+- **Windows 11** · 初代 Mic Mini の [USB レシーバー接続](https://github.com/Misakago/dji-vibe-mic/issues/6)と [Bluetooth 直接接続](https://github.com/Misakago/dji-vibe-mic/issues/7)の検証にご協力ください。[Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless) で実機検証の結果を公開してくださった fumimatsu さんに感謝します。本プロジェクトでは現在 macOS 版のみを配布しています。
 
-実機での検証や Windows 版の開発にご協力いただける方は、各 Issue に機種、ファームウェアのバージョン、確認できた動作をお寄せください。録音や機器の識別情報は不要です。
+レシーバー調査に感謝 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 
 <a id="install"></a>
 ## Homebrew でインストール
@@ -79,7 +91,7 @@ Homebrew で初めてインストールすると、自動で「デバイス」�
 
 **キー送信に必要な設定**　「デバイス → アクセシビリティ → 設定を開く…」を選び、dji-vibe-mic をオンにします。一覧になければ「+」から「アプリケーション」内のアプリを追加します。許可の状態は自動で更新されます。試し押しと設定ガイドはキーを送りません。音声入力だけを使う場合は接続前に「ショートカット → 音声入力のみ」をオンにして、手順 2 と 3 を省略します。
 
-**レシーバーを使う場合**　送信機と DJI レシーバーをペアリングし、**レシーバー**を USB ケーブルで Mac に接続します。「デバイス → 接続方法」で「レシーバー優先」を選ぶと、レシーバーが使えないときに Bluetooth に切り替わります。「レシーバーのみ」では切り替わりません。ボタン操作には入力監視、音声にはマイクの許可が必要です。レシーバーだけを使う場合、Bluetooth のペアリングと調整は不要です。
+**レシーバーを使う場合**　送信機と DJI レシーバーをペアリングし、**レシーバー**を USB ケーブルで Mac に接続します。「デバイス → 接続方法」で「レシーバー優先」を選ぶと、レシーバーが使えないときに Bluetooth に切り替わります。「レシーバーのみ」では切り替わりません。ボタン操作には入力監視、音声にはマイクの許可が必要です。レシーバーだけを使う場合、Bluetooth のペアリングと調整は不要です。 試験対応のレシーバーでは、接続のたびに「試し押し」で送信機の**実際のリンクボタン**を一度短く押すとショートカットが有効になります。モデルのクリックは練習専用です。
 
 1. 「デバイス」に「待ち受けを開始」が表示されたらクリックします。レシーバーはケースに入れたまま、送信機を 1 台だけ取り出し、LED はオンにしておきます。ペアリングボタンを約 2 秒間押し、macOS の Bluetooth 設定で DJI Mic Mini に接続して、アプリの Bluetooth アクセスを許可します。
 2. **Bluetooth でメニューを初めて使うときは調整が必要です。** アプリに戻ると「試し押し → 調整…」が自動で開きます。バックグラウンドではペアリングボタンを一度押して開きます。指示に従って 6 回選択します。毎回一度押して離し、目標の点灯時間の中ほどでもう一度押します。最後は一度だけ押し、バーが消えるのを待ちます。「この設定を使う」で保存するまで Bluetooth のショートカットは無効です。
@@ -104,7 +116,7 @@ Homebrew で初めてインストールすると、自動で「デバイス」�
 
 | 段階 | 仕組み | 確認すること |
 | --- | --- | --- |
-| 集音 | DJI Mic Mini → dji-vibe-mic → 専用の仮想入力 | ChatGPT の音声設定だけで「dji-vibe-mic (Virtual)」を選び、macOS のデフォルト入力はそのままにします。 |
+| 集音 | DJI Mic → dji-vibe-mic → 専用の仮想入力 | ChatGPT の音声設定だけで「dji-vibe-mic (Virtual)」を選び、macOS のデフォルト入力はそのままにします。 |
 | 音声入力 | 音声入力を開始・終了するときに ⌃⌥D を 1 回送信します。 | 両方のアプリで同じショートカットを設定します。 |
 | 編集 | デスクトップアプリがカーソル位置に文字を挿入します。取り消しは ⌘Z、送信は Return です。 | 先に Codex の入力欄を選びます。取り消す範囲や Return で送信するか改行するかはエディタによります。 |
 

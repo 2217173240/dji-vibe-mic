@@ -4,6 +4,13 @@
 
 以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 
+## 2.0.0 机型预览与协议试用
+
+- **本机界面。** 运行隔离的调试进程，加载六份独立网格和 60 张光照图。用 Metal 渲染转场、按压反馈和静止姿态，检查模型切换、减少动态效果、五种语言和深浅外观。文档中的已连接状态和电量来自示例数据。
+- **合成回放。** 把相同的一代 Mini 测试报告交给六个候选型号，检查完整按下与松开、试按不发键、模拟点击不验证接收器、损坏帧、换机取消、按键与音频分开判断。独立测试未知名称、共享 USB ID、同端口换设备、多接收器、厂商及型号不匹配时的保护。
+- **本机回归。** 调试构建 202 项、优化构建 194 项，另用 Address Sanitizer 和 Thread Sanitizer 分别复测 202 项。独立宿主覆盖驱动并发读写，隔离安装目录验证安装、回滚和卸载。可移植核心脚本在同一台 Mac 上通过 35 项（含 9 项重连回放）。这些测试未在 Windows 或 Linux 上运行。
+- **实机边界。** 以上不证明六款使用同一协议。一代 Mini 既有结果和 Mini 2 社区蓝牙证据见下文。初代 Mic、Mic 2、Mic 3、Mini 2S 的收音、按键和重连均待[分机型实测](Hardware.md)。Windows 的[接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)与[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)分别跟踪。社区的 [Windows 实测](https://github.com/fumimatsu/mic-mini-wireless/blob/2702fa024fe758b7697b76628f43e530c81fcdeb/WINDOWS-VERIFICATION-ja.md)来自独立项目。
+
 ## 1.0.10 胶囊过渡与接收器优先
 
 - 使用 SwiftUI 独立渲染默认蓝色、标准蓝牙节拍和 550 ms 补偿。深浅外观分别按 1×、2×、5× 从 0 到 3980 ms 每 20 ms 取一帧。正式控件与确认的预览原型共对比 1,200 帧，逐像素一致。这项检查不测量硬件按键延迟或显示器实际帧率。
@@ -39,7 +46,7 @@
 - **更新窗口**。在两块屏幕上用独立 AppKit 宿主展示新版、已是最新、检查失败三种结果，分别测量初次展示、移动和改变设置窗口高度后的中心差。18 次测量最大偏移为 0 点。测试使用本地版本数据，未安装更新。
 - **社区实测**。[bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 在一枚 Mini 2 上记录了唯一的 SPP 12、920 帧音频解码、543 个状态报告及两次分开的按下和松开。该测试未发出快捷键。对照两个仓库，使用的串口解析器与解码器一致。没有将一代的端到端结果套用到 Mini 2。
 - **本地回归**。验证一代和 Mini 2 名称、近似型号拒绝、相同后缀的电量隔离、USB 音源范围和原有串口安全检查。Mini 2 的端到端实机测试仍按[清单](Hardware.md)进行。
-- **暂不接入**。[taka-stack 的 Mini 2S USB 分支](https://github.com/taka-stack/dji-vibe-mic/commit/0f64f4555f4a911ce55db581192fe5f9ff629ea3)说明新增 USB ID 未经真机验证，无法仅凭 ID 判定消费控制事件安全。[JosssphZhou 的 Mic 3 项目](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3)使用独立的 libusb 接收器协议。[Terfno 的直接输入模式](https://github.com/Terfno/dji-vibe-mic-mini2/commit/f62236b900fa44c572319d9b98f0e03d18beb268)需单独选择 USB 输入。本项目保留统一虚拟麦克风。
+- **1.0.5 当时暂不接入**。[taka-stack 的 Mini 2S USB 分支](https://github.com/taka-stack/dji-vibe-mic/commit/0f64f4555f4a911ce55db581192fe5f9ff629ea3)说明新增 USB ID 未经真机验证，无法仅凭 ID 判定消费控制事件安全。[JosssphZhou 的 Mic 3 项目](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3)使用独立的 libusb 接收器协议。[Terfno 的直接输入模式](https://github.com/Terfno/dji-vibe-mic-mini2/commit/f62236b900fa44c572319d9b98f0e03d18beb268)需单独选择 USB 输入。本项目保留统一虚拟麦克风。
 - **构建**。[qzz0518 的 PR #4](https://github.com/Misakago/dji-vibe-mic/pull/4) 提供了完整 Xcode 27.3 的嵌套沙盒复现和验证。本机使用独立 CLT，验证了系统沙盒内的 Observation 宏编译，并用参数测试确认仅 Homebrew 下的完整 Xcode 主应用编译采用该处理。未在本机安装完整 Xcode。
 
 ## 1.0.4 发射器电量与更新提醒

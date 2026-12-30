@@ -6,7 +6,7 @@
 
 **버튼 하나. 세 가지 동작. 어떤 앱에서나.**
 
-DJI Mic Mini의 페어링 버튼으로 Codex나 다른 앱의 입력란에 여러 번 나누어 말하고, 실행을 취소하고, 전송하세요. 마이크가 소리를 담고 데스크톱의 전역 받아쓰기 기능이 글로 옮깁니다. 편집은 현재 앱에 맡기고 이 메뉴 막대 도구는 그 사이를 연결합니다.
+DJI Mic의 연결 버튼으로 어느 앱에서나 여러 번 나누어 받아쓰고, 전송하거나 실행을 취소하세요. 마이크가 소리를 담고 받아쓰기 앱이 음성 인식(ASR)을, 현재 앱이 편집을 담당합니다. Codex에서 음성으로 코딩하거나 전역 단축키를 지원하는 다른 받아쓰기 앱으로 글을 쓸 수 있습니다.
 
 **독립 오픈 소스 프로젝트입니다.** DJI, OpenAI, Apple과 제휴 관계가 없으며 세 회사의 공식 제품이나 인증 제품이 아닙니다.
 
@@ -37,16 +37,28 @@ DJI Mic Mini의 페어링 버튼으로 Codex나 다른 앱의 입력란에 여�
 
 [Mac 검증 결과](Docs/Verification.md) · [실기기 점검표](Docs/Hardware.md)
 
+### 2.0 · 내 DJI Mic 테스트하기
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="610" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+</p>
+
+‘연습’에서는 식별된 기기를 자동으로 표시합니다. 화살표나 모델 이름을 눌러 6종의 3D 미리 보기를 바꿔도 연결은 유지됩니다. 여러 송신기와 호환되는 수신기는 송신기 모델을 구분하지 못할 수 있습니다. 모델 옆 호환성 링크에서 진행 상황을 확인하고 결과를 공유하세요.
+
+**1세대 DJI Mic Mini**를 기준으로 실기기 테스트를 진행했습니다. 아래 Bluetooth 페어링 방법은 1세대용입니다. 다른 모델은 해당 설명서를 따르세요.
+
 **DJI Mic Mini 2 · Bluetooth 실험 지원**　송신기를 한 대만 연결하고 ‘연습’에서 보정한 후 빈 문서에서 시험하세요. 모델 이름 식별 방법을 제시한 [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 님과 Mini 2 한 대에서 버튼 신호와 오디오 디코딩을 확인한 [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 님께 감사드립니다. Mini 2의 전체 받아쓰기 과정, 전송, 실행 취소, 수신기 연결은 아직 실기기 검증이 필요합니다.
+
+**DJI Mic Mini 2S, DJI Mic 2, DJI Mic 3, 1세대 DJI Mic**도 실기기로 시험할 수 있습니다. 호환되는 Bluetooth 직렬 포트나 수신기 버튼 인터페이스가 감지되면 1세대 Mini 프로토콜을 시도합니다. 1세대 Mic은 수신기부터 시험하세요. 이 네 모델은 실기기 검증이 필요합니다. 오디오와 버튼은 따로 확인하세요.
 
 전체 Xcode를 사용할 때 발생하는 Homebrew 빌드 문제를 찾아주신 [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) 님께도 감사드립니다.
 
 ### 커뮤니티 개발 계획 · WIP
 
-- [DJI 마이크 지원 확대](https://github.com/Misakago/dji-vibe-mic/issues/5) · **DJI Mic Mini 2S, DJI Mic 2, DJI Mic 3** 지원을 계획하고 있습니다. Mini 2 검증을 확대하고 1세대 DJI Mic에서 버튼 입력을 받을 수 있는지도 확인합니다.
-- [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6) · 먼저 Windows 11에서 1세대 Mic Mini 수신기를 통해 버튼 입력을 확인합니다. 현재 이 프로젝트는 macOS 버전만 배포합니다.
+- [DJI 마이크 지원 확대](https://github.com/Misakago/dji-vibe-mic/issues/5) · 송신기 한 대만 연결하고 ‘연습’에서 테스트하세요. 모델, 펌웨어, 연결 방식, 버튼과 오디오 및 재연결 결과를 이슈나 PR로 알려 주세요. 녹음 파일이나 기기 식별 정보는 올리지 마세요.
+- **Windows 11** · 1세대 Mic Mini의 [USB 수신기 연결](https://github.com/Misakago/dji-vibe-mic/issues/6) 또는 [Bluetooth 직접 연결](https://github.com/Misakago/dji-vibe-mic/issues/7)을 테스트해 주세요. [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless)에서 실기 테스트 결과를 공유해 주신 fumimatsu 님께 감사드립니다. 현재 이 프로젝트는 macOS 버전만 배포합니다.
 
-실기기 테스트나 Windows 개발에 참여하려면 해당 이슈에 모델명, 펌웨어 버전, 테스트 결과를 남겨 주세요. 녹음 파일이나 기기 식별 정보는 올리지 마세요.
+수신기 연구에 도움을 주신 분들 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 
 <a id="install"></a>
 ## Homebrew로 설치
@@ -79,7 +91,7 @@ Homebrew로 처음 설치하면 ‘기기’ 화면이 자동으로 열립니다
 
 **단축키 전송에 필요한 권한**　‘기기 → 손쉬운 사용 → 설정 열기…’를 누르고 dji-vibe-mic을 켜세요. 목록에 없으면 ‘+’를 눌러 응용 프로그램 폴더에서 추가하세요. 상태는 자동으로 갱신됩니다. 연습과 설정 안내는 단축키를 보내지 않습니다. 받아쓰기만 쓰려면 연결 전에 ‘단축키 → 받아쓰기만 사용’을 켜고 2~3단계를 건너뛰세요.
 
-**수신기를 사용하시나요?** 송신기와 DJI 수신기를 페어링한 뒤 **수신기**를 USB 케이블로 Mac에 연결하세요. ‘기기 → 연결 방식’에서 ‘수신기 우선’을 선택하면 수신기를 사용할 수 없을 때 Bluetooth로 전환합니다. ‘수신기만’을 선택하면 전환하지 않습니다. 버튼에는 입력 모니터링 권한이, 수신기 오디오에는 마이크 권한이 필요합니다. 수신기만 사용한다면 Bluetooth 페어링과 보정을 건너뛰세요.
+**수신기를 사용하시나요?** 송신기와 DJI 수신기를 페어링한 뒤 **수신기**를 USB 케이블로 Mac에 연결하세요. ‘기기 → 연결 방식’에서 ‘수신기 우선’을 선택하면 수신기를 사용할 수 없을 때 Bluetooth로 전환합니다. ‘수신기만’을 선택하면 전환하지 않습니다. 버튼에는 입력 모니터링 권한이, 수신기 오디오에는 마이크 권한이 필요합니다. 수신기만 사용한다면 Bluetooth 페어링과 보정을 건너뛰세요. 시험 지원 수신기는 연결할 때마다 ‘연습’에서 송신기의 **실제 연결 버튼**을 한 번 짧게 누르면 단축키가 활성화됩니다. 화면의 모델을 클릭하면 버튼 입력만 모의 실행됩니다.
 
 1. ‘기기’에서 ‘버튼 감지 시작’이 보이면 클릭하세요. 수신기는 케이스 안에 두고 송신기 한 대만 꺼내 LED를 켜 둡니다. 페어링 버튼을 약 2초간 누르고 macOS Bluetooth 설정에서 DJI Mic Mini를 연결한 다음 앱의 Bluetooth 접근을 허용하세요.
 2. **Bluetooth 메뉴를 처음 사용할 때는 반드시 보정하세요.** 앱으로 돌아오면 ‘연습 → 보정…’이 자동으로 열립니다. 앱이 백그라운드에 있으면 페어링 버튼을 한 번 눌러 안내를 여세요. 안내에 따라 여섯 번 선택하세요. 매번 버튼을 눌렀다 완전히 놓고 목표 아이콘이 켜진 시간의 중간쯤에 다시 누르세요. 마지막에는 한 번만 누르고 막대가 사라질 때까지 기다리세요. ‘이 타이밍 사용’을 눌러 저장하기 전에는 Bluetooth 단축키가 비활성화됩니다.
@@ -104,7 +116,7 @@ Homebrew로 처음 설치하면 ‘기기’ 화면이 자동으로 열립니다
 
 | 단계 | 동작 원리 | 확인 사항 |
 | --- | --- | --- |
-| 수음 | DJI Mic Mini → dji-vibe-mic → 전용 가상 입력 | ChatGPT의 음성 설정에서만 ‘dji-vibe-mic (Virtual)’을 선택하세요. macOS의 기본 입력은 그대로 두세요. |
+| 수음 | DJI Mic → dji-vibe-mic → 전용 가상 입력 | ChatGPT의 음성 설정에서만 ‘dji-vibe-mic (Virtual)’을 선택하세요. macOS의 기본 입력은 그대로 두세요. |
 | 받아쓰기 | 받아쓰기를 시작하거나 멈출 때 ⌃⌥D를 한 번 보냅니다. | 두 앱의 단축키를 맞추세요. |
 | 편집 | 데스크톱 앱이 커서 위치에 텍스트를 삽입합니다. 실행 취소는 ⌘Z, 전송은 Return입니다. | 먼저 Codex 입력란에 커서를 두세요. 실행 취소 범위와 Return의 전송 또는 줄바꿈 동작은 편집기에 따라 달라집니다. |
 

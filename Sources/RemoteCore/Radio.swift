@@ -1,7 +1,7 @@
 import Foundation
 import MicAudio
 
-/// Incremental SPP demultiplexer for the Mic Mini family. The two framing
+/// Incremental SPP demultiplexer for Mini-compatible streams. The two framing
 /// layers are independent of the boundaries of RFCOMM callbacks.
 public struct Radio: Sendable {
     // Observed on Mini and Mini 2. An unreadable entry must still
@@ -91,12 +91,12 @@ public struct Radio: Sendable {
                 previous = number
                 lastControl = input[base + 11]
                 elapsed += Int(VM_FRAME_US) / 1000
-                if cursor >= priorBytes {
-                    audio(number, input[(base + 13)..<(base + 13 + Int(VM_BYTES))])
-                }
                 guard input[base + 6] == 0x55, input[base + 10] == 0x10 else {
                     invalidate(signal)
                     continue
+                }
+                if cursor >= priorBytes {
+                    audio(number, input[(base + 13)..<(base + 13 + Int(VM_BYTES))])
                 }
                 collect(input[base + 11], signal)
             }

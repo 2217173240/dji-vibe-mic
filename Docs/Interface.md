@@ -14,6 +14,8 @@
 | [隐私](https://developer.apple.com/design/human-interface-guidelines/privacy)与[提醒](https://developer.apple.com/design/human-interface-guidelines/alerts) | 按功能提供授权入口，首次打开不会批量请求权限。安装、修复或移除音频组件由系统请求管理员授权。仅在组件状态异常时显示修复或重启说明。 |
 | 听写设置 | 输入就绪后，「配置 Codex ↗」打开[设置首页](https://learn.chatgpt.com/docs/app/commands#deep-links)和一个可拖动的小窗口。按三步图解手动选择「语音」、麦克风和当前单击快捷键，可在同一窗口查看随应用打包的单击快捷键原图。即使无法打开客户端也能查看指引。配置不需要辅助功能权限，不读取或操作客户端控件。 |
 | 连接方式 | 「蓝牙优先」「接收器优先」允许在两条可用链路间切换，「仅蓝牙」「仅接收器」固定来源。这里的接收器是通过 USB 连接 Mac 的 DJI 接收器，发射器与它无线对频。菜单和诊断显示当前按键来源。 |
+| 型号与支持 | 「试按」只展示一个[三维模型](../Artwork/README.md)。连接信息明确时自动选择。箭头和机型菜单只更换本次预览，离开页面即恢复自动跟随。兼容状态链接到 Issue #5 的对应段落。共享接收器不猜发射器型号。只在跟随设备时显示重新校准。 |
+| 设备页页脚 | 左侧 GitHub 链接打开仓库，右侧保留「诊断」。两者都由用户主动打开。链接只携带固定地址和机型锚点。 |
 | 界面语言 | 简体中文、繁体中文、英语、日语、韩语可跟随 macOS 或手动切换。标签按各语言的固有宽度布局。保留原来的设置键和标签标识。旁白、更新状态和修复链接跟随界面语言，系统权限弹窗跟随 macOS。系统设备名固定为「dji-vibe-mic」，UID 沿用旧版。 |
 | [应用图标](https://developer.apple.com/design/human-interface-guidelines/app-icons)与名称 | Finder 显示 `dji-vibe-mic.app`。图标、短片和试按模型共用带金属铭牌的发射器模型。多分辨率 ICNS 在小尺寸时调整裁切，设置窗口和菜单不显示应用名或应用图标。 |
 | [动效](https://developer.apple.com/design/human-interface-guidelines/motion)与试按 | 打开试按，模型从正面转到能看见配对键的位置后停住。屏幕点按和设备按键共用同一路反馈，键帽下沉，动作卡片高亮。模拟听写时，原卡片提示「按一次结束」，其他动作变淡，短按后复原。开启「减少动态效果」后直接显示侧键并保留高亮。关闭或换页后销毁视图。 |

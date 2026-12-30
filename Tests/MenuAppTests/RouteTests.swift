@@ -119,9 +119,9 @@ private let ready = AudioRoutes.Snapshot(
     #expect(VM_DEVICE_UID == "local.dji-vibe-mic.input.v2")
     #expect(!Receiver.matches(VM_DEVICE_NAME))
     #expect(!Receiver.matches("DJI Mic Mini 2 - 123"))
-    #expect(!Receiver.matches("DJI Mic Mini 2 - A123BC"))
-    #expect(!Receiver.matches("DJIMicMini2"))
-    #expect(!Receiver.matches("DJI Mic Mini 2S"))
+    #expect(Receiver.matches("DJI Mic Mini 2 - A123BC"))
+    #expect(Receiver.matches("DJIMicMini2"))
+    #expect(Receiver.matches("DJI Mic Mini 2S"))
 }
 
 @Test func unknownOrStaleDriversFailClosedEvenIfCoreAudioHasTheUID() {

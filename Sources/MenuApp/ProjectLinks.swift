@@ -2,6 +2,7 @@ import Foundation
 
 nonisolated enum ProjectLinks {
     static let repository = "https://github.com/Misakago/dji-vibe-mic"
+    static var compatibility: URL { URL(string: repository + "/issues/5")! }
     static func guide(_ language: String?) -> URL {
         let page =
             switch language {

@@ -65,7 +65,7 @@ import RemoteCore
     }
 
     nonisolated static func parse(_ data: Data, matching name: String) -> Int? {
-        guard MiniName.matches(name), let xml = String(data: data, encoding: .utf8) else { return nil }
+        guard MicModel.bluetoothCandidate(name), let xml = String(data: data, encoding: .utf8) else { return nil }
         var result: Int?
         for part in xml.components(separatedBy: "</plist>") where !part.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let bytes = Data((part.trimmingCharacters(in: .whitespacesAndNewlines) + "</plist>").utf8)

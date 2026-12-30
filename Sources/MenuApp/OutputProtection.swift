@@ -100,11 +100,11 @@ struct OutputProtection {
 
     mutating func resume() { arrivals = PlaybackArrivals() }
 
-    static func isMini(_ device: AudioHardwareDevice) -> Bool {
+    static func isTransmitter(_ device: AudioHardwareDevice) -> Bool {
         guard let transport = try? device.transportType,
               [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE].contains(transport),
               let name = try? device.name else { return false }
-        return MiniName.matches(name)
+        return MicModel.bluetoothCandidate(name)
     }
 
     private func key(_ device: AudioHardwareDevice) -> Data? {
@@ -128,7 +128,7 @@ struct OutputProtection {
               let transport = try? device.transportType else { return false }
         if [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE,
             kAudioDeviceTransportTypeUSB].contains(transport) {
-            guard let name = try? device.name, !name.isEmpty, !MiniName.matches(name),
+            guard let name = try? device.name, !name.isEmpty, !MicModel.bluetoothCandidate(name),
                   !Receiver.matches(name) else { return false }
         }
         switch role {
@@ -175,7 +175,7 @@ struct OutputProtection {
             guard h.observe(choice, targetAvailable: previous != nil,
                             window: arrivals.window(source?.id, now: now), now: now) else { continue }
             guard let destination = previous, valid(destination, role), key(destination) == h.target,
-                  let check = current(role), check.id == source?.id, Self.isMini(check) else {
+                  let check = current(role), check.id == source?.id, Self.isTransmitter(check) else {
                 h.rejected()
                 continue
             }

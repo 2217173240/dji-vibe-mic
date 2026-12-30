@@ -29,16 +29,16 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
 
 @Test func discoveryKeepsMiniGenerationsDistinct() {
     for name in ["DJI Mic Mini", "DJIMicMini-123ABC", " DJI Mic Mini - 82C069 ", "DJI Mic Mini (123xyz)"] {
-        #expect(MiniName.model(name) == .mini)
+        #expect(MicModel.named(name) == .mini)
     }
     for name in ["DJI Mic Mini 2", "DJI Mic Mini2 (123456)", "DJIMicMini2-abcdef",
                  " DJI Mic Mini 2 - 123ABC ", "DJI MIC MINI2_001122"] {
-        #expect(MiniName.model(name) == .mini2)
+        #expect(MicModel.named(name) == .mini2)
     }
-    for name in ["DJI Mic 2", "DJI Mic 3", "DJI Mic Mini 20", "DJIMicMini2S-ABC123",
-                 "DJI Mic Mini 2 - ABC12", "DJI Mic Mini 2 Pro", "DJI Mic Mini 2S - 012345", "DJIMicMini-2S", "DJI Mic Mini (2)",
+    for name in ["DJI Mic 20", "DJI Mic 3 Pro", "DJI Mic Mini 20", "DJIMicMini2SX-ABC123",
+                 "DJI Mic Mini 2 - ABC12", "DJI Mic Mini 2 Pro", "DJI Mic Mini 2S - 0123456", "DJIMicMini-2S", "DJI Mic Mini (2)",
                  "DJI Mic Mini - 2 - 123ABC", "DJI Mic Mini-", "DJI Mic Mini_12345", "DJI Mic Mini-1234 5"] {
-        #expect(!MiniName.matches(name))
+        #expect(!MicModel.bluetoothCandidate(name))
     }
 }
 

@@ -94,7 +94,7 @@ struct SettingsView: View {
             }
         }
         .onChange(of: AppLanguage.shared.choice) { hub.refreshGuideLanguage() }
-        .frame(width: 480, height: hub.section == .practice ? 424 : nil, alignment: .top)
+        .frame(width: 480, height: hub.section == .practice ? (hub.calibration == nil ? 462 : 424) : nil, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: Layout.self) { [title = hub.section.title] proxy in
             Layout(title: title, size: proxy.size)
@@ -140,6 +140,8 @@ private struct Devices: View {
                 } else if !hub.bluetoothAccess {
                     Button("允许访问…") { hub.grantBluetooth() }
                         .accessibilityLabel("允许蓝牙访问")
+                } else if hub.radioState == .unsupported || hub.radioState == .noReports {
+                    Button("重试连接") { hub.reconnect() }
                 } else if hub.requiresCalibration {
                     Button("校准…") { hub.startGuidedCalibration() }
                         .disabled(hub.update.installing)
@@ -184,6 +186,8 @@ private struct Devices: View {
                                 Text("已暂停").foregroundStyle(.secondary)
                                 if hub.preference == .usb { Button("启动监听") { hub.paused = false } }
                             }
+                        } else if hub.requiresReceiverCheck {
+                            Button("请试按配对键") { hub.section = .practice }
                         } else if let issue = hub.usbConnectionIssue {
                             Text(issue).foregroundStyle(.secondary)
                         } else if !hub.usbAttached {
@@ -309,6 +313,13 @@ private struct Devices: View {
                     Text("更新音频组件需要管理员授权。系统可能要在下次重启后才能加载新版本。")
                 }
                 HStack {
+                    Link(destination: URL(string: ProjectLinks.repository)!) {
+                        HStack(spacing: 3) {
+                            Text(verbatim: "GitHub")
+                            Image(systemName: "arrow.up.right").imageScale(.small).accessibilityHidden(true)
+                        }
+                    }
+                    .buttonStyle(.link)
                     Spacer()
                     Button("诊断…") { diagnostics.toggle() }
                         .buttonStyle(.link)
@@ -487,23 +498,27 @@ private struct Practice: View {
     var body: some View {
         VStack(spacing: 12) {
             if hub.practicing {
-                PracticeMic(count: hub.taps) { hub.tap() }
+                ModelSwitcher(hub: hub)
             }
 
             PracticeCards(hub: hub, result: hub.result)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.taps)
                 .animation(reduced ? nil : .snappy(duration: 0.14), value: hub.resultIndex)
-            if hub.dictationOnly {
-                Text(hub.practiceListening ? "试按 · 听写中" : "试按 · 未听写")
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            if hub.stream != nil {
-                ProgressView(value: Double(hub.meter.level ?? 0))
-                    .frame(width: 130).tint(.green)
-                    .accessibilityLabel("虚拟麦克风电平")
+            if hub.dictationOnly || hub.stream != nil {
+                HStack(spacing: 12) {
+                    if hub.dictationOnly {
+                        Text(hub.practiceListening ? "试按 · 听写中" : "试按 · 未听写")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    if hub.stream != nil {
+                        ProgressView(value: Double(hub.meter.level ?? 0))
+                            .frame(width: 130).tint(.green)
+                            .accessibilityLabel("虚拟麦克风电平")
+                    }
+                }
             }
             HStack(spacing: 12) {
-                if hub.canCalibrate {
+                if hub.canCalibrate && hub.previewModel == nil {
                     Button(hub.calibratedDelay == nil ? "校准…" : "重新校准…") { hub.beginCalibration() }
                         .help("用蓝牙直连发射器后，校准配对键的响应时间。")
                 }

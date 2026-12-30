@@ -11,13 +11,18 @@ ln -s "$PWD/Sources" "$PWD/Tests" "$PWD/Vendor" "$PWD/Docs" "$stage/"
 # Compile the actual recognizer with a fail-fast stub. Only the deterministic
 # replays run here. Any attempt to query the frontmost app must fail the test.
 mkdir "$stage/Replay" "$stage/ReplayTests"
-ln -s "$PWD/Sources/MenuApp/Interaction.swift" "$stage/Replay/"
+ln -s "$PWD/Sources/MenuApp"/{BeatTimeline,Interaction}.swift "$stage/Replay/"
 ln -s "$PWD/Tests/MenuAppTests/ReconnectTests.swift" "$stage/ReplayTests/"
 cat > "$stage/Replay/Platform.swift" <<'SWIFT'
 import Foundation
 nonisolated func uptimeMS() -> Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
+enum DeliveryStatus { case window }
+// The replay cannot create a real dictation session or take a focus snapshot.
+enum DictationSession: Equatable {}
 struct Focus {
-    static func current(since: Int) -> Focus? { fatalError("Unexpected focus access during replay") }
+    static func current(since: Int?, blocked: (DeliveryStatus) -> Void) -> Focus? {
+        fatalError("Unexpected focus access during replay")
+    }
 }
 SWIFT
 
@@ -27,6 +32,7 @@ import PackageDescription
 
 let package = Package(
     name: "PortableCore",
+    platforms: [.macOS(.v13)],
     targets: [
         .target(
             name: "LC3", path: "Vendor/liblc3",

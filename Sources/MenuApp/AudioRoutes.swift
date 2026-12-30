@@ -9,9 +9,14 @@ nonisolated struct Receiver: Equatable, Sendable {
     let name: String
 
     static func matches(_ name: String) -> Bool {
-        let name = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        // Bluetooth discovery alone is not evidence of USB receiver support.
-        return name == "wireless mic rx" || MiniName.model(name) == .mini
+        MicModel.receiverCandidate(name)
+    }
+
+    /// A new USB product must independently identify as DJI on the audio side.
+    /// Original 4011 devices can have only a generic USB Audio manufacturer.
+    static func belongsToDJI(manufacturer: String, modelUID: String) -> Bool {
+        let words = (manufacturer + " " + modelUID).lowercased().split { !$0.isLetter && !$0.isNumber }
+        return words.contains("dji")
     }
 }
 
@@ -150,7 +155,7 @@ final class AudioRoutes {
         inputStreams != 0 // unknown remains conservative
     }
 
-    func update(observeChanges: Bool, protect: Bool, force: Bool = false) {
+    func update(observeChanges: Bool, protect: Bool, inventory: USB.Inventory, force: Bool = false) {
         // Fail closed on loss of the audio service. An old route must not
         // retain a decoder or a capture session after its device disappears.
         let devices = (try? system.devices) ?? []
@@ -158,15 +163,15 @@ final class AudioRoutes {
             (try? $0.transportType) == kAudioDeviceTransportTypeVirtual && (try? $0.uid) == VM_DEVICE_UID
         }
         let virtual = matches.count == 1 ? matches.first : nil
-        let receivers: [Receiver] = devices.compactMap { device in
-            guard (try? device.transportType) == kAudioDeviceTransportTypeUSB,
+        let receivers: [(Receiver, AudioHardwareDevice)] = devices.compactMap { device in
+            guard inventory.attached, (try? device.transportType) == kAudioDeviceTransportTypeUSB,
                 let name = try? device.name, Receiver.matches(name),
                 let uid = try? device.uid, !uid.isEmpty,
                 (try? device.inputStreamConfiguration.isEmpty) == false
             else { return nil }
-            return Receiver(uid: uid, name: name)
+            return (Receiver(uid: uid, name: name), device)
         }
-        let headset = devices.filter { OutputProtection.isMini($0) }
+        let headset = devices.filter { OutputProtection.isTransmitter($0) }
         var updated = Snapshot()
         if let virtual {
             updated.virtualID = virtual.id
@@ -181,7 +186,13 @@ final class AudioRoutes {
                 updated.driverVersion = version
             }
         }
-        if receivers.count == 1 { updated.receiver = receivers[0] }
+        if receivers.count == 1, let (receiver, device) = receivers.first,
+           inventory.acceptsAudio(named: receiver.name, manufacturer: {
+               Receiver.belongsToDJI(manufacturer: (try? device.manufacturer) ?? "",
+                                     modelUID: (try? device.modelUID) ?? "")
+           }) {
+            updated.receiver = receiver
+        }
         // Playback can suspend serial reports without using the input.
         // Observe both endpoints, but only an active input suppresses capture.
         for endpoint in headset where (try? endpoint.isRunningInAProcess) == true {

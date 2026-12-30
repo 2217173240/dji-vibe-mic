@@ -4,12 +4,12 @@ import RemoteCore
 @testable import MenuApp
 
 @Test func supportedBluetoothTransmitterNames() {
-    #expect(MiniName.matches("DJI Mic Mini - 82C069"))
-    #expect(MiniName.matches("DJIMicMini-123ABC"))
-    #expect(MiniName.matches("DJI Mic Mini"))
-    #expect(MiniName.matches("DJI Mic Mini 2 - 123456"))
-    #expect(!MiniName.matches("DJI Mic Mini 2S - 123456"))
-    #expect(!MiniName.matches("other DJI Mic Mini"))
+    #expect(MicModel.bluetoothCandidate("DJI Mic Mini - 82C069"))
+    #expect(MicModel.bluetoothCandidate("DJIMicMini-123ABC"))
+    #expect(MicModel.bluetoothCandidate("DJI Mic Mini"))
+    #expect(MicModel.bluetoothCandidate("DJI Mic Mini 2 - 123456"))
+    #expect(MicModel.bluetoothCandidate("DJI Mic Mini 2S - 123456"))
+    #expect(!MicModel.bluetoothCandidate("other DJI Mic Mini"))
 }
 
 @MainActor @Test func offlinePracticeRemainsIsolated() async throws {

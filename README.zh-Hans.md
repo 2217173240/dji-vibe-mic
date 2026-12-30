@@ -6,7 +6,7 @@
 
 **一个按钮。三个动作。任意软件。**
 
-用 DJI Mic Mini 的配对键，在 Codex 或当前输入框分段口述、撤销和发送。DJI 收音，桌面端的全局听写负责转写，编辑交给当前应用。这个菜单栏工具只做连接。
+用 DJI Mic 的配对键，在任意输入框分段听写、发送、撤销。麦克风收音，听写客户端负责语音识别（ASR），当前应用负责编辑。既可以在 Codex 里用语音编程，也可以搭配其他支持全局听写快捷键的客户端写作。
 
 **独立第三方开源项目**，与 DJI、OpenAI 或 Apple 无隶属、合作或背书关系。
 
@@ -37,16 +37,28 @@
 
 [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [硬件对照](Docs/HardwareFamily.md) · [回归与音频测试](Docs/Validation.md)
 
+### 2.0 · 试试手中的 DJI Mic
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="610" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+</p>
+
+「试按」会跟随可识别的设备。用左右箭头或机型菜单切换六款 3D 预览，不改变实际连接。共用接收器未必能识别发射器型号。点击机身下方的兼容状态，即可查看进展或反馈结果。
+
+**DJI Mic Mini 一代**是实测基准。下方蓝牙配对步骤以一代为例，其他机型请按对应手册操作。
+
 **DJI Mic Mini 2 · 蓝牙直连实验支持**　只连接一枚发射器，先在「试按」中校准，再用空白文稿测试。感谢 [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 提供型号识别思路，感谢 [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) 在一枚 Mini 2 真机上验证按键上报和音频解码。该型号的完整听写、发送、撤销及接收器链路仍待实机验证。
+
+**DJI Mic Mini 2S、DJI Mic 2、DJI Mic 3 和初代 DJI Mic** 已开放实机试用。识别到兼容蓝牙串口或接收器按键接口后，会尝试一代 Mini 的协议。初代 Mic 请从接收器开始。这四款仍待真机验证，能收音不代表能控制按键。
 
 感谢 [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) 定位使用完整版 Xcode 时的 Homebrew 编译问题。
 
 ### 社区共建计划 · WIP
 
-- [更多 DJI 麦克风](https://github.com/Misakago/dji-vibe-mic/issues/5) · 计划适配 **DJI Mic Mini 2S、DJI Mic 2 和 DJI Mic 3**，完善 Mini 2 支持，并调查初代 DJI Mic 能否上报按键。
-- [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6) · 计划先在 Windows 11 上验证一代 Mic Mini 通过接收器上报按键。目前本项目仅发布 macOS 版。
+- [更多 DJI 麦克风](https://github.com/Misakago/dji-vibe-mic/issues/5) · 请只连一枚发射器，在「试按」中测试。欢迎提 Issue 或 PR，注明型号、固件、连接方式，以及实体按键、收音、重连的结果。请勿附上录音或设备标识。
+- **Windows 11** · 欢迎用一代 Mic Mini 测试 [USB 接收器](https://github.com/Misakago/dji-vibe-mic/issues/6)或[蓝牙直连](https://github.com/Misakago/dji-vibe-mic/issues/7)。感谢 fumimatsu 在 [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless) 中分享蓝牙实测记录。本项目目前仅发布 macOS 版。
 
-手边有设备，或想参与 Windows 开发？欢迎在对应 Issue 留下型号、固件版本和实测现象。无需上传录音或设备标识。
+接收器研究致谢 [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 
 <a id="install"></a>
 ## 用 Homebrew 安装
@@ -79,7 +91,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 **正式发键必需**　点「设备 → 辅助功能 → 打开设置…」，在系统设置里开启 dji-vibe-mic。列表中没有时，点「+」从「应用程序」添加。授权后状态会自动更新。试按和配置指引不会发送快捷键。如果只需听写，连接前打开「快捷键 → 仅使用听写」，跳过第 2、3 步。
 
-**使用接收器？** 先让发射器与 DJI 接收器对频，再用 USB 数据线将**接收器**接入 Mac。打开「设备 → 连接方式」，选「接收器优先」可在接收器不可用时回退到蓝牙，选「仅接收器」则固定使用接收器。按键需要输入监控权限，接收器音频需要麦克风权限。仅用接收器可跳过蓝牙配对和校准。
+**使用接收器？** 先让发射器与 DJI 接收器对频，再用 USB 数据线将**接收器**接入 Mac。打开「设备 → 连接方式」，选「接收器优先」可在接收器不可用时回退到蓝牙，选「仅接收器」则固定使用接收器。按键需要输入监控权限，接收器音频需要麦克风权限。仅用接收器可跳过蓝牙配对和校准。 实验性接收器每次重新接入后，请先在「试按」里短按一次**实体配对键**以启用快捷键。点击模型只能模拟按键。
 
 1. 如果「设备」页显示「启动监听」，点一下即可。只取出一枚发射器，保持指示灯开启，接收器留在盒内。长按配对键约 2 秒，在 macOS 蓝牙设置里连接 DJI Mic Mini，再允许本应用访问蓝牙。
 2. **首次使用蓝牙胶囊菜单必须校准。** 回到应用会自动进入「试按 → 校准…」。若应用在后台，短按一次配对键打开引导。按提示选六次，每次先短按并完全松开，等目标高亮到中段再按一下。最后一轮只唤醒，等选择条自行消失。点「使用此节奏」保存。中途退出不会启用蓝牙快捷键。
@@ -104,7 +116,7 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 | 环节 | 工作原理 | 要确认的设置 |
 | --- | --- | --- |
-| 收音 | DJI Mic Mini → dji-vibe-mic → 独立虚拟输入 | 只在 ChatGPT 的「语音」里选择「dji-vibe-mic (Virtual)」，无需更改 macOS 默认输入。 |
+| 收音 | DJI Mic → dji-vibe-mic → 独立虚拟输入 | 只在 ChatGPT 的「语音」里选择「dji-vibe-mic (Virtual)」，无需更改 macOS 默认输入。 |
 | 听写 | 开始或结束听写时，应用发送一次 ⌃⌥D。 | 两边的单击快捷键必须一致。 |
 | 编辑 | 桌面端将转写结果写入当前输入框。撤销和发送分别触发 ⌘Z 和 Return | 先把光标放进 Codex。当前编辑器决定撤销范围，以及 Return 是发送还是换行。 |
 

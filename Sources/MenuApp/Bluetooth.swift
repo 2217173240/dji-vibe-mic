@@ -54,7 +54,7 @@ struct ReportRecovery {
 
 final class Bluetooth: NSObject, CBCentralManagerDelegate {
     enum State: Equatable {
-        case off, needsAccess, notPaired, waiting, connecting, recovering, busy, unsupported, retrying, live, ambiguous, poweredOff
+        case off, needsAccess, notPaired, waiting, connecting, recovering, busy, unsupported, noReports, retrying, live, ambiguous, poweredOff
     }
 
     struct Transmitter: Identifiable, Equatable {
@@ -80,6 +80,13 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     private var generation = 0
     private var failures = 0
     private var retryAt = 0
+    private var proven: String?
+    private var incompatible: (id: String, reason: State)?
+    var candidate: Transmitter? {
+        guard state != .off, state != .poweredOff, state != .needsAccess,
+              let selected = address ?? incompatible?.id else { return nil }
+        return devices.first { $0.id == selected && $0.connected }
+    }
     private var opened = 0
     private var lastReport = 0
     private var recovery = ReportRecovery()
@@ -102,10 +109,15 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     var watchingConnections: Bool { connections != nil }
 
     @objc nonisolated private func connected(_ token: IOBluetoothUserNotification, device: IOBluetoothDevice) {
-        guard let name = device.name, MiniName.matches(name) else { return }
+        guard let name = device.name, MicModel.bluetoothCandidate(name) else { return }
+        let id = device.addressString
         // Give the paired-device cache time to reflect a new baseband link.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self, self.connections != nil else { return }
+            if let id, self.incompatible?.id == id {
+                self.incompatible = nil
+                self.failures = 0
+            }
             self.changed()
         }
     }
@@ -125,6 +137,10 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     }
 
     func stop(_ reason: State = .off) {
+        if reason == .off || reason == .needsAccess || reason == .poweredOff || reason == .waiting || reason == .notPaired {
+            incompatible = nil
+            proven = nil
+        }
         if reason == .off || reason == .needsAccess {
             connections?.unregister()
             connections = nil
@@ -155,7 +171,20 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         stop()
     }
 
+    private func reject(_ reason: State) {
+        if let address { incompatible = (address, reason) }
+        stop(reason)
+    }
+
     private func deferRetry() {
+        // Bound attempts on new models that advertise SPP but never provide
+        // a single compatible report. A real reconnect or manual retry resets it.
+        if let address, proven != address, failures >= 2,
+           MicModel.named(name) != .mini, MicModel.named(name) != .mini2,
+           incompatible?.id != address {
+            reject(.noReports)
+            return
+        }
         failures += 1
         let backoff = [600, 1_200, 2_500, 5_000, 10_000]
         retryAt = uptimeMS() + backoff[min(failures - 1, backoff.count - 1)]
@@ -219,7 +248,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         }
         let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
         devices = paired.compactMap {
-            guard let name = $0.name, MiniName.matches(name), let id = $0.addressString else { return nil }
+            guard let name = $0.name, MicModel.bluetoothCandidate(name), let id = $0.addressString else { return nil }
             return Transmitter(id: id, name: name, connected: $0.isConnected())
         }.sorted { $0.name < $1.name }
         let eligible = devices.filter(\.connected)
@@ -238,6 +267,10 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
             stop(devices.isEmpty ? .notPaired : .waiting)
             return
         }
+        if let incompatible, target.id == incompatible.id {
+            state = incompatible.reason
+            return
+        }
         guard now >= retryAt else { state = .retrying; return }
         if address == target.id, channel != nil { return }
         if preferred.isEmpty { automatic = target.id }
@@ -246,17 +279,19 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         recovery.audio(playback, now: now)
         name = target.name
         address = target.id
-        // Both Mini generations require the same unambiguous Serial Port service.
+        // All candidates require the same unambiguous Serial Port service.
         // Do not probe alternative RFCOMM endpoints (especially 10 or 11).
         guard let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
-        else { stop(.unsupported); return }
+        else { reject(.unsupported); return }
         let records = device.services as? [IOBluetoothSDPServiceRecord] ?? []
         let ports = records.filter { $0.hasService(from: [uuid]) }.map { service -> UInt8? in
             var channel: BluetoothRFCOMMChannelID = 0
             return service.getRFCOMMChannelID(&channel) == kIOReturnSuccess ? channel : nil
         }
         let port: BluetoothRFCOMMChannelID
-        switch Radio.SerialService.select(ports, canRefresh: records.isEmpty || failures == 0) {
+        let reference = MicModel.named(name) == .mini || MicModel.named(name) == .mini2 || proven == target.id
+        let refreshEmpty = records.isEmpty && (reference || failures < 2)
+        switch Radio.SerialService.select(ports, canRefresh: refreshEmpty || failures == 0) {
         case .refresh:
             // The paired-device cache may initially contain only HFP.
             // Retry a partial cache once and back off on empty results.
@@ -264,7 +299,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
             deferRetry()
             return
         case .unsupported:
-            stop(.unsupported)
+            reject(.unsupported)
             return
         case .open(let channelID):
             port = channelID
@@ -277,6 +312,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
                 self.failures = 0
                 if uptimeMS() - time < 170 {
                     self.recovery.received()
+                    self.proven = self.address
                     self.lastReport = time
                     self.state = .live
                 }

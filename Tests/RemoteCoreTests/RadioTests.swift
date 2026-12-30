@@ -240,3 +240,17 @@ private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
     #expect(packets.buffered == 0)
     #expect(decoder.concealed == 4)
 }
+
+@Test func unknownFrameHeadersNeverReachTheAudioDecoderOrButtonParser() {
+    for offset in [6, 10] {
+        var packet = packets(report(true), group: 1)
+        for i in 0..<22 { packet[132 * i + 3 + offset] = 0 }
+        var radio = Radio()
+        radio.ingest(packet, audio: { _, _ in
+            Issue.record("A non-Mini frame reached the decoder")
+        }, signal: { _ in
+            Issue.record("A non-Mini frame triggered a press")
+        })
+        #expect(radio.validReports == 0)
+    }
+}

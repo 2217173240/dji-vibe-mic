@@ -46,3 +46,15 @@ private func accessory(_ name: String = tx, _ value: Any = 80, present: Bool = t
     monitor.observe(nil)
     #expect(monitor.percent == nil)
 }
+
+@Test func batteryDoesNotCrossModelBoundaries() throws {
+    let names = ["DJI-MIC2-ABC123", "DJI Mic 3-ABC123", "DJI Mic Mini 2S-ABC123", "DJI-MICX-AB12"]
+    var data = Data()
+    for (index, name) in names.enumerated() {
+        data.append(try accessory(name, 50 + index))
+    }
+    for (index, name) in names.enumerated() {
+        #expect(TransmitterBattery.parse(data, matching: name) == 50 + index)
+    }
+    #expect(TransmitterBattery.parse(data, matching: tx) == nil)
+}

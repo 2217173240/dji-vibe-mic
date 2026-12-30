@@ -1,6 +1,7 @@
 import Foundation
 import ImageIO
 import MetalKit
+import RemoteCore
 import Testing
 @testable import MenuApp
 
@@ -28,8 +29,9 @@ private let practiceFolder = URL(fileURLWithPath: #filePath)
     #expect(PracticePose.textures[down.first + 1] == "Down")
 }
 
-@Test func practiceMeshAndLightingMapsAreComplete() throws {
-    let data = try Data(contentsOf: practiceFolder.appendingPathComponent("Transmitter.mesh"))
+@Test(arguments: MicModel.allCases) func practiceMeshAndLightingMapsAreComplete(_ model: MicModel) throws {
+    let folder = model.assets(in: practiceFolder)
+    let data = try Data(contentsOf: folder.appendingPathComponent("Transmitter.mesh"))
     try #require(!data.isEmpty && data.count <= 512 * 1024 && data.count.isMultiple(of: 24))
     let groups = data.withUnsafeBytes { raw -> Set<Int16> in
         var parts = Set<Int16>()
@@ -44,7 +46,7 @@ private let practiceFolder = URL(fileURLWithPath: #filePath)
     }
     #expect(groups == [0, 1])
     for name in PracticePose.textures {
-        let url = practiceFolder.appendingPathComponent(name + ".png")
+        let url = folder.appendingPathComponent(name + ".png")
         let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(image.width == (name.hasPrefix("Turn") ? 480 : 800))
@@ -52,11 +54,21 @@ private let practiceFolder = URL(fileURLWithPath: #filePath)
     }
 }
 
-@Test @MainActor func practiceCompilesTheMetalProgramAndDoesNotPoll() throws {
+@Test(arguments: MicModel.allCases) @MainActor func practiceCompilesTheMetalProgramAndDoesNotPoll(_ model: MicModel) throws {
     // The tests above still check the mesh, maps and camera without Metal.
     guard MTLCreateSystemDefaultDevice() != nil else { return }
-    let view = try MicView(resources: practiceFolder)
+    let view = try MicView(resources: practiceFolder, model: model)
     #expect(view.isPaused && view.enableSetNeedsDisplay)
     view.pose = PracticePose(turn: 1, pressure: 1)
     #expect(view.isPaused && view.enableSetNeedsDisplay)
+}
+
+@Test func buttonMotionUsesTheCorrectSideAndRespectsReduceMotion() {
+    for model in MicModel.allCases {
+        let rig = model.lensAndTravel
+        #expect(rig.x * rig.y < 0)
+        #expect((rig.x < 0) == (model == .mini))
+    }
+    let still = PracticePose(turn: 1, pressure: 1, reduced: true)
+    #expect(still.camera.w == 0 && still.blend == 0 && still.pulse == 1)
 }

@@ -4,7 +4,13 @@
 
 ## 型号边界
 
-Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校验。参考 [John15263 的命名记录](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 和 [bruiselea 的实测](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md)。USB 设备筛选独立保留原范围，蓝牙名称匹配不能授权采集新的 USB 音源。未引入伪装虚拟设备类型、指定应用发键或自动发送逻辑。
+Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校验。参考 [John15263 的命名记录](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) 和 [bruiselea 的实测](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md)。蓝牙名称匹配不能授权采集 USB 音源。未引入伪装虚拟设备类型、指定应用发键或自动发送逻辑。
+
+2.0 将原版 Mini 的处理路径开放给其余候选设备。[名称表](../Sources/RemoteCore/MicModel.swift)区分 Mini、Mini 2、Mini 2S、初代 Mic、Mic 2 和 Mic 3。设备名只决定是否尝试连接及默认预览。不能根据名字或预览得出协议兼容结论。手动浏览模型不会切换输入、修改配对或写入偏好。
+
+- [Mic 2 手册](https://dl.djicdn.com/downloads/DJI_Mic_2/UM0131/DJI_Mic_2__User_Manual_V1.0_EN.pdf#page=22)给出了 `DJI-MIC2-XXXXXX` 的示例。[Mic 3](https://dl.djicdn.com/downloads/DJI%20Mic%203/20250828/UM/DJI_Mic_3_User_Manual_EN.pdf#page=20) 和 [Mini 2](https://dl.djicdn.com/downloads/MIC_MINI_2/20260428/micmini2_UM_de.pdf#page=16) 的示意图都使用 `DJI-MICX-XXXX`。遇到这种通用名时可以尝试同一串口，型号保持未知。
+- 新型号首次连接若一直收不到有效报告，限制连续尝试次数。设备页区分找不到兼容通道和没有有效上报。重新连接设备或点「重试连接」可再试。曾收到有效报告的连接沿用原来的断线恢复策略。
+- 可在[兼容性跟踪页](https://github.com/Misakago/dji-vibe-mic/issues/5)逐项反馈。文档或合成回放无法证明其他型号使用相同的固件协议。
 
 ## 参考与取舍
 
@@ -21,7 +27,7 @@ Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校�
 
 ## 蓝牙直连
 
-1. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在蓝牙授权后查找已配对且已连接的 Mini 或 Mini 2（实验），通过 IOBluetooth 打开标准 SPP（UUID 0x1101，RFCOMM 12）。缓存为空时异步查询 SDP 并按原退避时间重试。初次缓存有其他服务却没有串口时也允许刷新一次。只有唯一的 SPP 记录、端口读取成功且为 12 才允许打开。**不探测私有通道 10、11**，参考项目报告过固件卡死。
+1. [Bluetooth.swift](../Sources/MenuApp/Bluetooth.swift) 在蓝牙授权后查找已配对、已连接且名称符合规则的 DJI Mic，通过 IOBluetooth 打开标准 SPP（UUID 0x1101，RFCOMM 12）。缓存为空时异步查询 SDP 并按原退避时间重试。初次缓存有其他服务却没有串口时也允许刷新一次。只有唯一的 SPP 记录、端口读取成功且为 12 才允许打开。**不探测私有通道 10、11**，参考项目报告过固件卡死。
 2. [Radio.swift](../Sources/RemoteCore/Radio.swift) 增量接收字节。外层以 `AA` 开始，跟着两字节大端长度，合法高 6 位为 0 到 8 个 125 字节帧，低 10 位为额外控制区长度，最后是 `A5`。只在完整包到齐后处理。尾部残片跨回调保留。
 3. 每帧从 0 开始计数。偏移 12 为循环序号，13 到 123 为 111 字节 LC3plus。偏移 6 和 10 应为 `55`、`10`，取偏移 11 组装状态。22 字节状态以 `55` 起始，长度低 7 位为 22，偏移 7、8 为 `01 77`。偏移 9 存储对 10 到 21 字节计算的 CRC-8（初值 0x77，反射多项式 0x8C）。偏移 12 仅接受 0 或 1。跳号、校验错误、丢失帧头均可中断当前手势。
 4. [StreamWorker.swift](../Sources/MenuApp/StreamWorker.swift) 始终处理已连接通道内的按键报告。待机时不创建解码器。客户端开始读取时，如果当前包已有一部分在缓冲区，只继续读取它的按键数据，下一整包才进入解码。一个 5 ms 的 LC3plus 帧解成 240 个浮点采样，一次跳号最多补入 4 个丢失帧。解码器自行处理损坏帧时还可能触发隐藏。满 16 帧立即提交，回调结束时一并提交剩余至少 4 帧的部分。
@@ -29,12 +35,16 @@ Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校�
 
 ## USB 接收器
 
-[USB.swift](../Sources/MenuApp/USB.swift) 在唯一接收器的 USB 位置标识可用时，只申请独占同一位置、`2CA3:4011`、USB 传输、消费控制页 `0x0C`、主用量 `0x01` 的 HID 集合。把用量 `0xE9` 与 `0xEA` 的并集当作一个键，只有集合从空变为非空或反向变化时才产生边沿。缺少时间戳的边沿取消当前手势。一次只接受同一接收器的事件。两个发射器若都配到同一接收器，不能从 HID 事件区分操作者。
+[USB.swift](../Sources/MenuApp/USB.swift) 只枚举 DJI 的 USB 设备（`2CA3`）。`4011` 是原有接收器标识，`4015`、`4115` 也进入实验路径，其他产品须匹配明确的接收器名称。参考 [taka-stack 的实机工作](https://github.com/Misakago/dji-vibe-mic/pull/1)、[Mic Control 的共用 ID 记录](https://miccontrol.app/blog/dji-receivers-same-usb-id/)与 [DJI 的电脑接入说明](https://support.dji.com/help/content?customId=01700009945&lang=en&paperDocType=ARTICLE&re=US&spaceId=17)。同一 USB 产品可能允许不同的发射器。名称含机型时只按接收器预览，通用名或共享 ID 均不推断 TX。
+
+一个接收器且端口可定位时，按厂商、实际产品号、USB 位置、传输类型、消费控制页 `0x0C` 与主用量 `0x01` 限定独占的 HID 集合。确认输入元素后才接纳按键。`0xE9` 与 `0xEA` 的并集表示同一按键，只有集合从空变为非空或反向变化时才产生边沿。非二值、缺失时间戳、设备替换或重复按压等异常将取消当前手势。不监听系统全局音量事件，不向接收器写入控制命令。若多个发射器配到同一接收器，HID 可能无法区分操作者，请只开一枚。
+
+实验性接收器第一次使用时，必须在「试按」中完成一次短按和松开。只允许当前接收器的实体事件通过检查，模拟点击、长按、仅有音频都无效。验证只留在内存中。拔插后即使 USB 位置相同，新的系统设备实例也必须重新验证。此检查只能证明收到了符合条件的事件，无法证明哪个物理按键造成了该事件。
 
 [ReceiverAudio.swift](../Sources/MenuApp/ReceiverAudio.swift) 只在以下条件同时满足时启动采集。
 
 - 独立输入正在被读取，监听开启，当前路由允许 USB。
-- 检测到目标 VID/PID，Core Audio 只列出一个符合名称和传输类型要求的输入，且用户明确允许了麦克风访问。
+- 检测到唯一的 DJI 接收器候选，Core Audio 只列出一个符合名称和传输类型要求的输入，且用户明确允许了麦克风访问。若两个接口均给出具体型号，二者须一致。新增实验路径还要求音频端的厂商或型号 UID 能独立识别 DJI。
 - [AVCaptureDevice](https://developer.apple.com/documentation/avfoundation/avcapturedevice/init%28uniqueid%3A%29) 可以用该 UID 解析到已连接的音频设备，设备仍匹配 USB 传输类型及接收器名称。
 
 这条路径没有默认设备兜底。[会话输出](https://developer.apple.com/documentation/avfoundation/avcaptureaudiodataoutput/audiosettings)只在本地转换成 48 kHz、单声道、小端 Float32。校验每包一帧、格式、样本数与字节数，整块复制成功后才按最多 3840 个采样拆包。请求结束时撤销委托并停止会话。使用接收器原生输入的客户端可独立于这条转接路径工作。

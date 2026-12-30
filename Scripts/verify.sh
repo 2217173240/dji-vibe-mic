@@ -75,8 +75,10 @@ for locale in en zh-Hans zh-Hant ja ko; do
         cmp "Resources/$locale.lproj/$table.strings" "$resources/$locale.lproj/$table.strings"
     done
 done
-for asset in Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png}; do
-    cmp "$asset" "$resources/Practice/${asset##*/}"
+for model in . Mini2 Mini2S Mic Mic2 Mic3; do
+    for name in Transmitter.mesh Rest.png Down.png Turn{0,8,12,15,18,21,24,27}.png; do
+        cmp "Resources/Practice/$model/$name" "$resources/Practice/$model/$name"
+    done
 done
 cmp "$resources/liblc3-LICENSE.txt" Vendor/liblc3/LICENSE
 test ! -e "$resources/DictationInput.pkg"

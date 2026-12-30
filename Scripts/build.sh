@@ -86,8 +86,11 @@ for locale in en zh-Hans zh-Hant ja ko; do
 done
 mkdir "$bundle/Contents/Resources/Codex"
 cp Docs/Screenshots/Codex/SingleTap.png "$bundle/Contents/Resources/Codex/"
-mkdir "$bundle/Contents/Resources/Practice"
-cp Resources/Practice/{Transmitter.mesh,Rest.png,Down.png,Turn*.png} "$bundle/Contents/Resources/Practice/"
+for model in . Mini2 Mini2S Mic Mic2 Mic3; do
+    dest="$bundle/Contents/Resources/Practice/$model"
+    mkdir -p "$dest"
+    cp "Resources/Practice/$model"/{Transmitter.mesh,Rest.png,Down.png,Turn*.png} "$dest/"
+done
 
 cp Vendor/liblc3/LICENSE "$bundle/Contents/Resources/liblc3-LICENSE.txt"
 cp Vendor/liblc3/UPSTREAM.txt "$bundle/Contents/Resources/liblc3.txt"

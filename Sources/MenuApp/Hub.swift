@@ -42,7 +42,9 @@ final class Hub {
     private var guide: CodexSetup?
     var showingGuide: Bool { guide != nil }
     var requiresCalibration: Bool { !dictationOnly && link == .bluetooth && calibratedDelay == nil }
-    var controlsEnabled: Bool { link != nil && !paused && !suspended && !requiresCalibration }
+    var controlsEnabled: Bool { link != nil && !paused && !suspended && !requiresCalibration && !requiresReceiverCheck }
+    var requiresReceiverCheck: Bool { link == .usb && usbInventory.experimental && checkedReceiver != usbInventory }
+    private var checkedReceiver: USB.Inventory?
     let update: SoftwareUpdate
     private(set) var reconnects = 0
     private(set) var audioFailures = 0
@@ -137,6 +139,29 @@ final class Hub {
     private(set) var radioState: Bluetooth.State = .off
     private(set) var transmitters: [Bluetooth.Transmitter] = []
     private(set) var deviceName = "DJI Mic Mini"
+    private(set) var radioModel: MicModel?
+    private(set) var previewModel: MicModel?
+    private(set) var physicalPracticePress: Link?
+
+    var detectedModel: MicModel? {
+        if paused || suspended { return nil }
+        if link == .bluetooth { return MicModel.named(deviceName) }
+        if link == nil, preference != .usb, let radioModel { return radioModel }
+        guard preference != .bluetooth, usbAttached else { return nil }
+        return usbInventory.model ?? audio.receiver.flatMap { MicModel.receiverHint($0.name) }
+    }
+
+    var practiceModel: MicModel { previewModel ?? detectedModel ?? .mini }
+
+    func preview(_ value: MicModel?) {
+        guard practicing, calibration == nil, previewModel != value else { return }
+        input.reset(pace)
+        result = nil
+        practiceListening = false
+        physicalPracticePress = nil
+        previewModel = value
+    }
+
     private(set) var usbState: USB.State = .off
     private(set) var usbInventory: USB.Inventory = .missing
     var usbAttached: Bool { usbInventory.attached }
@@ -206,6 +231,8 @@ final class Hub {
     func beginCalibration() {
         guard canCalibrate, profile != nil, !lifecycleActive || profileDevice == bluetooth.liveTransmitter else { return }
         cancelCalibration()
+        previewModel = nil
+        physicalPracticePress = nil
         input.reset(pace, changedDevice: true)
         practiceListening = false
         result = nil
@@ -240,6 +267,8 @@ final class Hub {
         didSet {
             cancelCalibration()
             practiceListening = false
+            previewModel = nil
+            physicalPracticePress = nil
             input.practicing = practicing
             result = nil
             updateMeter()
@@ -429,6 +458,7 @@ final class Hub {
         case .retrying: return localized("重连中…")
         case .busy: return localized("音频占用中")
         case .unsupported: return localized("不支持此通道")
+        case .noReports: return localized("未收到按键数据")
         case .live: return link == .usb ? localized("已连接 · 备用") : localized("已连接")
         default: return localized("未连接")
         }
@@ -461,11 +491,12 @@ final class Hub {
     var status: String {
         if paused { return localized("已暂停") }
         if requiresCalibration { return localized("需要校准") }
+        if requiresReceiverCheck { return localized("请试按配对键") }
         if let link { return link == .usb ? localized("接收器已连接") : localized("蓝牙已连接") }
         if preference != .bluetooth {
             switch usbInventory {
             case .multiple: return localized("多个接收器")
-            case .single(location: nil): return localized("请检查接收器")
+            case .single(nil, _, _, _): return localized("请检查接收器")
             default: break
             }
         }
@@ -511,7 +542,9 @@ final class Hub {
     var usbConnectionIssue: String? {
         switch usbInventory {
         case .multiple: localized("请只接入一个 USB 接收器。")
-        case .single(location: nil): localized("请检查接收器与 USB 数据线。")
+        case .single(nil, _, _, _): localized("请检查接收器与 USB 数据线。")
+        case .single where requiresReceiverCheck: localized("请在「试按」中短按一次发射器的配对键，以确认接收器按键。")
+        case .single where usbState == .waiting && !paused: localized("未检测到兼容的接收器按键接口。")
         default: nil
         }
     }
@@ -529,6 +562,7 @@ final class Hub {
     var hint: String? {
         if paused { return nil }
         if let audioError { return localized("音频传输暂时中断（\(String(audioError))），将自动重试。") }
+        if requiresReceiverCheck { return usbConnectionIssue }
         if link == .usb, audio.receiver == nil { return localized("请检查接收器与 USB 数据线。") }
         if requiresCalibration { return localized("完成蓝牙校准后，才能用配对键发送快捷键。") }
         if link == .bluetooth && audio.hfpRunning {
@@ -540,13 +574,14 @@ final class Hub {
         if usbState == .busy { return localized("接收器按键暂时不可用，稍后自动重试。") }
         if preference == .usb { return localized("用数据线将接收器接入这台 Mac。") }
         if audio.hfpRunning { return localized("其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
-        if !bluetoothAccess { return localized("允许蓝牙访问，以连接 DJI Mic Mini。") }
+        if !bluetoothAccess { return localized("允许蓝牙访问，以连接 DJI Mic 发射器。") }
         switch radioState {
         case .ambiguous: return localized("选择一枚发射器，或只保留一枚连接后重新启动监听。")
         case .poweredOff: return localized("打开系统蓝牙后会自动重连。")
         case .connecting, .recovering: return localized("正在确认发射器的配对键数据。")
         case .retrying: return localized("请保持发射器开机，稍后会自动重连。")
-        case .unsupported: return localized("未找到兼容的 DJI Mic Mini 或 Mini 2 标准串口。")
+        case .unsupported: return localized("未找到兼容的 DJI Mic 标准串口。")
+        case .noReports: return localized("未收到兼容的按键数据，请重试或在「试按」中反馈。")
         default: return localized("长按配对键约 2 秒，在系统蓝牙设置中连接发射器。")
         }
     }
@@ -608,6 +643,12 @@ final class Hub {
         input.onBeat = { [weak self] beat in
             guard let self else { return }
             self.displayBeat(self.canPresentSelector ? beat : nil)
+        }
+        input.onPhysicalPracticePress = { [weak self] source in
+            guard let self, self.practicing, self.link == source else { return }
+            if self.detectedModel != nil { self.previewModel = nil }
+            self.physicalPracticePress = source
+            if source == .usb { self.checkedReceiver = self.usbInventory }
         }
         input.onProgress = { [weak self] count in
             guard let self, self.taps != count else { return }
@@ -842,11 +883,19 @@ final class Hub {
         guard lifecycleActive, !suspended, !refreshing else { return }
         refreshing = true
         lastInventory = uptimeMS()
-        routes.update(observeChanges: monitoring, protect: protectPlayback && preference != .usb && !paused, force: force)
+        let inventory = USB.inventory
+        routes.update(observeChanges: monitoring, protect: protectPlayback && preference != .usb && !paused,
+                      inventory: inventory, force: force)
         bluetoothAccess = Bluetooth.allowed
         usbAccess = USB.allowed
-        let inventory = USB.inventory
-        if inventory != usbInventory, link == .usb { input.reset(pace, changedDevice: true) }
+        if inventory != usbInventory {
+            checkedReceiver = nil
+            if link == .usb {
+                input.reset(pace, changedDevice: true)
+                clearPractice()
+                resetStream()
+            }
+        }
         usbInventory = inventory
         microphoneAllowed = ReceiverAudio.allowed
         loginEnabled = SMAppService.mainApp.status == .enabled
@@ -879,6 +928,7 @@ final class Hub {
         usbState = usb.state
         transmitters = bluetooth.devices
         deviceName = bluetooth.name
+        radioModel = bluetooth.candidate.flatMap { MicModel.named($0.name) }
         if audio != routes.state {
             if !routes.state.virtualRunning || !routes.state.runningKnown { input.captureEnded() }
             if audio.virtualID != routes.state.virtualID || audio.receiver != routes.state.receiver
@@ -898,12 +948,20 @@ final class Hub {
         refreshCodex()
     }
 
+    private func clearPractice() {
+        previewModel = nil
+        physicalPracticePress = nil
+        result = nil
+        practiceListening = false
+    }
+
     @discardableResult
     func setControlLink(_ next: Link?, transmitter: String?) -> Bool {
         let device = next == .bluetooth ? transmitter : nil
         guard link != next || profileDevice != device else { return false }
         input.reset(pace, changedDevice: true)
         dictation.leaveTest()
+        clearPractice()
         link = next
         profileDevice = device
         loadCalibration()
@@ -1097,15 +1155,24 @@ final class Hub {
     #if DEBUG
         // The isolated screenshot process has no Bluetooth or keystroke
         // permissions. Show a connected example without reading a real device.
-        func previewConnectedDevice() {
+        func previewConnectedDevice(name: String = "DJI Mic Mini") {
             previewDevice()
             bluetoothAccess = true
             radioState = .live
-            deviceName = "DJI Mic Mini"
+            deviceName = name
             setControlLink(.bluetooth, transmitter: "preview")
             calibratedDelay = BeatTiming.defaultDelay
             shortcutAccess = .allowed
             battery.previewCharge()
+        }
+
+        func previewReceiver(_ inventory: USB.Inventory, audioName: String = "Wireless Mic Rx") {
+            previewDevice()
+            if usbInventory != inventory { checkedReceiver = nil }
+            usbInventory = inventory
+            usbState = inventory.attached ? .live : .waiting
+            audio.receiver = Receiver(uid: "preview", name: audioName)
+            setControlLink(inventory.attached ? .usb : nil, transmitter: nil)
         }
 
         // Documentation only. No device connection, saved profile or shortcuts.

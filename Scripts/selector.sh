@@ -9,7 +9,7 @@ trap 'rm -rf "$stage"' EXIT
 flags=(-parse-as-library -swift-version 6 -I Sources/MicAudio/include -whole-module-optimization)
 xcrun swiftc "${flags[@]}" -module-name RemoteCore -emit-module -emit-module-path "$stage/RemoteCore.swiftmodule" \
     -emit-object Sources/RemoteCore/{Gestures,Radio}.swift -o "$stage/RemoteCore.o"
-xcrun swiftc "${flags[@]}" -default-isolation MainActor -I "$stage" Sources/MenuApp/Beat.swift \
+xcrun swiftc "${flags[@]}" -default-isolation MainActor -I "$stage" Sources/MenuApp/{BeatTimeline,Beat}.swift \
     Artwork/Selector.swift "$stage/RemoteCore.o" -o "$stage/Selector"
 for lang in en zh zh-Hant ja ko; do
     dest=Docs/Screenshots

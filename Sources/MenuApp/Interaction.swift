@@ -56,6 +56,7 @@ final class Interaction {
         didSet { if beat != oldValue { onBeat(beat) } }
     }
     var onProgress: (Int) -> Void = { _ in }
+    var onPhysicalPracticePress: (Link) -> Void = { _ in }
     var onResult: (TapAction, Focus?) -> Void = { _, _ in }
 
     init(now: @escaping @MainActor () -> Int = uptimeMS) { self.now = now }
@@ -221,9 +222,13 @@ final class Interaction {
                 return
             }
         }
+        let wasDown = radio.clicks.isDown
         if let result = radio.consume(event, directDictation: direct != nil) {
             finish(result)
         } else {
+            if practicing, wasDown, !radio.clicks.isDown, radio.clicks.start != nil {
+                onPhysicalPracticePress(.bluetooth)
+            }
             progress(radio.clicks, first: first, arrived: arrived)
         }
         if radio.clicks.deadline == nil { radioStart = nil }
@@ -267,7 +272,11 @@ final class Interaction {
             return
         }
         if first { direct = pressed && !timed.isBlocked(at: time) ? directDictation() : nil }
+        let wasDown = timed.isDown
         timed.update(pressed: pressed, at: time, directDictation: direct != nil)
+        if practicing, lastSource == .usb, wasDown, !pressed, timed.start != nil {
+            onPhysicalPracticePress(.usb)
+        }
         progress(timed, first: first, arrived: time)
         guard let deadline = timed.deadline else { return }
         pending = Task { [weak self, now] in

@@ -6,7 +6,7 @@
 
 **One button. Three actions. Any app.**
 
-Use the pairing button on a DJI Mic Mini to dictate in short passages, undo an edit and send from Codex or another text field. The mic captures your voice, your desktop dictation client transcribes it, and the active app handles editing. This menu bar utility connects them.
+Use the pairing button on a DJI Mic to dictate in short passages, send or undo across apps. The mic captures your voice, your dictation client handles speech recognition (ASR), and the active app edits the text. Use it for voice coding in Codex or everyday writing with a compatible global dictation shortcut.
 
 **Independent open-source project.** No affiliation with or endorsement by DJI, OpenAI or Apple.
 
@@ -37,16 +37,28 @@ The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts �
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
+### 2.0 · Try your DJI Mic
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Models-dark.png"><img src="Docs/Screenshots/en/Models.png" width="610" alt="DJI Mic Mini · Mini 2 · Mini 2S · Mic · Mic 2 · Mic 3"></picture>
+</p>
+
+Practice follows the connected model when identifiable. Use the arrows or the model name to preview all six in 3D. Browsing never changes the connection. A shared receiver may reveal only its own model. Choose the compatibility link below the model to see or report results.
+
+**DJI Mic Mini** is the reference model. The following Bluetooth pairing steps describe the first generation. For other transmitters, follow the pairing instructions for your model.
+
 **DJI Mic Mini 2 · experimental Bluetooth support** · Connect one transmitter, calibrate in **Practice**, then try a blank document. Thanks to [John15263](https://github.com/John15263/dji-vibe-mic/commit/eefa84fb1ba849228d4b52cfe9f49ecfa65455fb) for identifying model names and [bruiselea](https://github.com/bruiselea/dji-vibe-mic-mini2/blob/a76c1f260e905130b96c496f134266059bac19c8/Docs/Mini2.ja.md) for testing button reports and audio decoding on one Mini 2. End-to-end dictation, Send, Undo and receiver support on this model still need hardware testing.
+
+**DJI Mic Mini 2S, DJI Mic 2, DJI Mic 3 and the original DJI Mic** can try the Mini protocol when the device exposes a compatible Bluetooth serial port or receiver button interface. Start with the receiver for the original Mic. These models still need hardware verification. Audio alone does not establish button support.
 
 Thanks to [qzz0518](https://github.com/Misakago/dji-vibe-mic/pull/4) for diagnosing the Homebrew build issue with full Xcode.
 
 ### Community roadmap · WIP
 
-- [More DJI microphones](https://github.com/Misakago/dji-vibe-mic/issues/5) · We plan to test **DJI Mic Mini 2S, DJI Mic 2 and DJI Mic 3**, expand Mini 2 coverage and investigate whether the original DJI Mic can report button presses.
-- [Windows](https://github.com/Misakago/dji-vibe-mic/issues/6) · The first milestone is button detection with a first-generation Mic Mini and its receiver on Windows 11. This project currently ships for macOS only.
+- [More DJI microphones](https://github.com/Misakago/dji-vibe-mic/issues/5) · Test one transmitter in Practice. Share the model, firmware, connection type, button, audio and reconnect results. Issues and pull requests are welcome. Please omit recordings and device identifiers.
+- **Windows 11** · Help test the original Mic Mini with a [USB receiver](https://github.com/Misakago/dji-vibe-mic/issues/6) or over [direct Bluetooth](https://github.com/Misakago/dji-vibe-mic/issues/7). Thanks to fumimatsu for documenting the wireless path in [Mic Mini Wireless](https://github.com/fumimatsu/mic-mini-wireless). This project currently ships for macOS only.
 
-Have one of these devices or want to help build the Windows version? Share your model, firmware and what you observed in the relevant issue. No audio or device identifiers needed.
+Receiver research by [taka-stack](https://github.com/Misakago/dji-vibe-mic/pull/1) · [JosssphZhou](https://github.com/JosssphZhou/dji-vibe-mic/tree/19999a68efb7a3e627e7ffb2cd94dfa71f75ffc3) · [Mic Control](https://miccontrol.app/blog/dji-receivers-same-usb-id/)
 
 <a id="install"></a>
 ## Install with Homebrew
@@ -79,7 +91,7 @@ Choose **Device → Language** to use English, Simplified Chinese, Traditional C
 
 **Required for shortcuts** · Choose **Device → Accessibility → Open Settings…** and turn on dji-vibe-mic. If it’s missing, click **+** and select it in Applications. The status updates automatically. Practice and the setup guide do not send shortcuts. If you only want dictation, turn on **Shortcuts → Dictation Only** before pairing and skip steps 2–3.
 
-**Using a receiver?** Pair the transmitter with the DJI receiver and connect **the receiver** to your Mac via USB. In **Device → Connection**, choose **Prefer Receiver** for Bluetooth fallback or **Receiver Only** to stay on the receiver. Allow Input Monitoring for the button and Microphone access for receiver audio. Skip Bluetooth pairing and calibration when using the receiver alone.
+**Using a receiver?** Pair the transmitter with the DJI receiver and connect **the receiver** to your Mac via USB. In **Device → Connection**, choose **Prefer Receiver** for Bluetooth fallback or **Receiver Only** to stay on the receiver. Allow Input Monitoring for the button and Microphone access for receiver audio. Skip Bluetooth pairing and calibration when using the receiver alone. For an experimental receiver, short-press the **physical pairing button** in Practice once per connection to enable shortcuts. Clicking the 3D model only simulates a press.
 
 1. If **Device** shows **Start Listening**, click it. Use one transmitter with its LED on and leave the receiver in its case. Hold the pairing button for about two seconds, connect DJI Mic Mini in macOS Bluetooth settings, then allow Bluetooth access.
 2. **Calibrate for the Bluetooth menu.** Return to the app to open **Practice → Calibrate…** automatically. If the app is in the background, press the pairing button once to open the guide. Make six prompted selections. For each one, press and release, then press again near the middle of the highlight. On the last prompt, press once and let the selector disappear. Click **Use This Timing**. Leaving early keeps Bluetooth shortcuts disabled.
@@ -104,7 +116,7 @@ Choose **Device → Language** to use English, Simplified Chinese, Traditional C
 
 | Step | What happens | What to check |
 | --- | --- | --- |
-| Audio | DJI Mic Mini → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Keep your usual macOS input. |
+| Audio | DJI Mic → dji-vibe-mic → dedicated virtual input | Select **dji-vibe-mic (Virtual)** in ChatGPT’s Voice settings only. Keep your usual macOS input. |
 | Dictation | Starting or stopping dictation sends ⌃⌥D once. | Match the single-tap shortcut in both apps. |
 | Editing | The desktop app inserts the transcript at the cursor. Undo sends ⌘Z and Send presses Return. | Focus the Codex composer first. The editor determines what Undo affects and whether Return sends or inserts a line break. |
 
