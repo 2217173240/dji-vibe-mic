@@ -11,9 +11,10 @@ xcrun swiftc "${flags[@]}" -module-name RemoteCore -emit-module -emit-module-pat
     -emit-object Sources/RemoteCore/{Gestures,Radio}.swift -o "$stage/RemoteCore.o"
 xcrun swiftc "${flags[@]}" -default-isolation MainActor -I "$stage" Sources/MenuApp/Beat.swift \
     Artwork/Selector.swift "$stage/RemoteCore.o" -o "$stage/Selector"
-for lang in en zh ja ko; do
+for lang in en zh zh-Hant ja ko; do
     dest=Docs/Screenshots
     if [[ "$lang" != zh ]]; then dest="$dest/$lang"; fi
+    mkdir -p "$dest"
     for mode in light dark; do
         suffix=""
         if [[ "$mode" == dark ]]; then suffix="-dark"; fi

@@ -77,6 +77,7 @@ private struct Demo: View {
         let captions = [
             "en": ["Press once to wake", "Wait for Undo", "Press again to confirm", "Undo  ⌘Z", "Let the highlights pass", "Cancelled · No shortcut sent"],
             "zh": ["按一下，唤醒", "等「撤销」亮起", "再按一下，确认", "撤销  ⌘Z", "不再按，等待结束", "已取消，未发送快捷键"],
+            "zh-Hant": ["按一下喚醒", "等「還原」亮起", "再按一下確認", "還原  ⌘Z", "不再按，等候選單消失", "已取消，未送出快速鍵"],
             "ja": ["1 回押して呼び出す", "「取り消し」の点灯を待つ", "もう 1 回押して確定", "取り消し  ⌘Z", "押さずに待つ", "キャンセル · キー送信なし"],
             "ko": ["한 번 눌러 깨우기", "‘실행 취소’가 켜질 때까지 기다리기", "다시 눌러 확정", "실행 취소  ⌘Z", "누르지 않고 기다리기", "취소됨 · 단축키 전송 안 함"],
         ][args[1]]!

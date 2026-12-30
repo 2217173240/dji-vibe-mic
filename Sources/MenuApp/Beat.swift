@@ -66,7 +66,6 @@ struct BeatDial: View {
     let time: Int
     var tint: BeatTint = .standard
     @Environment(\.accessibilityReduceMotion) private var reduced
-    @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
@@ -76,6 +75,9 @@ struct BeatDial: View {
         let ink: Color = dark ? .white : .black
         let surface: Color = dark ? .black : .white
         let increased = contrast == .increased
+        // The adjacent dictation bar is 30 pt tall including a 1 pt rim.
+        // Keep a solid 28 pt interior independent of the desktop underneath.
+        let rim = increased ? ink.opacity(0.65) : Color(.sRGB, white: dark ? 16.0 / 255 : 0.88, opacity: 1)
         // Keep the selected swatch intact. Use a neutral outline when the
         // tint itself has less than 3:1 contrast with the capsule.
         let subtle = dark ? tint.luminance < 0.10 : tint.luminance > 0.30
@@ -112,8 +114,8 @@ struct BeatDial: View {
             }
         }
         .frame(width: 112, height: 30)
-        .background(surface.opacity(opaque || increased ? 1 : 0.97), in: .capsule)
-        .overlay(Capsule(style: .circular).strokeBorder(ink.opacity(increased ? 0.65 : 0.22), lineWidth: increased ? 1 : 0.5))
+        .background(surface, in: Capsule(style: .circular))
+        .overlay(Capsule(style: .circular).strokeBorder(rim, lineWidth: 1))
         .environment(\.layoutDirection, .leftToRight)
     }
 }

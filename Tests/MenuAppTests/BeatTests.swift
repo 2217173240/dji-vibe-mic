@@ -334,6 +334,27 @@ import Testing
     #expect(selected == .send && !input.isPending)
 }
 
+@MainActor @Test func selectorMatchesTheDictationBarsOnePointInsetOnBothEdges() throws {
+    let beat = Beat(start: 0, timing: BeatTiming(pace: .normal, bluetoothDelay: 550),
+                    armed: true, selection: .dictate)
+    for scheme in [ColorScheme.light, .dark] {
+        for scale in [1, 2] {
+            let renderer = ImageRenderer(content: BeatDial(beat: beat, time: 0).environment(\.colorScheme, scheme))
+            renderer.scale = CGFloat(scale)
+            let pixels = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+            #expect(pixels.pixelsHigh == 30 * scale)
+            // Sample the straight section away from glyphs, including both rims.
+            var interior = [Int]()
+            for y in 0..<pixels.pixelsHigh {
+                let color = try #require(pixels.colorAt(x: 41 * scale, y: y)?.usingColorSpace(.sRGB))
+                let delta = scheme == .light ? 1 - color.redComponent : color.redComponent
+                if delta < 0.01 { interior.append(y) }
+            }
+            #expect(interior == Array(scale..<(29 * scale)))
+        }
+    }
+}
+
 @MainActor @Test func selectorFollowsAppearanceWithoutChangingTheChosenFill() throws {
     let beat = Beat(start: 0, timing: BeatTiming(pace: .normal, bluetoothDelay: 550),
                     armed: true, selection: .dictate)
