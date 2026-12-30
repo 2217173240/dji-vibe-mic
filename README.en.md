@@ -133,6 +133,8 @@ In a blank TextEdit document, press **⌃⌥D**, say a few words and press **⌃
 
 Choose **Dictate** to start. Choose it again to stop. Wait for the text before adding another passage. Choose Undo to correct a mistake. Choose Send only after reviewing the text. The editor controls undo. The app cannot detect when text insertion finishes.
 
+The microphone badge on the menu bar icon appears when an app is using DJI audio. A slash means the audio input is idle or unavailable. To check the button connection, open the menu and look at the bottom row.
+
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/en/Menu-dark.png"><img src="Docs/Screenshots/en/Menu.png" width="236" alt="Menu bar shortcuts and controls"></picture>
 </p>

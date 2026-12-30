@@ -133,6 +133,8 @@ brew install --cask misakago/tap/dji-vibe-mic
 
 选择「听写」开始口述，再选一次结束。等文字出现后再追加下一段。选撤销可撤回上一步，检查内容后再选发送。撤销粒度由编辑器决定，应用无法判断听写是否已完成插入。
 
+菜单栏图标右下角的麦克风表示有应用正在使用 DJI 音频。出现斜线表示音频空闲或不可用，配对键仍可能正常连接。按键连接状态见菜单底部。
+
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="Docs/Screenshots/Menu-dark.png"><img src="Docs/Screenshots/Menu.png" width="236" alt="菜单栏的快捷键与底栏控制"></picture>
 </p>
