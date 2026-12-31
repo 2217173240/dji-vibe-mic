@@ -1,6 +1,8 @@
 # 验证范围
 
-在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
+下文保留上游历史记录。当前分支的驱动已改为 2.1.1，尚未在 Mac 安装或加载。新增 [Linux 模拟与测试](Validation.md)单列。
+
+以下结果在同一台 Apple M4 Mac 上记录。系统为 macOS 27.4，使用 Command Line Tools 27.3、Swift 6.4.4 以及 Homebrew 7.0.22 和 7.0.23 开发版。不同系统、客户端和固件需要分别复核。
 
 ## 系统实测
 
@@ -35,7 +37,7 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `swift Scripts/inspect-input.swift 2.1.0` | 只读检查系统加载版本、格式和可见性 |
+| `swift Scripts/inspect-input.swift 2.1.1` | 只读检查系统加载版本、格式和可见性 |
 | `swift Tests/Audio/WatchInput.swift 60` | 只记录虚拟设备占用与相对时间 |
 | `./Scripts/check-defaults.sh 60` | 观察三项默认设备 ID 和变更事件 |
 | `swift Tests/Audio/WatchIdentity.swift 60` | 跨服务重载比较设备 UID，不打印或写盘 |

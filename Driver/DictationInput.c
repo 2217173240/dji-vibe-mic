@@ -24,7 +24,7 @@ static atomic_flag rendering = ATOMIC_FLAG_INIT;
 static struct {
     Float64 time;
     UInt32 count;
-    float samples[Capacity];
+    float samples[MaxRender];
 } lastRead;
 
 static ULONG retain(void *driver) {
@@ -287,18 +287,23 @@ static OSStatus set(Driver d, AudioObjectID obj, pid_t pid, Address addr, UInt32
     // cross that boundary, even when the HAL property write arrived late.
     const uint64_t now = mach_absolute_time();
     OSStatus result = noErr;
-    if (atomic_load(&clients) && timestamp >= acceptAfter && timestamp <= now && now - timestamp <= maxAge) {
+    // A delayed same-writer flush still separates sources. Expiring that
+    // fence like speech would splice an old partial burst into a new stream.
+    const bool ownFlush = !n && pid == writer;
+    if (atomic_load(&clients) && timestamp >= acceptAfter && timestamp <= now &&
+        (ownFlush || now - timestamp <= maxAge)) {
         if (writer && writer != pid && now - lastWrite <= lease) {
             result = kAudioHardwareIllegalOperationError;
         } else {
-            if (writer && writer != pid) flush(&queue);
+            // Do not splice a partially primed queue across an expired lease.
+            if (n && writer && (writer != pid || now - lastWrite > lease)) flush(&queue);
             writer = pid;
             lastWrite = now;
             acceptAfter = timestamp;
             if (!n) {
                 flush(&queue);
             } else {
-                push(&queue, bytes + sizeof(timestamp), (size_t)n / sizeof(float));
+                push(&queue, bytes + sizeof(timestamp), (size_t)n / sizeof(float), timestamp);
             }
         }
     }
@@ -357,7 +362,7 @@ static OSStatus run(Driver d, AudioObjectID obj, AudioObjectID stream, UInt32 cl
                     const AudioServerPlugInIOCycleInfo *info, void *buffer, void *aux) {
     if (obj != Device || stream != Stream) return kAudioHardwareBadObjectError;
     if (op != kAudioServerPlugInIOOperationReadInput || !buffer) return kAudioHardwareIllegalOperationError;
-    if (frames > Capacity) return kAudioHardwareBadPropertySizeError;
+    if (frames > MaxRender) return kAudioHardwareBadPropertySizeError;
     // Never wait in the IO callback. Protect the read cursor even if the
     // host re-enters during a device reconfiguration.
     if (atomic_flag_test_and_set_explicit(&rendering, memory_order_acquire)) {

@@ -8,7 +8,7 @@ extension Hub {
         get { loginEnabled }
         set { setLogin(newValue) }
     }
-    var showUSB: Bool { preference == .usb || (preference == .automatic && usbAttached) }
+    var showUSB: Bool { preference == .usb || (preference == .automatic && usbInventory != .missing) }
     var showTransmitterPicker: Bool {
         preference != .usb && (transmitters.count > 1 || !transmitter.isEmpty || radioState == .ambiguous)
     }
@@ -21,7 +21,7 @@ extension Hub {
                 (paused ? 372 : 408) + (showUSB ? (preference == .usb ? 42 : 84) : 0)
                     + (showTransmitterPicker ? 42 : 0) - (showsShortcutAccess ? 0 : 42)
             case .shortcuts: 464
-            case .practice: 424
+            case .practice: 464
             }
         return NSSize(width: 480, height: height)
     }
@@ -120,6 +120,8 @@ private struct Devices: View {
                         if hub.paused && hub.preference == .usb {
                             Text("已暂停").foregroundStyle(.secondary)
                             Button("启动监听") { hub.paused = false }
+                        } else if let issue = hub.usbConnectionIssue {
+                            Text(issue).foregroundStyle(.secondary)
                         } else if !hub.usbAttached {
                             Text("未连接").foregroundStyle(.secondary)
                         } else if !hub.usbAccess {
@@ -144,7 +146,7 @@ private struct Devices: View {
                     }
                 }
             } footer: {
-                if let hint = hub.hint {
+                if let hint = hub.hint, !hub.showUSB || hint != hub.usbConnectionIssue {
                     Text(hint).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -175,7 +177,7 @@ private struct Devices: View {
                         }
                     }
                 }
-                if hub.showUSB {
+                if hub.showUSB && hub.usbInventory != .multiple {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
                             Granted()
@@ -314,6 +316,13 @@ private struct Practice: View {
                 ProgressView(value: Double(hub.previewLevel))
                     .frame(width: 130).tint(.green)
                     .accessibilityLabel("听写麦克风电平")
+            }
+            if let link = hub.link {
+                Text(link == .usb
+                    ? String(localized: "只开一枚一代发射器，按发射器上的配对键。")
+                    : String(localized: "请保持发射器指示灯开启，以免漏掉第一击。"))
+                    .font(.callout).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
             Button("结束试按") { hub.section = .shortcuts }
                 .controlSize(.large)

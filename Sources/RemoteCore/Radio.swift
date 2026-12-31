@@ -1,4 +1,5 @@
 import Foundation
+import MicAudio
 
 /// Incremental SPP demultiplexer for the original Mic Mini. The two framing
 /// layers are independent of the boundaries of RFCOMM callbacks.
@@ -68,7 +69,7 @@ public struct Radio: Sendable {
                     if step == 0 {
                         // An exact repeat is harmless. Conflicting button
                         // data on a repeated sequence makes it ambiguous.
-                        if input[base + 6] != 0x55 || input[base + 10] != 0x10 || lastControl != input[base+11] {
+                        if input[base + 6] != 0x55 || input[base + 10] != 0x10 || lastControl != input[base + 11] {
                             invalidate(signal)
                         }
                         continue
@@ -76,10 +77,10 @@ public struct Radio: Sendable {
                     if step != 1 { invalidate(signal) }
                 }
                 previous = number
-                lastControl = input[base+11]
-                elapsed += 5
+                lastControl = input[base + 11]
+                elapsed += Int(VM_FRAME_US) / 1000
                 if cursor >= priorBytes {
-                    audio(number, input[(base + 13)..<(base + 124)])
+                    audio(number, input[(base + 13)..<(base + 13 + Int(VM_BYTES))])
                 }
                 guard input[base + 6] == 0x55, input[base + 10] == 0x10 else {
                     invalidate(signal)
@@ -107,8 +108,8 @@ public struct Radio: Sendable {
             return
         }
         status.append(byte)
-        guard status.count == 22 else { return }
-        if status[1] & 0x7f == 22, status[7] == 1, status[8] == 0x77,
+        guard status.count == Int(VM_REPORT_FRAMES) else { return }
+        if status[1] & 0x7f == UInt8(VM_REPORT_FRAMES), status[7] == 1, status[8] == 0x77,
             status[12] <= 1, status[9] == Self.checksum(status[10...])
         {
             let pressed = status[12] == 1

@@ -179,3 +179,65 @@ import Testing
         }
     }
 }
+
+private enum Transition: CaseIterable {
+    case pace, cancel, reconnectAfterCancel, reconnectFirst, repeated
+}
+
+@MainActor private extension Replay {
+    func changePace(_ next: Pace, during transition: Transition) {
+        switch transition {
+        case .pace: interaction.reset(next)
+        case .cancel:
+            cancel()
+            interaction.reset(next)
+        case .reconnectAfterCancel:
+            cancel()
+            interaction.reset(next, changedDevice: true)
+        case .reconnectFirst:
+            reconnect()
+            interaction.reset(next)
+        case .repeated:
+            cancel()
+            interaction.reset(next)
+            interaction.reset(next, changedDevice: true)
+        }
+    }
+
+    func interruptedTriple(_ next: Pace, _ transition: Transition, second: Int, gap: Int, jitter: [Int]) {
+        idle(10)
+        let start = host
+        report(true)
+        host = start
+        changePace(next, during: transition)
+        for index in 1...(second + gap + 10) {
+            host = start + index * Clicks.reportMS + jitter[index % jitter.count]
+            report(index == second || index == second + gap)
+        }
+    }
+}
+
+/// Rebuilding recognizers can follow a settings change, cancellation or a
+/// device change. Check every pace pair with independent host/device clocks.
+@MainActor @Test(arguments: Pace.allCases, Pace.allCases)
+func changingPaceDuringAnInterruptedTripleCannotSend(before: Pace, after: Pace) {
+    let patterns = [
+        [0], [0, 40, 0, -40], [0, 100, 0, -100], [0, -80, 80],
+        [0, -100, -150, -50], [0, 160, 80],
+    ]
+    let tick = Clicks.reportMS
+    for second in 2...(max(before.reportWindow, after.reportWindow) / tick) {
+        for gap in 2...(after.reportWindow / tick + 1) {
+            for jitter in patterns {
+                for transition in Transition.allCases {
+                    let replay = Replay(before)
+                    replay.interruptedTriple(after, transition, second: second, gap: gap, jitter: jitter)
+                    #expect(!replay.actions.contains(.send), "\(transition), taps \(second) + \(gap), \(jitter)")
+                    replay.idle(10)
+                    replay.taps(1)
+                    #expect(replay.actions.last == .dictate)
+                }
+            }
+        }
+    }
+}

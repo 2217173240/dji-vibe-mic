@@ -27,7 +27,7 @@ public final class VoiceDecoder {
         if let previous {
             let stride = Int(sequence &- previous)
             if stride == 0 { return }
-            if stride > 5 {
+            if stride > Int(VM_MAX_PLC_FRAMES) + 1 {
                 reset()
             } else {
                 for _ in 1..<stride { append(nil, to: &output) }
@@ -52,5 +52,42 @@ public final class VoiceDecoder {
                 output.append(value < 0 ? -peak : peak)
             }
         }
+    }
+}
+
+/// Stage whole 5 ms frames on the decoder queue. A coalesced RFCOMM read
+/// can represent seconds of PCM, even more with concealment. Publish full
+/// batches as they become available instead of building that entire array.
+public struct VoiceBatch {
+    private var samples: [Float] = []
+    private var first: UInt64 = 0
+    public var buffered: Int { samples.count }
+    public init() {}
+
+    public mutating func decode(
+        _ decoder: VoiceDecoder, sequence: UInt8, payload: ArraySlice<UInt8>, stamp: UInt64,
+        emit: ([Float], UInt64) -> Void
+    ) {
+        if samples.isEmpty {
+            first = stamp
+            samples.reserveCapacity(5 * Int(VM_SAMPLES))
+        }
+        decoder.decode(sequence: sequence, payload: payload, into: &samples)
+        let limit = Int(VM_MAX_SAMPLES)
+        // At most one real frame plus four PLC frames can be added per call.
+        if samples.count >= limit {
+            let remainder = Array(samples.dropFirst(limit))
+            samples.removeLast(remainder.count)
+            emit(samples, first)
+            samples = remainder
+            first = stamp
+        }
+    }
+
+    /// Coalesce small callbacks for at most four frames of continuous input.
+    public mutating func finishRead(emit: ([Float], UInt64) -> Void) {
+        guard samples.count >= 4 * Int(VM_SAMPLES) else { return }
+        emit(samples, first)
+        samples = []
     }
 }

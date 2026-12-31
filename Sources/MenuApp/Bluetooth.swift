@@ -201,16 +201,20 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         address = target.id
         // Standard Serial Port service on the first-generation transmitter only.
         // Do not probe alternative RFCOMM endpoints (especially 10 or 11).
-        let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
-        if let uuid, let records = device.services as? [IOBluetoothSDPServiceRecord],
-            let spp = records.first(where: { $0.hasService(from: [uuid]) })
-        {
-            var port: BluetoothRFCOMMChannelID = 0
-            if spp.getRFCOMMChannelID(&port) == kIOReturnSuccess && port != 12 {
-                stop(.unsupported)
-                return
-            }
+        guard let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
+        else { stop(.unsupported); return }
+        guard let records = device.services as? [IOBluetoothSDPServiceRecord], !records.isEmpty else {
+            // No cached SDP result. Refresh asynchronously and use the normal
+            // reconnect backoff, never a guessed channel or a private endpoint.
+            _ = device.performSDPQuery(nil)
+            deferRetry()
+            return
         }
+        let serial = records.filter { $0.hasService(from: [uuid]) }
+        var port: BluetoothRFCOMMChannelID = 0
+        guard serial.count == 1, let spp = serial.first,
+            spp.getRFCOMMChannelID(&port) == kIOReturnSuccess, port == 12
+        else { stop(.unsupported); return }
         let token = generation
         let worker = StreamWorker { [weak self] event in
             guard let self, self.generation == token else { return }
@@ -234,7 +238,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         sink = delegate
         opened = now
         var pending: IOBluetoothRFCOMMChannel?
-        let result = device.openRFCOMMChannelAsync(&pending, withChannelID: 12, delegate: delegate)
+        let result = device.openRFCOMMChannelAsync(&pending, withChannelID: port, delegate: delegate)
         guard result == kIOReturnSuccess, let pending else { deferRetry(); return }
         channel = pending
     }

@@ -86,7 +86,8 @@ final class Hub {
     private(set) var transmitters: [Bluetooth.Transmitter] = []
     private(set) var deviceName = "DJI Mic Mini"
     private(set) var usbState: USB.State = .off
-    private(set) var usbAttached = false
+    private(set) var usbInventory: USB.Inventory = .missing
+    var usbAttached: Bool { usbInventory.attached }
     private(set) var audio = AudioRoutes.Snapshot()
     private(set) var accessibility = false
     private(set) var bluetoothAccess = false
@@ -213,6 +214,14 @@ final class Hub {
         }
     }
 
+    var usbConnectionIssue: String? {
+        switch usbInventory {
+        case .multiple: String(localized: "请只接入一个 USB 接收器。")
+        case .single(location: nil): String(localized: "请检查接收器与 USB 数据线。")
+        default: nil
+        }
+    }
+
     var hint: String? {
         if paused { return nil }
         if let audioError { return String(localized: "音频传输暂时中断（\(String(audioError))），将自动重试。") }
@@ -221,8 +230,9 @@ final class Hub {
             if !accessibility { return String(localized: "允许向当前输入框发送快捷键。") }
             return nil
         }
-        if usbState == .needsAccess { return String(localized: "允许输入监控以读取接收器的配对键。") }
-        if usbState == .busy { return String(localized: "其他程序正在使用接收器的配对键，稍后自动重试。") }
+        if preference != .bluetooth, let usbConnectionIssue { return usbConnectionIssue }
+        if usbState == .needsAccess { return String(localized: "允许输入监控，以便通过 USB 识别发射器上的配对键。") }
+        if usbState == .busy { return String(localized: "接收器按键暂时不可用，稍后自动重试。") }
         if preference == .usb { return String(localized: "用数据线将接收器接入这台 Mac。") }
         if audio.hfpRunning { return String(localized: "其他应用正在使用 DJI 蓝牙通话音频，空闲后自动重连。") }
         if !bluetoothAccess { return String(localized: "允许蓝牙访问，以连接 DJI Mic Mini。") }
@@ -333,6 +343,10 @@ final class Hub {
                 if self.stream?.source == .bluetooth { self.audioFailed(code) }
             case .stalled: self.input.reset(self.pace)
             }
+        }
+        usb.invalidTime = { [weak self] in
+            guard let self, self.link == .usb else { return }
+            self.input.reset(self.pace, changedDevice: true)
         }
         usb.edge = { [weak self] down, time in
             if self?.link == .usb { self?.input.usb(down, at: time) }
@@ -467,7 +481,9 @@ final class Hub {
         routes.update(observeChanges: monitoring, force: force)
         bluetoothAccess = Bluetooth.allowed
         usbAccess = USB.allowed
-        usbAttached = USB.attached
+        let inventory = USB.inventory
+        if inventory != usbInventory, link == .usb { input.reset(pace, changedDevice: true) }
+        usbInventory = inventory
         microphoneAllowed = ReceiverAudio.allowed
         loginEnabled = SMAppService.mainApp.status == .enabled
         if monitoring {
@@ -477,7 +493,7 @@ final class Hub {
                 bluetooth.stop()
             }
             if preference != .bluetooth && !(bluetooth.state == .live && routes.state.bluetoothAvailable) {
-                usb.refresh(attached: usbAttached)
+                usb.refresh(usbInventory)
             } else {
                 usb.stop()
             }

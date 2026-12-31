@@ -4,20 +4,29 @@
 
 // A packet begins with a mach_absolute_time timestamp captured at ingress.
 // A header alone discards all buffered audio for the current source.
-#define VM_DRIVER_VERSION "2.1.0"
+#define VM_DRIVER_VERSION "2.1.1"
 #define VM_DEVICE_NAME "听写麦克风"
 #define VM_DEVICE_UID "local.dji-vibe-mic.input.v2"
 enum {
     VM_PCM = 0x70636d32,
     VM_VERSION = 0x766d7672,
     VM_RATE = 48000,
-    VM_SAMPLES = 240,
+    // Wire cadence inferred from first-generation captures, independent of
+    // the outer RFCOMM packet size and of the HAL render quantum.
+    VM_FRAME_US = 5000,
+    VM_SAMPLES = VM_RATE * VM_FRAME_US / 1000000,
+    VM_REPORT_FRAMES = 22,
+    VM_REPORT_MS = VM_REPORT_FRAMES * VM_FRAME_US / 1000,
+    VM_MAX_PLC_FRAMES = 4,
     VM_BYTES = 111,
-    VM_MAX_SAMPLES = 3840
+    VM_MAX_SAMPLES = VM_SAMPLES * 16,
+    VM_MAX_CAPTURE = 8192
 };
 typedef struct VMCodec VMCodec;
 VMCodec *VMCodecCreate(void);
 void VMCodecDestroy(VMCodec *codec);
 void VMCodecReset(VMCodec *codec);
 int VMDecode(VMCodec *codec, const uint8_t *payload, float *output);
+#if defined(__APPLE__)
 int32_t VMDeliver(uint32_t device, uint64_t timestamp, const float *samples, size_t count);
+#endif

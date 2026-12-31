@@ -138,14 +138,3 @@ final class AudioRoutes {
         state = updated
     }
 }
-
-nonisolated enum MiniName {
-    static func matches(_ name: String) -> Bool {
-        let label = name.lowercased().trimmingCharacters(in: .whitespaces)
-        for prefix in ["dji mic mini", "djimicmini"] where label.hasPrefix(prefix) {
-            let rest = label.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
-            return rest.isEmpty || rest.hasPrefix("-") || rest.hasPrefix("_") || rest.hasPrefix("(")
-        }
-        return false
-    }
-}

@@ -103,24 +103,33 @@ nonisolated final class ReceiverAudio: @unchecked Sendable {
     /// hardware can deliver a 4,096-frame block, larger than one HAL packet.
     static func unpack(_ buffer: CMSampleBuffer, into feed: PCMFeed) -> Bool {
         let stamp = mach_absolute_time()
-        guard CMSampleBufferDataIsReady(buffer), let format = CMSampleBufferGetFormatDescription(buffer),
+        guard CMSampleBufferIsValid(buffer), CMSampleBufferDataIsReady(buffer),
+            let format = CMSampleBufferGetFormatDescription(buffer),
             let pcm = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
             pcm.mFormatID == kAudioFormatLinearPCM, pcm.mSampleRate == Double(VM_RATE),
             pcm.mChannelsPerFrame == 1, pcm.mBytesPerFrame == 4, pcm.mBitsPerChannel == 32,
+            pcm.mFramesPerPacket == 1, pcm.mBytesPerPacket == 4,
             pcm.mFormatFlags & kAudioFormatFlagIsFloat != 0, pcm.mFormatFlags & kAudioFormatFlagIsBigEndian == 0,
             let data = CMSampleBufferGetDataBuffer(buffer)
         else { return false }
         let count = CMSampleBufferGetNumSamples(buffer)
-        guard count > 0, count <= 8192, CMBlockBufferGetDataLength(data) == count * 4 else { return false }
-        for offset in stride(from: 0, to: count, by: Int(VM_MAX_SAMPLES)) {
-            let length = min(Int(VM_MAX_SAMPLES), count - offset)
-            var samples = [Float](repeating: 0, count: length)
-            let result = samples.withUnsafeMutableBytes { storage in
-                CMBlockBufferCopyDataBytes(
-                    data, atOffset: offset * 4, dataLength: storage.count, destination: storage.baseAddress!)
-            }
-            guard result == noErr else { return false }
+        guard count > 0, count <= Int(VM_MAX_CAPTURE), CMBlockBufferGetDataLength(data) == count * 4 else { return false }
+        // A fragmented CMBlockBuffer can fail to copy. Verify the complete
+        // source before any prefix escapes. The common single-write case
+        // hands the original Swift allocation directly to the writer.
+        var samples = [Float](repeating: 0, count: count)
+        let result = samples.withUnsafeMutableBytes { storage in
+            CMBlockBufferCopyDataBytes(
+                data, atOffset: 0, dataLength: storage.count, destination: storage.baseAddress!)
+        }
+        guard result == noErr else { return false }
+        let limit = Int(VM_MAX_SAMPLES)
+        if count <= limit {
             feed(samples, stamp)
+        } else {
+            for offset in stride(from: 0, to: count, by: limit) {
+                feed(Array(samples[offset..<min(count, offset + limit)]), stamp)
+            }
         }
         return true
     }
