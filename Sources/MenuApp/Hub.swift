@@ -51,6 +51,10 @@ final class Hub {
     private(set) var lastDelivery: DeliveryStatus = .none
     private(set) var withheld = 0
     @ObservationIgnored var displayBlocked: () -> Void = {}
+    @ObservationIgnored var sendShortcut: @MainActor (Focus, Shortcut, @escaping @MainActor (DeliveryStatus) -> Void) -> Void = {
+        focus, shortcut, completion in
+        focus.send(shortcut, completion: completion)
+    }
     private(set) var interruptedReports = 0
     private enum Suspension { case session, displays, system, lock }
     private var suspensions: Set<Suspension> = []
@@ -377,7 +381,13 @@ final class Hub {
         codex = .inspect(audio)
     }
     var resultIndex = 0
-    var editing: TapAction? { didSet { input.cancel() } }
+    var editing: TapAction? {
+        didSet {
+            input.cancel()
+            pendingModifier = nil
+        }
+    }
+    var pendingModifier: Shortcut?
     var shortcutIssue: String?
     var section: Section {
         didSet {
@@ -624,6 +634,17 @@ final class Hub {
     func cancelSetup() { guide?.close() }
     func refreshGuideLanguage() { guide?.render() }
 
+    private func recordDelivery(_ status: DeliveryStatus) {
+        lastDelivery = status
+        if status == .posted {
+            input.didPost()
+            return
+        }
+        input.didFailDelivery()
+        withheld &+= 1
+        displayBlocked()
+    }
+
     func prepareControls(
         readSession: @escaping @MainActor (AudioRoutes.Snapshot) -> DictationSession? = DictationSession.current
     ) {
@@ -665,20 +686,19 @@ final class Hub {
                 self.resultIndex += 1
             } else if self.canPresentSelector {
                 if !self.hasAudioPath {
-                    self.lastDelivery = .audio
+                    self.recordDelivery(.audio)
                 } else if NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() {
-                    self.lastDelivery = .settings
-                } else if !Focus.authorized {
-                    self.lastDelivery = .denied
+                    self.recordDelivery(.settings)
+                } else if self.readAccess() != .allowed {
+                    self.recordDelivery(.denied)
+                } else if let focus {
+                    self.lastDelivery = .none
+                    self.sendShortcut(focus, self.bindings[gesture]) { [weak self] status in
+                        self?.recordDelivery(status)
+                    }
                 } else {
-                    self.lastDelivery = focus?.send(self.bindings[gesture]) ?? self.input.blockedReason
+                    self.recordDelivery(self.input.blockedReason)
                 }
-                if self.lastDelivery == .posted {
-                    self.input.didPost()
-                    return
-                }
-                self.withheld &+= 1
-                self.displayBlocked()
             }
         }
     }
@@ -1047,6 +1067,7 @@ final class Hub {
     }
 
     func save(_ shortcut: Shortcut, for gesture: TapAction) {
+        pendingModifier = nil
         guard shortcut.valid else { shortcutIssue = localized("字母或数字请配合修饰键使用。"); return }
         guard bindings.assign(shortcut, to: gesture) else {
             shortcutIssue = localized("另一个动作已使用此快捷键。"); return

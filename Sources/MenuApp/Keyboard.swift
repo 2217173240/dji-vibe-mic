@@ -6,14 +6,13 @@ import RemoteCore
 extension Shortcut {
     var keycaps: [String] {
         if standalone != nil {
-            return [
-                [
-                    54: localized("右 ⌘"), 55: localized("左 ⌘"), 56: localized("左 ⇧"),
-                    58: localized("左 ⌥"), 59: localized("左 ⌃"),
-                    60: localized("右 ⇧"), 61: localized("右 ⌥"), 62: localized("右 ⌃"),
-                    63: "fn",
-                ][key] ?? "fn"
-            ]
+            let label = [
+                54: localized("右 ⌘"), 55: localized("左 ⌘"), 56: localized("左 ⇧"),
+                58: localized("左 ⌥"), 59: localized("左 ⌃"),
+                60: localized("右 ⇧"), 61: localized("右 ⌥"), 62: localized("右 ⌃"),
+                63: "fn",
+            ][key] ?? "fn"
+            return [doubleTap ? "\(label) ×2" : label]
         }
         var caps: [String] = []
         if flags.contains(.maskControl) { caps.append("⌃") }
@@ -34,6 +33,9 @@ extension Shortcut {
     /// VoiceOver should pronounce a shortcut even when its punctuation
     /// setting skips the modifier glyphs or the Return arrow.
     var spoken: String {
+        if standalone != nil, doubleTap {
+            return localized("连按两次 \(Shortcut(key).spoken)")
+        }
         let names: [Character: String] = [
             "⌃": "Control", "⌥": "Option", "⇧": "Shift", "⌘": "Command", "↩": "Return", "⌤": "Enter",
             "⇥": "Tab", "⌫": "Delete", "⌦": localized("向前删除"), "↖": "Home", "↘": "End",
@@ -168,6 +170,106 @@ struct Focus {
         }
     }
 
+    // Track in-flight double-tap modifier playback so a modifier press is
+    // always released even on cancellation or shutdown, and never overlaps.
+    static let doubleTapDelays = (firstUp: 28, secondDown: 120, secondUp: 148)
+    static let doubleTapSecondDownLimit = doubleTapDelays.secondDown + 100
+    private static var pendingGeneration: UInt64 = 0
+    private static var pendingRelease: CGEvent?
+    private static var pendingPost: (@MainActor (CGEvent) -> Void)?
+    private static var pendingCompletion: (@MainActor (DeliveryStatus) -> Void)?
+    private static var pendingDoubleTap: Task<Void, Never>?
+
+    struct Playback {
+        var now: @MainActor () -> Int = uptimeMS
+        var sleep: @MainActor (Int) async -> Void = { milliseconds in
+            if milliseconds > 0 { try? await Task.sleep(for: .milliseconds(milliseconds)) }
+        }
+        var current: @MainActor ((DeliveryStatus) -> Void) -> Focus? = { Focus.current(blocked: $0) }
+        var authorized: @MainActor () -> Bool = { Focus.authorized }
+        var secureInput: @MainActor () -> Bool = { IsSecureEventInputEnabled() }
+        var activity: @MainActor () -> [UInt32] = { Focus.activity() }
+        var frontmostPID: @MainActor () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
+        var modifiersEmpty: @MainActor () -> Bool = {
+            CGEventSource.flagsState(.combinedSessionState)
+                .intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty
+        }
+        var foregroundWindow: @MainActor (pid_t) -> CGWindowID? = { pid in
+            let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            return Focus.foregroundWindow(pid: pid, windows: list as? [[String: Any]] ?? [])
+        }
+        var post: @MainActor (CGEvent) -> Void = { event in
+            event.timestamp = mach_absolute_time()
+            event.post(tap: .cghidEventTap)
+        }
+
+        static let live = Playback()
+    }
+
+    private static func postRelease(_ event: CGEvent, using post: (@MainActor (CGEvent) -> Void)?) {
+        if let post {
+            post(event)
+        } else {
+            event.timestamp = mach_absolute_time()
+            event.post(tap: .cghidEventTap)
+        }
+    }
+
+    private static func finishDoubleTap(id: UInt64, status: DeliveryStatus) {
+        guard pendingGeneration == id else { return }
+        let release = pendingRelease
+        let post = pendingPost
+        let completion = pendingCompletion
+        pendingDoubleTap = nil
+        pendingRelease = nil
+        pendingPost = nil
+        pendingCompletion = nil
+        if let release { postRelease(release, using: post) }
+        completion?(status)
+    }
+
+    static func releasePendingKeys() {
+        guard pendingDoubleTap != nil || pendingRelease != nil || pendingCompletion != nil else { return }
+        pendingGeneration &+= 1
+        let task = pendingDoubleTap
+        let release = pendingRelease
+        let post = pendingPost
+        let completion = pendingCompletion
+        pendingDoubleTap = nil
+        pendingRelease = nil
+        pendingPost = nil
+        pendingCompletion = nil
+        task?.cancel()
+        if let release { postRelease(release, using: post) }
+        completion?(.interrupted)
+    }
+
+    private static func secondTapBlockReason(
+        pid: pid_t, window: CGWindowID, baseStamp: [UInt32], playback: Playback
+    ) -> DeliveryStatus? {
+        guard playback.authorized() else { return .denied }
+        guard !playback.secureInput() else { return .secure }
+        guard playback.frontmostPID() == pid else { return .window }
+        guard playback.modifiersEmpty() else { return .activity }
+        guard allowsSecondTap(initial: baseStamp, current: playback.activity()) else { return .activity }
+        guard playback.foregroundWindow(pid) == window else { return .window }
+        return nil
+    }
+
+    /// Verify no unrelated input occurred between the first and second tap.
+    /// Our own first down/up pair can advance flagsChanged by at most 2.
+    static func allowsSecondTap(initial: [UInt32], current: [UInt32]) -> Bool {
+        guard initial.count == interactions.count, current.count == interactions.count else { return false }
+        for (index, eventType) in interactions.enumerated() {
+            if eventType == .flagsChanged {
+                if current[index] &- initial[index] > 2 { return false }
+            } else if current[index] != initial[index] {
+                return false
+            }
+        }
+        return true
+    }
+
     /// Only the settings window can initiate this test. Never target an editor.
     static func postTest(_ shortcut: Shortcut, in window: NSWindow?) -> Bool {
         guard DictationCheck.canAutomate(shortcut), authorized else { return false }
@@ -192,18 +294,99 @@ struct Focus {
         return inputStamp == end.inputStamp ? nil : .activity
     }
 
-    func send(_ shortcut: Shortcut) -> DeliveryStatus {
-        let started = uptimeMS()
+    func send(
+        _ shortcut: Shortcut,
+        playback: Playback = .live,
+        completion: (@MainActor (DeliveryStatus) -> Void)? = nil
+    ) {
+        let started = playback.now()
         var failure = DeliveryStatus.window
-        guard let end = Self.current(blocked: { failure = $0 }) else { return failure }
-        if let reason = blockedReason(at: end) { return reason }
+        guard let end = playback.current({ failure = $0 }) else { completion?(failure); return }
+        if let reason = blockedReason(at: end) { completion?(reason); return }
         let sequence = Self.events(for: shortcut)
-        guard !sequence.isEmpty, Self.authorized else { return .denied }
-        guard !IsSecureEventInputEnabled() else { return .secure }
-        guard Self.activity() == inputStamp else { return .activity }
-        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return .window }
-        guard uptimeMS() - started < 100 else { return .expired }
-        for event in sequence { event.post(tap: .cghidEventTap) }
-        return .posted
+        guard !sequence.isEmpty, playback.authorized() else { completion?(.denied); return }
+        guard !playback.secureInput() else { completion?(.secure); return }
+        guard playback.activity() == inputStamp else { completion?(.activity); return }
+        guard playback.frontmostPID() == pid else { completion?(.window); return }
+        guard playback.now() - started < 100 else { completion?(.expired); return }
+        if shortcut.standalone != nil, shortcut.doubleTap, sequence.count == 4 {
+            guard Self.pendingDoubleTap == nil else { completion?(.activity); return }
+            let baseStamp = playback.activity()
+            let (down1, up1, down2, up2) = (sequence[0], sequence[1], sequence[2], sequence[3])
+            let targetPID = pid
+            let targetWindow = window
+            Self.pendingGeneration &+= 1
+            let id = Self.pendingGeneration
+            Self.pendingRelease = up1
+            Self.pendingPost = playback.post
+            Self.pendingCompletion = completion
+            let firstPostedAt = playback.now()
+            playback.post(down1)
+            guard Self.pendingGeneration == id else { return }
+            Self.pendingDoubleTap = Task { @MainActor in
+                await playback.sleep(Self.doubleTapDelays.firstUp)
+                // Always release the first press even if focus changed or cancelled.
+                if Self.pendingGeneration == id, Self.pendingRelease === up1 {
+                    Self.pendingRelease = nil
+                    playback.post(up1)
+                }
+                guard Self.pendingGeneration == id else { return }
+                guard !Task.isCancelled else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                let afterFirstUp = playback.now() - firstPostedAt
+                guard afterFirstUp >= 0, afterFirstUp < Self.doubleTapSecondDownLimit else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                let gap = max(0, firstPostedAt + Self.doubleTapDelays.secondDown - playback.now())
+                await playback.sleep(gap)
+                guard Self.pendingGeneration == id else { return }
+                guard !Task.isCancelled else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                let beforeSecondDown = playback.now() - firstPostedAt
+                guard beforeSecondDown >= 0, beforeSecondDown < Self.doubleTapSecondDownLimit else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                if let reason = Self.secondTapBlockReason(
+                    pid: targetPID, window: targetWindow, baseStamp: baseStamp, playback: playback
+                ) {
+                    Self.finishDoubleTap(id: id, status: reason)
+                    return
+                }
+                guard Self.pendingGeneration == id else { return }
+                guard !Task.isCancelled else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                let postElapsed = playback.now() - firstPostedAt
+                guard postElapsed >= 0, postElapsed < Self.doubleTapSecondDownLimit else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                Self.pendingRelease = up2
+                playback.post(down2)
+                guard Self.pendingGeneration == id else { return }
+                let hold = Self.doubleTapDelays.secondUp - Self.doubleTapDelays.secondDown
+                await playback.sleep(hold)
+                if Self.pendingGeneration == id, Self.pendingRelease === up2 {
+                    Self.pendingRelease = nil
+                    playback.post(up2)
+                }
+                guard Self.pendingGeneration == id else { return }
+                guard !Task.isCancelled else {
+                    Self.finishDoubleTap(id: id, status: .interrupted)
+                    return
+                }
+                Self.finishDoubleTap(id: id, status: .posted)
+            }
+            return
+        }
+        for event in sequence { playback.post(event) }
+        completion?(.posted)
     }
 }
