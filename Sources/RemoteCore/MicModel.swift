@@ -29,8 +29,24 @@ public enum MicModel: String, CaseIterable, Sendable {
     ]
 
     public static func named(_ name: String) -> Self? {
+        parse(name, allowTransmitterLabel: true)
+    }
+
+    private static func isCodeByte(_ byte: UInt8) -> Bool {
+        (48...57).contains(byte) || (97...122).contains(byte)
+    }
+
+    private static func parse(_ name: String, allowTransmitterLabel: Bool) -> Self? {
         guard name.utf8.count <= 80 else { return nil }
         let label = name.lowercased().trimmingCharacters(in: .whitespaces)
+        // A Mic 3 TX can advertise this Bluetooth-only label. Keep it
+        // out of the shared names used to identify USB audio and HID.
+        let tx = "dji mic 3 tx-"
+        if allowTransmitterLabel, label.hasPrefix(tx) {
+            let code = label.utf8.dropFirst(tx.utf8.count)
+            guard code.count == 6, code.allSatisfy(isCodeByte), name.utf8.allSatisfy({ $0 < 128 }) else { return nil }
+            return .mic3
+        }
         if let match = names[label] { return match }
         guard let split = label.lastIndex(where: { "(-_".contains($0) }) else { return nil }
         let prefix = label[..<split].trimmingCharacters(in: .whitespaces)
@@ -42,7 +58,7 @@ public enum MicModel: String, CaseIterable, Sendable {
         }
         let code = id.trimmingCharacters(in: .whitespaces).utf8
         guard code.count == 6 || (prefix == "dji-mic2" && code.count == 4),
-              code.allSatisfy({ (48...57).contains($0) || (97...122).contains($0) })
+              code.allSatisfy(isCodeByte)
         else { return nil }
         return match
     }
@@ -54,7 +70,7 @@ public enum MicModel: String, CaseIterable, Sendable {
         if named(name) != nil { return true }
         let id = name.lowercased().trimmingCharacters(in: .whitespaces)
         guard id.hasPrefix("dji-micx-"), [13, 15].contains(id.utf8.count) else { return false }
-        return id.utf8.dropFirst(9).allSatisfy { (48...57).contains($0) || (97...122).contains($0) }
+        return id.utf8.dropFirst(9).allSatisfy(isCodeByte)
     }
 
     /// A receiver can be paired with transmitters of several generations.
@@ -62,9 +78,9 @@ public enum MicModel: String, CaseIterable, Sendable {
     public static func receiverHint(_ name: String) -> Self? {
         let label = name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         for suffix in [" receiver", " rx", "_rx", "-rx"] where label.hasSuffix(suffix) {
-            return named(String(label.dropLast(suffix.count)))
+            return parse(String(label.dropLast(suffix.count)), allowTransmitterLabel: false)
         }
-        return named(label)
+        return parse(label, allowTransmitterLabel: false)
     }
 
     public static func receiverCandidate(_ name: String) -> Bool {

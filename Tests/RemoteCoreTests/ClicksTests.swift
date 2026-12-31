@@ -42,6 +42,26 @@ private func tap(_ clicks: inout Clicks, _ start: Int, duration: Int = 45) {
     }
 }
 
+@Test func mic3TransmitterLabelIsBluetoothOnly() {
+    for name in ["DJI Mic 3 TX-A1B2C3", " dji mic 3 tx-123abc "] {
+        #expect(MicModel.named(name) == .mic3)
+        #expect(MicModel.bluetoothCandidate(name))
+        #expect(MicModel.receiverHint(name) == nil)
+        #expect(!MicModel.receiverCandidate(name))
+        #expect(!MicModel.receiverCandidate(name + " RX"))
+    }
+    for name in ["DJI Mic 3 TX", "DJI Mic 3 TX-", "DJI Mic 3 TX-ABCDE", "DJI Mic 3 TX-1234567",
+                 "DJI Mic 3 TX-AB!123", "DJI Mic 3 TX-AB\u{212A}123", "DJI Mic 3 TX-AB 123",
+                 "DJI Mic 3 TX-123456\n",
+                 "DJI Mic 3 TX_AB0123", "DJI Mic 3 RX-123456", "DJI Mic Mini 3 TX-123456",
+                 "DJI Mic 3 TX-AB0123 RX", "Virtual DJI Mic 3 TX-123456"] {
+        #expect(!MicModel.bluetoothCandidate(name))
+        #expect(!MicModel.receiverCandidate(name))
+    }
+    #expect(MicModel.receiverHint("DJI Mic 3 RX") == .mic3)
+    #expect(MicModel.named("DJI-MICX-AB12") == nil)
+}
+
 @Test func longerPacesPreserveTheSelectedPreset() {
     #expect(Pace.restored(0) == .normal)
     #expect(Pace.restored(320) == .fast)
