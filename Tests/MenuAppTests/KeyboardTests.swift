@@ -392,6 +392,47 @@ import RemoteCore
     }
 }
 
+@MainActor @Test func doubleTapRejectsChangesDuringFocusChecks() async {
+    enum Change: CaseIterable { case beforeFirst, typing, switched, denied, secure, modifier, unchanged }
+    for change in Change.allCases {
+        defer { Focus.releasePendingKeys() }
+        let fake = FakeDoubleTap()
+        var playback = fake.playback()
+        var changed = false
+        playback.frontmostPID = {
+            if change == .beforeFirst { changed = true }
+            return changed && change == .switched ? fake.pid + 1 : fake.pid
+        }
+        playback.activity = {
+            var stamp = fake.stamp
+            if changed && (change == .beforeFirst || change == .typing) { stamp[3] &+= 1 }
+            return stamp
+        }
+        playback.authorized = { !changed || change != .denied }
+        playback.secureInput = { changed && change == .secure }
+        playback.modifiersEmpty = { !changed || change != .modifier }
+        playback.foregroundWindow = { _ in
+            fake.time += 45  // Still within the posting budget.
+            changed = true
+            return fake.window
+        }
+        var results: [DeliveryStatus] = []
+        fake.focus.send(Shortcut(63, doubleTap: true), playback: playback) { results.append($0) }
+        for _ in 0..<50 where results.isEmpty { await Task.yield() }
+        let expected: DeliveryStatus = switch change {
+        case .denied: .denied
+        case .secure: .secure
+        case .switched: .window
+        case .unchanged: .posted
+        default: .activity
+        }
+        let pair: [CGEventFlags] = [.maskSecondaryFn, []]
+        let events = change == .beforeFirst ? [] : (change == .unchanged ? pair + pair : pair)
+        #expect(fake.events.map(\.flags) == events, "\(change)")
+        #expect(results == [expected], "\(change)")
+    }
+}
+
 @MainActor @Test func doubleTapStallDuringGapPostsOnlyFirstPairAndReportsInterrupted() async throws {
     defer { Focus.releasePendingKeys() }
     let fake = FakeDoubleTap()

@@ -249,13 +249,19 @@ struct Focus {
     private static func secondTapBlockReason(
         pid: pid_t, window: CGWindowID, baseStamp: [UInt32], playback: Playback
     ) -> DeliveryStatus? {
-        guard playback.authorized() else { return .denied }
-        guard !playback.secureInput() else { return .secure }
-        guard playback.frontmostPID() == pid else { return .window }
-        guard playback.modifiersEmpty() else { return .activity }
-        guard allowsSecondTap(initial: baseStamp, current: playback.activity()) else { return .activity }
+        func blocked() -> DeliveryStatus? {
+            guard playback.authorized() else { return .denied }
+            guard !playback.secureInput() else { return .secure }
+            guard playback.frontmostPID() == pid else { return .window }
+            guard playback.modifiersEmpty() else { return .activity }
+            guard allowsSecondTap(initial: baseStamp, current: playback.activity()) else { return .activity }
+            return nil
+        }
+        if let reason = blocked() { return reason }
+        // The window server can return the same window even if the user
+        // typed or switched applications while the query was in progress.
         guard playback.foregroundWindow(pid) == window else { return .window }
-        return nil
+        return blocked()
     }
 
     /// Verify no unrelated input occurred between the first and second tap.
@@ -308,12 +314,13 @@ struct Focus {
         let sequence = Self.events(for: shortcut)
         guard !sequence.isEmpty, playback.authorized() else { completion?(.denied); return }
         guard !playback.secureInput() else { completion?(.secure); return }
-        guard playback.activity() == inputStamp else { completion?(.activity); return }
         guard playback.frontmostPID() == pid else { completion?(.window); return }
+        guard playback.activity() == inputStamp else { completion?(.activity); return }
         guard playback.now() - started < 100 else { completion?(.expired); return }
         if shortcut.standalone != nil, shortcut.doubleTap, sequence.count == 4 {
             guard Self.pendingDoubleTap == nil else { completion?(.activity); return }
-            let baseStamp = playback.activity()
+            // Never fold intervening input into a new baseline.
+            let baseStamp = inputStamp
             let (down1, up1, down2, up2) = (sequence[0], sequence[1], sequence[2], sequence[3])
             let targetPID = pid
             let targetWindow = window
