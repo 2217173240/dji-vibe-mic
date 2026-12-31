@@ -26,6 +26,8 @@ import Testing
         reconnect()
     }
 
+    func useDirectPress(_ enabled: Bool) { interaction.directDictation = { enabled ? .toggle : nil } }
+
     func reconnect() { interaction.reset(pace, changedDevice: true) }
     func cancel() { interaction.cancel() }
 
@@ -269,4 +271,131 @@ func resetPreservesRadioRejection(before: Pace, after: Pace) {
         replay.choose(.dictate)
         #expect(replay.actions == [.dictate])
     }
+}
+
+@MainActor @Test func queuedUSBPressCannotEscapePracticeOrABounceGuard() {
+    final class Clock { var time = 5000 }
+    for (practice, bounce) in [(true, false), (true, true), (false, true)] {
+        for offset in [-169, -2, -1, 0, 1] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            defer { input.cancel() }
+            var checks = 0
+            input.canSend = {
+                checks += 1
+                return false
+            }
+            input.practicing = practice
+            if bounce {
+                for (time, down) in [(6000, true), (6020, false), (6030, true), (6050, false)] {
+                    clock.time = time
+                    input.usb(down, at: time)
+                }
+            }
+            // The bounce guard ends at 7020. A queued press may arrive
+            // just after closing Practice or changing the beat order.
+            clock.time = 7021
+            if practice {
+                input.cancel()
+                input.practicing = false
+            } else {
+                input.setOrder(.legacy)
+            }
+            let prior = checks
+            clock.time += max(0, offset)
+            input.usb(true, at: 7021 + offset)
+            #expect(checks - prior == (offset > 0 ? 1 : 0))
+            #expect(input.isPending == (offset > 0))
+        }
+    }
+}
+
+@MainActor @Test(arguments: [false, true])
+func queuedRadioPressCannotCrossAModeChange(leavingPractice: Bool) {
+    final class Clock { var time = 5000 }
+    let clock = Clock()
+    let input = Interaction(now: { clock.time })
+    input.practicing = leavingPractice
+    var actions = [TapAction]()
+    input.onResult = { action, _ in actions.append(action) }
+    clock.time += 111
+    input.directDictation = { .toggle }
+    if leavingPractice {
+        input.cancel()
+        input.practicing = false
+    } else {
+        input.reset(.normal, changedMode: true)
+    }
+    // An idle report and a press are both waiting on the main actor.
+    for tick in 0...19 {
+        let arrived = 5000 + tick * 110
+        clock.time = max(clock.time, arrived)
+        input.receive(.button(pressed: tick == 1 || tick == 17, milliseconds: 110 * (tick + 1)), arrived: arrived)
+        if tick == 3 { #expect(actions.isEmpty) }
+    }
+    #expect(actions == [.dictate])
+}
+
+@MainActor @Test func radioInterruptionsRequireQuietOnBothClocks() {
+    for direct in [false, true] {
+        for shift in [0, 1, 30] {
+            let replay = Replay()
+            replay.useDirectPress(direct)
+            var radio = Radio()
+            let ticks = 0...49
+            let bytes = packets(ticks.flatMap { tick in
+                var status = report(tick == 12 || tick == 23 || (!direct && tick == 46))
+                if tick == 13 { status[9] ^= 1 }
+                return status
+            }, group: 1)
+            let width = 132 * 22
+            for tick in ticks {
+                // The corrupt report and first idle arrive together. At tick
+                // 23 the device has seen 990 ms of quiet, the host 990 - shift.
+                let delay = tick == 13 ? 110 + shift : tick == 14 ? shift : 0
+                let start = tick * width
+                radio.ingest(bytes.subdata(in: start..<(start + width))) { signal in
+                    replay.receive(signal, at: tick * 110 + delay)
+                }
+                if tick == 23 { #expect(replay.checks == (shift == 0 ? 2 : 1)) }
+            }
+            #expect(radio.interruptions == 1)
+            let expected: [TapAction] = shift == 0 ? [direct ? .dictate : .send] : []
+            #expect(replay.actions == expected)
+        }
+    }
+}
+
+@MainActor @Test func rejectedRadioPressCannotUseQueuedIdleReports() {
+    for adjacent in [true, false] {
+        let replay = Replay()
+        replay.idle(12)
+        replay.report(true)
+        if !adjacent { replay.report() }
+        // A repeated high or an early confirmation interrupts selection.
+        replay.report(true, hostStep: 0)
+        replay.report(hostStep: 80)
+        replay.idle(8)
+        replay.report(true)
+        #expect(replay.checks == 1)
+        replay.idle(10)
+        replay.choose(.dictate)
+        #expect(replay.actions == [.dictate])
+    }
+}
+
+@MainActor @Test func lateEdgeAcrossReconnectCancelsANewerUSBPress() {
+    final class Clock { var time = 5000 }
+    let clock = Clock()
+    let input = Interaction(now: { clock.time })
+    defer { input.cancel() }
+    input.reset(.normal, changedDevice: true)
+    clock.time = 5991
+    input.usb(true, at: 5991)
+    clock.time = 5992
+    input.usb(false, at: 5992)
+    #expect(input.isPending)
+    clock.time = 5995
+    input.usb(true, at: 5989)
+    #expect(!input.isPending)
 }

@@ -105,7 +105,7 @@ final class Hub {
         cancelCalibration()
         practiceListening = false
         result = nil
-        input.reset(pace)
+        input.reset(pace, changedMode: true)
     }
 
     var order: BeatOrder {
