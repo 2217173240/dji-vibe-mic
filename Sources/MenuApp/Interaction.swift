@@ -237,7 +237,7 @@ final class Interaction {
         if var window = warmup {
             // Prime the recognizer with real releases during the guard.
             // A blocked press is never replayed or used to capture focus.
-            guard window.accepts(event, arrived: arrived, notBefore: interruptedUntil) else {
+            guard window.accepts(event, arrived: arrived, buttonAt: buttonAt ?? arrived, notBefore: interruptedUntil) else {
                 warmup = window
                 // Only the last verified release can be a baseline. The
                 // window already accounts for gaps and rejected presses.
@@ -353,12 +353,12 @@ final class Interaction {
 /// can race through a backlog, while host time alone can span a radio gap.
 private struct RadioWarmup {
     let quiet: Int
-    private var firstIdle: (host: Int, device: Int)?
+    private var firstIdle: (host: Int, device: Int, button: Int)?
     private var last: (host: Int, device: Int)?
 
     init(quiet: Int) { self.quiet = quiet }
 
-    mutating func accepts(_ signal: Radio.Signal, arrived: Int, notBefore: Int) -> Bool {
+    mutating func accepts(_ signal: Radio.Signal, arrived: Int, buttonAt: Int, notBefore: Int) -> Bool {
         guard case .button(let down, let device) = signal else {
             firstIdle = nil
             last = nil
@@ -376,10 +376,13 @@ private struct RadioWarmup {
             if abs(hostSpan - deviceSpan) >= 170 {
                 firstIdle = nil
             } else if arrived >= notBefore && hostSpan >= quiet && deviceSpan >= quiet {
-                return true
+                // A late checksum cannot carry an early press past recovery.
+                // Compare button bytes with each other so a constant packet
+                // tail does not make the first eligible press look early.
+                if !down || (buttonAt >= notBefore && buttonAt - start.button >= quiet) { return true }
             }
         }
-        if down { firstIdle = nil } else if firstIdle == nil { firstIdle = last }
+        if down { firstIdle = nil } else if firstIdle == nil { firstIdle = (arrived, device, buttonAt) }
         return false
     }
 }
