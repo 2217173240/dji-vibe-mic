@@ -20,6 +20,7 @@ enum DeliveryStatus { case window }
 // The replay cannot create a real dictation session or take a focus snapshot.
 enum DictationSession: Equatable {}
 struct Focus {
+    var validateSecondTap: @MainActor () -> Bool = { true }
     static func current(since: Int?, blocked: (DeliveryStatus) -> Void) -> Focus? {
         fatalError("Unexpected focus access during replay")
     }

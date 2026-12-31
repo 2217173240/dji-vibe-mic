@@ -198,6 +198,14 @@ final class Interaction {
             return
         }
         if case .stop(let session) = direct { pendingStop = session } else { pendingStop = nil }
+        // A modifier double tap can commit a toggle long after this method
+        // returns. Keep the original intent even as idle reports clear direct.
+        focus?.validateSecondTap = { [weak self, expected = direct] in
+            guard let self, self.canSend(), self.directDictation() == expected else { return false }
+            // captureEnded invalidates even a restart with the same bar ID.
+            if case .stop(let session) = expected { return self.pendingStop == session }
+            return true
+        }
         beat = nil
         onProgress(0)
         onResult(gesture, previewOnly || !canSend() ? nil : focus)

@@ -201,6 +201,7 @@ import RemoteCore
     }
 
     var time = 1000
+    var authorized = true
     var sleepCount = 0
     var events: [RecordedEvent] = []
     var onSleep: (@MainActor (Int) async -> Void)?
@@ -219,7 +220,7 @@ import RemoteCore
                 await self.onSleep?(self.sleepCount)
             },
             current: { _ in self.focus },
-            authorized: { true },
+            authorized: { self.authorized },
             secureInput: { false },
             activity: { self.stamp },
             frontmostPID: { self.pid },
@@ -248,7 +249,7 @@ import RemoteCore
         defaults: defaults, input: input,
         initialAudio: .init(virtualID: 1, virtualWritable: true, component: .ready))
     hub.save(Shortcut(63, doubleTap: true), for: .dictate)
-    hub.readAccess = { .allowed }
+    hub.readAccess = { fake.authorized ? .allowed : .denied }
     hub.prepareControls(readSession: { _ in stopSession })
     input.captureFocus = { _, _ in fake.focus }
     input.directDictation = { stopSession.map { .stop($0) } }
@@ -339,6 +340,97 @@ import RemoteCore
     env.hub.sendShortcut = { _, _, _ in retryDelivered = true }
     sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, idleBefore: 2)
     #expect(!retryDelivered)
+}
+
+@MainActor @Test func doubleTapStopRequiresTheOriginalSessionUntilSecondDown() async throws {
+    enum Change: CaseIterable { case ended, restarted, replaced, slowRead, denied, afterSecondDown }
+    for change in Change.allCases {
+        let fake = FakeDoubleTap()
+        let session = testDictationSession()
+        let env = try makeDoubleTapHub(fake: fake, stopSession: session)
+        defer {
+            fake.onSleep = nil
+            Focus.releasePendingKeys()
+            env.defaults.removePersistentDomain(forName: env.domain)
+        }
+        fake.onSleep = { step in
+            switch (change, step) {
+            case (.ended, 1):
+                env.input.captureEnded()
+                env.input.directDictation = { nil }
+            case (.restarted, 2):
+                // A new stream can reuse the same process, device and bar.
+                env.input.captureEnded()
+            case (.replaced, 2):
+                env.input.directDictation = { .stop(testDictationSession(bar: 42)) }
+            case (.slowRead, 2):
+                env.input.directDictation = {
+                    fake.time += 100
+                    return .stop(session)
+                }
+            case (.denied, 2):
+                fake.authorized = false
+            case (.afterSecondDown, 3):
+                // The shortcut may have worked. Always finish releasing it.
+                env.input.captureEnded()
+            default: break
+            }
+        }
+        var tick = 0
+        sendBluetoothStopPress(input: env.input, fake: fake, tick: &tick, triggered: { !fake.events.isEmpty })
+        await waitForDelivery(env.hub, fake: fake) { env.hub.lastDelivery != .none }
+        let posted = change == .afterSecondDown
+        let pair: [CGEventFlags] = [.maskSecondaryFn, []]
+        #expect(fake.events.map(\.flags) == (posted ? pair + pair : pair), "\(change)")
+        let expected: DeliveryStatus = switch change {
+        case .denied: .denied
+        case .afterSecondDown: .posted
+        default: .interrupted
+        }
+        #expect(env.hub.lastDelivery == expected, "\(change)")
+        #expect(env.hub.withheld == (posted ? 0 : 1), "\(change)")
+    }
+}
+
+@MainActor @Test func doubleTapRejectsChangesDuringFocusChecks() async {
+    enum Change: CaseIterable { case beforeFirst, typing, switched, denied, secure, modifier, unchanged }
+    for change in Change.allCases {
+        defer { Focus.releasePendingKeys() }
+        let fake = FakeDoubleTap()
+        var playback = fake.playback()
+        var changed = false
+        playback.frontmostPID = {
+            if change == .beforeFirst { changed = true }
+            return changed && change == .switched ? fake.pid + 1 : fake.pid
+        }
+        playback.activity = {
+            var stamp = fake.stamp
+            if changed && (change == .beforeFirst || change == .typing) { stamp[3] &+= 1 }
+            return stamp
+        }
+        playback.authorized = { !changed || change != .denied }
+        playback.secureInput = { changed && change == .secure }
+        playback.modifiersEmpty = { !changed || change != .modifier }
+        playback.foregroundWindow = { _ in
+            fake.time += 45  // Still within the posting budget.
+            changed = true
+            return fake.window
+        }
+        var results: [DeliveryStatus] = []
+        fake.focus.send(Shortcut(63, doubleTap: true), playback: playback) { results.append($0) }
+        for _ in 0..<50 where results.isEmpty { await Task.yield() }
+        let expected: DeliveryStatus = switch change {
+        case .denied: .denied
+        case .secure: .secure
+        case .switched: .window
+        case .unchanged: .posted
+        default: .activity
+        }
+        let pair: [CGEventFlags] = [.maskSecondaryFn, []]
+        let events = change == .beforeFirst ? [] : (change == .unchanged ? pair + pair : pair)
+        #expect(fake.events.map(\.flags) == events, "\(change)")
+        #expect(results == [expected], "\(change)")
+    }
 }
 
 @MainActor @Test func doubleTapStallDuringGapPostsOnlyFirstPairAndReportsInterrupted() async throws {
