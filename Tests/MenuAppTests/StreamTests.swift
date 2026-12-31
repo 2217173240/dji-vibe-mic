@@ -1,3 +1,4 @@
+import CoreAudio
 import Foundation
 import RadioFixtures
 import Testing
@@ -172,6 +173,41 @@ private func prepare(_ bits: String) async -> Data {
     #expect(results == [.send, .send, .send, .send])
     #expect(creations.withLock { $0 } == 2)
     #expect(submitted.withLock { $0 } > active)
+}
+
+@MainActor @Test func delayedPacketTailCannotRenewAudioOrDropTheNextPacket() async throws {
+    let bytes = packets((0..<4).flatMap { report($0 == 3) }, group: 1)
+    // Start with 66 frames (four full batches and two pending frames).
+    // All but the terminator of frame 67 also arrive in the first read.
+    let split = 67 * 132 - 1
+    let ticks = AudioConvertNanosToHostTime(120_000_000)
+    let limit = AudioConvertHostTimeToNanos(ticks) < 120_000_000 ? ticks + 1 : ticks
+    try #require(AudioConvertHostTimeToNanos(limit - 1) < 120_000_000)
+    try #require(AudioConvertHostTimeToNanos(limit) >= 120_000_000)
+    #expect(!AudioWriter.fresh(2, at: 1))
+    for age in [limit - 1, limit] {
+        let clock = OSAllocatedUnfairLock(initialState: UInt64(1))
+        let writes = OSAllocatedUnfairLock(initialState: [(count: Int, stamp: UInt64)]())
+        var reports = 0
+        let worker = StreamWorker(hostTime: { clock.withLock { $0 } }) { event in
+            if case .signal = event { reports += 1 } else { Issue.record("Unexpected interruption") }
+        }
+        worker.configure { samples, stamp in
+            writes.withLock { $0.append((samples.count, stamp)) }
+        }
+        worker.receive(bytes.prefix(split), at: uptimeMS(), stamp: 1)
+        try await awaitDelivery { reports == 3 }
+        clock.withLock { $0 += age }
+        worker.receive(bytes.dropFirst(split), at: uptimeMS(), stamp: 1 + age)
+        try await awaitDelivery { reports == 4 && writes.withLock { $0.count >= 6 } }
+        let tail = writes.withLock { Array($0.dropFirst(4)) }
+        let fresh = 1 + age
+        // Over-age input discards the two staged frames and the split
+        // frame. All 21 fresh frames in the second read still play.
+        #expect(tail.map(\.count) == [3840, (age < limit ? 8 : 5) * 240])
+        #expect(tail.map(\.stamp) == [age < limit ? 1 : fresh, fresh])
+        worker.configure(nil)
+    }
 }
 
 @MainActor @Test func staleSamplesAreDiscardedWithinTheSameSession() async throws {

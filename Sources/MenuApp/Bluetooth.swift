@@ -23,12 +23,13 @@ private nonisolated final class ChannelSink: NSObject, IOBluetoothRFCOMMChannelD
 
     func rfcommChannelData(_ channel: IOBluetoothRFCOMMChannel!, data pointer: UnsafeMutableRawPointer!, length: Int)
     {
+        let stamp = mach_absolute_time()
         let arrived = uptimeMS()
         guard let pointer, length > 0, length <= StreamWorker.maxPacket else {
-            stream.receive(Data(), at: arrived)
+            stream.receive(Data(), at: arrived, stamp: stamp)
             return
         }
-        stream.receive(Data(bytes: pointer, count: length), at: arrived)
+        stream.receive(Data(bytes: pointer, count: length), at: arrived, stamp: stamp)
     }
 }
 

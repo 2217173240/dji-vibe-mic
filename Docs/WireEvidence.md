@@ -52,6 +52,13 @@ USB 接收器模式下，接收器和唯一在线的 TX 均报告固件 `02.03.1
 
 按标准计入一帧采集时间，编解码算法延迟为 5 + 2.5 = 7.5 ms。端到端还受无线传输、批量回调、缓冲与客户端影响。真机应对照已知测试音，检查音调、失真和解码器丢包隐藏次数。合成信号通过同一库回环，只能验证软件内部一致性。
 
+<a id="pcm-age"></a>
+### 分包时的音频时间
+
+每个 125 字节帧中，压缩音频占从零计数的偏移 13–123。以包含 5 帧、3 字节附加区的合成包为例，整包为 `3 + 5 × 125 + 3 + 1 = 632` 字节。若前 631 字节已到，延迟 150 ms 才收到结束字节，按包尾重新计时会将 5 × 240 个旧采样当成新输入。首个压缩字节到达主机的时间只反映已知的最短等待时间，不能推算发射器的采集时刻。
+
+[收包](../Sources/MenuApp/Bluetooth.swift)时记录主机时钟，[解析器](../Sources/RemoteCore/Radio.swift)等外层包校验通过后才交付相应时间。[工作队列](../Sources/MenuApp/StreamWorker.swift)在每次读取时检查暂存帧和待解码帧，[写入队列](../Sources/MenuApp/AudioWriter.swift)在提交前按每批首帧复查。两处均用 [Core Audio](https://developer.apple.com/documentation/coreaudio/audioconverthosttimetonanos(_:)) 将主机时间差转换为纳秒，达到 120 ms 即丢弃。此限值是应用策略，与固件时序、按键校验和 260 ms 的流中断检查相互独立。
+
 ## USB 接收器
 
 - [MicTrigger 设备记录](https://github.com/josh-vincent/dji-mic-mini/blob/e00f7183c513b889d3da06692dec8696a505ed9c/README.md#L71-L79)给出 `2CA3:4011` 与 `Wireless Mic Rx`。[mickey](https://github.com/shaanguan/mickey/blob/469618382ce8a32ddda813d30fa0f04c9db26032/mickey.m#L731-L798)只计 `E9` 按下，[MicTrigger](https://github.com/josh-vincent/dji-mic-mini/blob/e00f7183c513b889d3da06692dec8696a505ed9c/Sources/MicTrigger/Services/DJIButtonMonitor.swift#L112-L125)识别 `E9/EA` 的按下与松开。[USB HID 1.5 §15](https://www.usb.org/sites/default/files/hut1_5.pdf)定义二者为音量增减。项目按两用量的并集计一次按压，需实测同时、交错、重复与缺失松开报告。按 [Apple IOHIDValue.h](https://github.com/apple-oss-distributions/IOKitUser/blob/323ead896d04424f87184d8f6ff0cce811aab106/hid.subproj/IOHIDValue.h#L126-L135) 使用系统绝对时间。缺失时间戳时无法证明事件足够新鲜。

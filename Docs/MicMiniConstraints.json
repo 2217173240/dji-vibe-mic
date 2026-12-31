@@ -29,6 +29,8 @@
     "consumerPage": 12,
     "buttonUsages": [233, 234],
     "frameDurationUs": 5000,
+    "frameBytes": 125,
+    "audioByteIndex": 13,
     "framePayloadBytes": 111,
     "framesPerStatus": 22,
     "buttonByteIndex": 12
