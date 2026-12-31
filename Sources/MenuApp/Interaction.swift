@@ -258,8 +258,12 @@ final class Interaction {
             // clock. A late packet near a boundary must never become Send.
             if pressed, !first, let start = radioStart {
                 let clicks = radio.clicks
-                let candidate = clicks.confirmationAction(after: device - start.device)
-                guard canConfirmMenu(), clicks.confirmationAction(after: arrived - start.host) == candidate,
+                // The button byte can rule out a beat that had not begun.
+                // Keep calibration on the complete report. Subtracting the
+                // saved delay from the byte as well would count the tail twice.
+                guard let candidate = clicks.confirmationAction(after: device - start.device),
+                      observed - start.host >= clicks.timing.window(candidate).lowerBound,
+                      canConfirmMenu(), clicks.confirmationAction(after: arrived - start.host) == candidate,
                       clicks.confirmationAction(after: now() - start.host) == candidate else {
                     reset(pace, changedDevice: true)
                     return

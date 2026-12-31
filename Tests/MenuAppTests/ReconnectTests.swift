@@ -603,3 +603,44 @@ func queuedRadioPressCannotCrossAModeChange(leavingPractice: Bool) {
     input.usb(true, at: 5989)
     #expect(!input.isPending)
 }
+
+/// A confirmation can be fully on time on all three report clocks while
+/// its button byte already proves that the user pressed before the beat.
+@MainActor @Test func bluetoothConfirmationCannotPredateItsVisibleBeat() {
+    final class Clock { var time = 4700 }
+    let data = packets((0..<20).flatMap { report($0 == 1 || $0 == 16) })
+    let packetSize = 3 + 5 * 125 + 3 + 1
+    for order in [BeatOrder.standard, .legacy] {
+        for offset in [-1, 0, 1] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            defer { input.cancel() }
+            input.setOrder(order)
+            input.setBluetoothDelay(5)
+            var beat: Beat?
+            var results: [TapAction] = []
+            var pressed: [Int] = []
+            input.onBeat = { beat = $0 }
+            input.onResult = { action, _ in results.append(action) }
+            var radio = Radio()
+            for (packet, base) in stride(from: 0, to: data.count, by: packetSize).enumerated() {
+                // Wake completes at 5000. Deliver the next 50 packets at
+                // 24 ms intervals before resuming the nominal 25 ms cadence.
+                clock.time = 5000 + (packet - 8) * 25 - min(50, max(0, packet - 8))
+                if packet == 72 { clock.time += offset }
+                radio.ingest(data[base..<(base + packetSize)], arrived: clock.time) { signal, buttonAt in
+                    if case .button(true, _) = signal { pressed.append(buttonAt ?? -1) }
+                    input.receive(signal, arrived: clock.time, buttonAt: buttonAt)
+                }
+                // The button byte is here. The report completes at 6600.
+                if packet == 72 {
+                    #expect(beat?.selection == nil)
+                    #expect(beat?.active(at: clock.time) == (offset < 0 ? nil : order.actions[1]))
+                }
+            }
+            #expect(radio.validReports == 20)
+            #expect(pressed == [4950, 6550 + offset])
+            #expect(results == (offset < 0 ? [] : [order.actions[1]]))
+        }
+    }
+}
