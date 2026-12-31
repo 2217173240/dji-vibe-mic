@@ -23,6 +23,7 @@ static VMQueue queue;
 static atomic_flag rendering = ATOMIC_FLAG_INIT;
 static struct {
     Float64 time;
+    UInt64 generation;
     UInt32 count;
     float samples[MaxRender];
 } lastRead;
@@ -364,28 +365,36 @@ static OSStatus run(Driver d, AudioObjectID obj, AudioObjectID stream, UInt32 cl
     if (obj != Device || stream != Stream) return kAudioHardwareBadObjectError;
     if (op != kAudioServerPlugInIOOperationReadInput || !buffer) return kAudioHardwareIllegalOperationError;
     if (frames > MaxRender) return kAudioHardwareBadPropertySizeError;
+    if (!frames) return noErr;
     // Never wait in the IO callback. Protect the read cursor even if the
     // host re-enters during a device reconfiguration.
     if (atomic_flag_test_and_set_explicit(&rendering, memory_order_acquire)) {
         memset(buffer, 0, frames * sizeof(float));
         return noErr;
     }
-    // Repeated pulls for the same device time must not consume the next block.
+    // The clock seed distinguishes a new IO session reusing the same sample time.
+    // A source change invalidates the bytes, not the fact this cycle was served.
     bool timed = info && (info->mInputTime.mFlags & kAudioTimeStampSampleTimeValid);
-    if (timed && lastRead.count == frames && lastRead.time == info->mInputTime.mSampleTime &&
-        queue.observedEpoch == atomic_load(&queue.epoch)) {
-        memcpy(buffer, lastRead.samples, frames * sizeof(float));
+    const UInt64 generation = atomic_load(&seed);
+    if (timed && lastRead.count && lastRead.generation == generation &&
+        lastRead.time == info->mInputTime.mSampleTime) {
+        if (lastRead.count == frames && queue.observedEpoch == atomic_load(&queue.epoch)) {
+            memcpy(buffer, lastRead.samples, frames * sizeof(float));
+        } else {
+            memset(buffer, 0, frames * sizeof(float));
+        }
     } else {
         pull(&queue, buffer, frames);
         lastRead.count = timed ? frames : 0;
         if (timed) {
             lastRead.time = info->mInputTime.mSampleTime;
+            lastRead.generation = generation;
             memcpy(lastRead.samples, buffer, frames * sizeof(float));
         }
     }
     // A handover can also race a shared, cached read after its initial check.
-    if (queue.observedEpoch != atomic_load_explicit(&queue.epoch, memory_order_acquire)) {
-        lastRead.count = 0;
+    if (queue.observedEpoch != atomic_load_explicit(&queue.epoch, memory_order_acquire) ||
+        generation != atomic_load(&seed)) {
         memset(buffer, 0, frames * sizeof(float));
     }
     atomic_flag_clear_explicit(&rendering, memory_order_release);

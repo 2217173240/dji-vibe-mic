@@ -66,4 +66,4 @@ SANITIZE=thread ./Scripts/test-buffer.sh
 
 在含 Git 历史的工作区运行 `./Scripts/compare-buffer.sh > compare.csv` 可重新生成 84 组对照记录。脚本读取固定提交中的旧缓冲代码，使用与当前驱动相同的采样常量和合成输入。已核对本机输出与 [BufferTiming.csv](BufferTiming.csv) 逐字节一致。
 
-在 Apple 芯片 Mac 上复测请运行 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.2`。源码包不含可直接安装的 Mac 二进制。
+在 Apple 芯片 Mac 上复测请运行 `./Scripts/verify.sh --full`。先用独立宿主，再经过授权验证系统插件与[真实设备](Hardware.md)。检查安装版本时使用 `swift Scripts/inspect-input.swift 2.1.3`。源码包不含可直接安装的 Mac 二进制。

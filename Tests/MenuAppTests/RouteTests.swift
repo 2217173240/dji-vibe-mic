@@ -317,3 +317,20 @@ private let ready = AudioRoutes.Snapshot(
     hub.setControlLink(nil, transmitter: nil)
     #expect(visible == nil && !hub.usesBluetoothTiming && hub.result == nil)
 }
+
+@Test func replugChangesAudioRouteIdentityWithoutHIDPermission() throws {
+    var snapshot = ready
+    func audio(_ instance: UInt64) throws -> AudioRoute {
+        snapshot.receiver = Receiver(uid: receiver.uid, name: receiver.name, instance: instance)
+        #expect(snapshot.controlLink(
+            preference: .usb, bluetoothLive: false, receiverLive: false, microphoneAllowed: true) == nil)
+        return try #require(snapshot.route(
+            preference: .usb, bluetoothLive: false, usbAttached: true, microphoneAllowed: true, enabled: true))
+    }
+    let original = try audio(12)
+    let unchanged = try audio(12)
+    let replacement = try audio(13)
+    #expect(original == unchanged)
+    #expect(original != replacement)
+    #expect(original.device == replacement.device)
+}
