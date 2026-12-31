@@ -75,6 +75,8 @@ struct Focus {
 
     // Counts and elapsed time only. No key codes or mouse coordinates.
     let inputStamp: [UInt32]
+    var validateSecondTap: @MainActor () -> Bool = { true }
+
     private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
@@ -352,6 +354,9 @@ struct Focus {
                     Self.finishDoubleTap(id: id, status: .interrupted)
                     return
                 }
+                // Session inspection can take time. Check focus, input activity
+                // and the posting deadline afterwards, before committing down2.
+                let stillValid = validateSecondTap()
                 if let reason = Self.secondTapBlockReason(
                     pid: targetPID, window: targetWindow, baseStamp: baseStamp, playback: playback
                 ) {
@@ -359,7 +364,7 @@ struct Focus {
                     return
                 }
                 guard Self.pendingGeneration == id else { return }
-                guard !Task.isCancelled else {
+                guard stillValid, !Task.isCancelled else {
                     Self.finishDoubleTap(id: id, status: .interrupted)
                     return
                 }

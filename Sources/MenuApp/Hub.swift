@@ -452,7 +452,7 @@ final class Hub {
         }
     }
 
-    var ready: Bool { controlsEnabled && hasAudioPath && Focus.authorized }
+    var ready: Bool { controlsEnabled && hasAudioPath && readAccess() == .allowed }
     var canPresentSelector: Bool {
         !suspended && !menuVisible && !showingGuide && !reloadingAudio && !dictation.active && editing == nil && calibration == nil
             && (practicing || controlsEnabled)
