@@ -1,0 +1,5 @@
+# Keep checksummed inputs byte-identical on all checkouts.
+* -text
+*.csv whitespace=cr-at-eol
+# Keep the original final newlines in the archived replay snapshot.
+evidence/replay/* whitespace=-blank-at-eof

@@ -1,0 +1,10 @@
+pace,source,tested,expected,accepted,early,missed
+fast,selector,135720,53696,53696,0,0
+fast,direct,135720,53696,53696,0,0
+fast,practice,135720,53696,53696,0,0
+normal,selector,135720,53696,53696,0,0
+normal,direct,135720,53696,53696,0,0
+normal,practice,135720,53696,53696,0,0
+relaxed,selector,135720,53696,53696,0,0
+relaxed,direct,135720,53696,53696,0,0
+relaxed,practice,135720,53696,53696,0,0

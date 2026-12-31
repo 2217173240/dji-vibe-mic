@@ -1,0 +1,25 @@
+<section class="tool screen" id="field">
+<div class="between"><h2>Issue #6　·　Windows 11 实机记录</h2><button id="clearField" type="button">清空本页记录</button></div>
+<p>留给手边有设备的人。只记录第一代 DMMT01 单发射器、DMMR01 接收器、USB 2CA3:4011 这一组合。测试前把接收器调为 M，在练习模式中关闭真实快捷键与音量抑制。保持普通键盘可用，观察系统音量是否变化。</p>
+<form id="deviceForm" autocomplete="off">
+<label class="flag"><input id="real" type="checkbox"> 我已在上述实机和设置下完成下列操作</label>
+<div class="columns">
+<section class="card">
+<h3>只数 Practice 反馈</h3>
+<p>每项做一次，填本次新增的脉冲数。短按无需刻意按到 1 ms。</p>
+<label for="short">① 短按并完整松开</label><input id="short" type="number" min="0" max="999" step="1" placeholder="未测" required>
+<label for="unplug">② 按住时拔出接收器，拔出后松开</label><input id="unplug" type="number" min="0" max="999" step="1" placeholder="未测" required>
+<label for="replug">③ 重连并等待就绪，第一次全新短按</label><input id="replug" type="number" min="0" max="999" step="1" placeholder="未测" required>
+</section>
+<section class="card"><h3>观察额外影响</h3>
+<p>不填写名称后缀、硬件地址、对话内容、录音或原始日志。没有实际验证的项目保留未测。</p>
+<label for="vol">接收器按键是否导致系统音量变化</label><select id="vol"><option value="">未测</option><option value="none">未变化</option><option value="up">升高</option><option value="down">降低</option><option value="both">两个方向都有</option></select>
+<label for="hotkeys">练习期间是否触发真实听写或快捷键</label><select id="hotkeys"><option value="">未测</option><option value="no">未触发</option><option value="yes">有触发</option></select>
+<label for="queued">可选回归 · 退出练习后，延迟释放是否变成真实动作</label><select id="queued"><option value="not tested">未测</option><option value="no">没有</option><option value="yes">有</option></select>
+<label for="firm">实机固件版本，多个组件不同时留空</label><input type="text" inputmode="decimal" id="firm" maxlength="15" placeholder="未知，例如 02.03.17.00" pattern="[0-9]{1,3}(\.[0-9]{1,3}){2,3}">
+</section>
+</div>
+<div id="assessment" class="info" role="status">尚无实机记录。</div>
+<pre id="draft" hidden></pre>
+<div class="between"><small>只在页面内生成英文摘要。不会上传或发布。刷新页面后记录不保留。</small><button id="saveDraft" type="button" disabled>保存本地记录</button></div>
+</form></section>

@@ -1,0 +1,394 @@
+﻿row,product,model,field,value,condition,parameter_fr,source,url,sha256
+1,mic-mini,DMMT01,型号,DMMT01,,Modèle,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+2,mic-mini,DMMT01,三维尺寸,26.55 × 26.06 × 15.96 mm,,Dimensions,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+3,mic-mini,DMMT01,质量,约 10 g,不含磁吸夹,Poids,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+4,mic-mini,DMMT01,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+5,mic-mini,DMMT01,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+6,mic-mini,DMMT01,无线频率,2.400–2.4835 GHz,,Fréquence de fonctionnement du mode Sans fil,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+7,mic-mini,DMMT01,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+8,mic-mini,DMMT01,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+9,mic-mini,DMMT01,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+10,mic-mini,DMMT01,电池种类,Li-ion,,Type de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+11,mic-mini,DMMT01,电芯容量,114 mAh,,Capacité de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+12,mic-mini,DMMT01,能量,0.44 Wh,,Énergie de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+13,mic-mini,DMMT01,标称电压,3.87 V,,Tension de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+14,mic-mini,DMMT01,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+15,mic-mini,DMMT01,充电温度,5–45 °C,,Température en charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+16,mic-mini,DMMT01,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+17,mic-mini,DMMT01,充电时长,约 90 min,,Temps de recharge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+18,mic-mini,DMMT01,续航,约 11.5 h,1 TX + 1 RX，近距离、无干扰、降噪关，接相机,Durée de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+19,mic-mini,DMMR01,型号,DMMR01,,Modèle,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+20,mic-mini,DMMR01,三维尺寸,46.50 × 29.61 × 19.32 mm,,Dimensions,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+21,mic-mini,DMMR01,质量,约 17.8 g,含接口盖,Poids,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+22,mic-mini,DMMR01,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+23,mic-mini,DMMR01,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+24,mic-mini,DMMR01,无线频率,2.400–2.4835 GHz,,Fréquences de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+25,mic-mini,DMMR01,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+26,mic-mini,DMMR01,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+27,mic-mini,DMMR01,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+28,mic-mini,DMMR01,电池种类,Li-ion,,Type de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+29,mic-mini,DMMR01,电芯容量,170 mAh,,Capacité de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+30,mic-mini,DMMR01,能量,0.66 Wh,,Énergie de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+31,mic-mini,DMMR01,标称电压,3.87 V,,Tension de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+32,mic-mini,DMMR01,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+33,mic-mini,DMMR01,充电温度,5–45 °C,,Température en charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+34,mic-mini,DMMR01,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+35,mic-mini,DMMR01,充电时长,约 100 min,,Temps de recharge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+36,mic-mini,DMMR01,续航,约 10.5 h,1 TX + 1 RX，近距离、无干扰、降噪关，接相机,Durée de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+37,mic-mini,DMMC01,型号,DMMC01,,Modèle,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+38,mic-mini,DMMC01,三维尺寸,96.10 × 41.00 × 59.35 mm,,Dimensions,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+39,mic-mini,DMMC01,质量,约 139 g,仅充电盒,Poids,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+40,mic-mini,DMMC01,电池种类,Li-ion,,Type de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+41,mic-mini,DMMC01,电芯容量,1950 mAh,,Capacité de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+42,mic-mini,DMMC01,能量,7.55 Wh,,Énergie de la batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+43,mic-mini,DMMC01,标称电压,3.87 V,,Tension de batterie,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+44,mic-mini,DMMC01,充电输入,"5 V 上限, 1.5–2 A",,Spécifications de la charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+45,mic-mini,DMMC01,充电温度,5–40 °C,,Température en charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+46,mic-mini,DMMC01,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+47,mic-mini,DMMC01,充电时长,约 120 min,,Temps de recharge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+48,mic-mini,DMMC01,套装回充,约 3.6 次,充电盒满电，同时给 2 TX + 1 RX 充满,Cycles de recharge pour TX et RX,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+49,mic-mini,整机,指向性,全指向,,Diagramme polaire,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+50,mic-mini,整机,频响,低切关 20 Hz–20 kHz / 开 100 Hz–20 kHz,,Fréquence de réponse,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+51,mic-mini,整机,最大声压级,120 dB SPL,,Niveau de pression acoustique max. (NPA),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+52,mic-mini,整机,3.5 mm 输入上限,未列值,,"Niveau d’entrée max. (3,5 mm)",specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+53,mic-mini,整机,等效噪声,24 dBA,,Bruit équivalent,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+54,mic-mini,整机,监听输出,未列值,,Puissance de sortie de l'interface de l'écran,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+55,mic-mini,整机,标称传输距离,400 m,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙,Distance de transmission max.,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+56,mic-mini,DMMR02,型号,DMMR02,,Modèle,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+57,mic-mini,DMMR02,三维尺寸,39.26 × 27.26 × 8.97 mm,,Dimensions,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+58,mic-mini,DMMR02,质量,约 6.5 g,,Poids,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+59,mic-mini,DMMR02,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+60,mic-mini,DMMR02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+61,mic-mini,DMMR02,无线频率,2.400–2.4835 GHz,,Fréquences de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+62,mic-mini,DMMR02,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+63,mic-mini,DMMR02,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+64,mic-mini,DMMR02,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+65,mic-mini,DMMR02,充电温度,5–45 °C,,Température en charge,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+66,mic-mini,DMMR02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+67,mic-mini-2,DMMT02,型号,DMMT02,,Modèle,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+68,mic-mini-2,DMMT02,三维尺寸,28.58 × 28.04 × 13.52 mm,,Dimensions,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+69,mic-mini-2,DMMT02,质量,约 11 g,不含磁吸夹和磁铁,Poids,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+70,mic-mini-2,DMMT02,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+71,mic-mini-2,DMMT02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+72,mic-mini-2,DMMT02,无线频率,2.400–2.4835 GHz,,Fréquence de fonctionnement du mode sans fil,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+73,mic-mini-2,DMMT02,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+74,mic-mini-2,DMMT02,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+75,mic-mini-2,DMMT02,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+76,mic-mini-2,DMMT02,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+77,mic-mini-2,DMMT02,电芯容量,114 mAh,,Capacité de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+78,mic-mini-2,DMMT02,能量,0.45 Wh,,Énergie de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+79,mic-mini-2,DMMT02,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+80,mic-mini-2,DMMT02,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+81,mic-mini-2,DMMT02,充电温度,5–45 °C,,Température de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+82,mic-mini-2,DMMT02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+83,mic-mini-2,DMMT02,充电时长,约 70 min,,Temps de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+84,mic-mini-2,DMMT02,续航,约 11.5 h,2 TX + 1 RX，近距离、无干扰、降噪关，接相机,Durée de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+85,mic-mini-2,DMMR01,型号,DMMR01,,Modèle,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+86,mic-mini-2,DMMR01,三维尺寸,46.50 × 29.61 × 19.32 mm,,Dimensions,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+87,mic-mini-2,DMMR01,质量,约 17.8 g,含接口盖,Poids,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+88,mic-mini-2,DMMR01,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+89,mic-mini-2,DMMR01,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+90,mic-mini-2,DMMR01,工作频率,2.400–2.4835 GHz,,Fréquence de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+91,mic-mini-2,DMMR01,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+92,mic-mini-2,DMMR01,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+93,mic-mini-2,DMMR01,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+94,mic-mini-2,DMMR01,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+95,mic-mini-2,DMMR01,电芯容量,170 mAh,,Capacité de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+96,mic-mini-2,DMMR01,能量,0.66 Wh,,Énergie de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+97,mic-mini-2,DMMR01,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+98,mic-mini-2,DMMR01,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+99,mic-mini-2,DMMR01,充电温度,5–45 °C,,Température de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+100,mic-mini-2,DMMR01,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+101,mic-mini-2,DMMR01,充电时长,约 100 min,,Temps de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+102,mic-mini-2,DMMR01,续航,约 10.5 h,2 TX + 1 RX，近距离、无干扰、降噪关，接相机,Durée de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+103,mic-mini-2,DMMC02,型号,DMMC02,,Modèle,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+104,mic-mini-2,DMMC02,三维尺寸,106.30 × 42.50 × 59.20 mm,,Dimensions,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+105,mic-mini-2,DMMC02,质量,约 159.3 g,仅充电盒,Poids,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+106,mic-mini-2,DMMC02,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+107,mic-mini-2,DMMC02,电芯容量,1950 mAh,,Capacité de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+108,mic-mini-2,DMMC02,能量,7.55 Wh,,Énergie de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+109,mic-mini-2,DMMC02,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+110,mic-mini-2,DMMC02,充电输入,"5 V 上限, 3 A",,Spécifications de la charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+111,mic-mini-2,DMMC02,充电温度,5–40 °C,,Température de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+112,mic-mini-2,DMMC02,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+113,mic-mini-2,DMMC02,充电时长,约 120 min,,Temps de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+114,mic-mini-2,DMMC02,套装回充,约 3.6 次,充电盒满电，同时给 2 TX + 1 RX 充满,Cycles de recharge pour TX et RX,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+115,mic-mini-2,DMMR02,型号,DMMR02,,Modèle,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+116,mic-mini-2,DMMR02,三维尺寸,39.26 × 27.26 × 8.97 mm,,Dimensions,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+117,mic-mini-2,DMMR02,质量,约 6.5 g,,Poids,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+118,mic-mini-2,DMMR02,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+119,mic-mini-2,DMMR02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+120,mic-mini-2,DMMR02,工作频率,2.400–2.4835 GHz,,Fréquence de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+121,mic-mini-2,DMMR02,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+122,mic-mini-2,DMMR02,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+123,mic-mini-2,DMMR02,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+124,mic-mini-2,DMMR02,充电温度,5–45 °C,,Température de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+125,mic-mini-2,DMMR02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+126,mic-mini-2,DMMCS2,型号,DMMCS2,,Modèle,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+127,mic-mini-2,DMMCS2,三维尺寸,78.8 × 33.07 × 44.70 mm,,Dimensions,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+128,mic-mini-2,DMMCS2,质量,约 71.0 g,仅充电盒,Poids,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+129,mic-mini-2,DMMCS2,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+130,mic-mini-2,DMMCS2,电芯容量,275 mAh,,Capacité de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+131,mic-mini-2,DMMCS2,能量,1.07 Wh,,Énergie de la batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+132,mic-mini-2,DMMCS2,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+133,mic-mini-2,DMMCS2,充电输入,"5 V 上限, 3 A",,Spécifications de la charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+134,mic-mini-2,DMMCS2,充电温度,5–40 °C,,Température de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+135,mic-mini-2,DMMCS2,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+136,mic-mini-2,DMMCS2,充电时长,约 60 min,,Temps de charge,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+137,mic-mini-2,DMMCS2,单 TX 回充,约 1.3 次,单 TX,Cycles de recharge pour TX,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+138,mic-mini-2,整机,指向性,全指向,,Diagramme polaire,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+139,mic-mini-2,整机,频响,低切关 20 Hz–20 kHz / 开 100 Hz–20 kHz,,Fréquence de réponse,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+140,mic-mini-2,整机,最大声压级,120 dB SPL,法语移动页未注 THD。中英规格快照列 1% THD，详见 acoustic.csv,Niveau de pression acoustique max. (NPA),specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+141,mic-mini-2,整机,3.5 mm 输入上限,未列值,,"Niveau d’entrée max. (3,5 mm)",specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+142,mic-mini-2,整机,等效噪声,24 dBA,,Bruit équivalent,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+143,mic-mini-2,整机,监听输出,"20 mW @ 1 kHz, 32 Ω",手机版接收器,Puissance de sortie de l’interface de monitoring,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+144,mic-mini-2,整机,标称传输距离,400 m / 300 m / 200 m,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙。依次为套装接收器、手机版绿灯、手机版蓝灯，须按配对组合核对,Distance de transmission max.,specs-mic-mini-2,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+145,mic-mini-2s,DMMT03,型号,DMMT03,,Modèle,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+146,mic-mini-2s,DMMT03,三维尺寸,28.58 × 28.04 × 13.52 mm,,Dimensions,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+147,mic-mini-2s,DMMT03,质量,约 12 g,含磁吸前盖，不含磁吸夹和磁铁,Poids,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+148,mic-mini-2s,DMMT03,无线调制,GFSK 1 Mb/s / 2 Mb/s,,Mode sans fil,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+149,mic-mini-2s,DMMT03,无线 EIRP,< 16 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+150,mic-mini-2s,DMMT03,无线频率,2.400–2.4835 GHz,,Fréquence de fonctionnement du mode sans fil,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+151,mic-mini-2s,DMMT03,蓝牙规格,Bluetooth 6.0,,Protocole Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+152,mic-mini-2s,DMMT03,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+153,mic-mini-2s,DMMT03,蓝牙 EIRP,< 16 dBm,,Puissance de transmission Bluetooth (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+154,mic-mini-2s,DMMT03,最大文件传输速率,约 34 MB/s,,Débit de transfert maximal,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+155,mic-mini-2s,DMMT03,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+156,mic-mini-2s,DMMT03,电芯容量,124 mAh,,Capacité de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+157,mic-mini-2s,DMMT03,能量,0.484 Wh,,Énergie de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+158,mic-mini-2s,DMMT03,标称电压,3.91 V,,Tension de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+159,mic-mini-2s,DMMT03,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+160,mic-mini-2s,DMMT03,充电温度,5–45 °C,,Température en charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+161,mic-mini-2s,DMMT03,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+162,mic-mini-2s,DMMT03,充电时长,约 70 min,,Temps de charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+163,mic-mini-2s,DMMT03,续航,约 11 h,2 TX + 1 RX，近距离、无干扰，接相机，降噪和内录关,Durée de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+164,mic-mini-2s,DMMR03,型号,DMMR03,,Modèle,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+165,mic-mini-2s,DMMR03,三维尺寸,46.50 × 29.61 × 19.32 mm,,Dimensions,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+166,mic-mini-2s,DMMR03,质量,约 19 g,含接口盖,Poids,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+167,mic-mini-2s,DMMR03,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+168,mic-mini-2s,DMMR03,无线 EIRP,< 16 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+169,mic-mini-2s,DMMR03,工作频率,2.400–2.4835 GHz,,Fréquence de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+170,mic-mini-2s,DMMR03,蓝牙规格,Bluetooth 6.0,,Protocole Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+171,mic-mini-2s,DMMR03,蓝牙 EIRP,< 16 dBm,,Puissance de transmission Bluetooth (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+172,mic-mini-2s,DMMR03,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+173,mic-mini-2s,DMMR03,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+174,mic-mini-2s,DMMR03,电芯容量,185 mAh,,Capacité de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+175,mic-mini-2s,DMMR03,能量,0.723 Wh,,Énergie de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+176,mic-mini-2s,DMMR03,标称电压,3.91 V,,Tension de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+177,mic-mini-2s,DMMR03,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+178,mic-mini-2s,DMMR03,充电温度,5–45 °C,,Température en charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+179,mic-mini-2s,DMMR03,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+180,mic-mini-2s,DMMR03,充电时长,约 70 min,,Temps de charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+181,mic-mini-2s,DMMR03,续航,约 10 h,2 TX + 1 RX，近距离、无干扰，接相机,Durée de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+182,mic-mini-2s,DMMC03,型号,DMMC03,,Modèle,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+183,mic-mini-2s,DMMC03,三维尺寸,106.30 × 42.50 × 59.20 mm,,Dimensions,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+184,mic-mini-2s,DMMC03,质量,约 160 g,仅充电盒,Poids,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+185,mic-mini-2s,DMMC03,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+186,mic-mini-2s,DMMC03,电芯容量,1950 mAh,,Capacité de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+187,mic-mini-2s,DMMC03,能量,7.55 Wh,,Énergie de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+188,mic-mini-2s,DMMC03,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+189,mic-mini-2s,DMMC03,充电输入,"5 V 上限, 3 A",,Spécifications de la charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+190,mic-mini-2s,DMMC03,充电温度,5–40 °C,,Température en charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+191,mic-mini-2s,DMMC03,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+192,mic-mini-2s,DMMC03,充电时长,约 120 min,,Temps de charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+193,mic-mini-2s,DMMC03,套装回充,约 3.2 次,充电盒满电，同时给 2 TX + 1 RX 充满,Cycles de recharge pour TX et RX,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+194,mic-mini-2s,DMMR02,型号,DMMR02,,Modèle,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+195,mic-mini-2s,DMMR02,三维尺寸,39.26 × 27.26 × 8.97 mm,,Dimensions,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+196,mic-mini-2s,DMMR02,质量,约 6.5 g,,Poids,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+197,mic-mini-2s,DMMR02,无线调制,GFSK 2 Mb/s,,Mode sans fil,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+198,mic-mini-2s,DMMR02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+199,mic-mini-2s,DMMR02,工作频率,2.400–2.4835 GHz,,Fréquence de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+200,mic-mini-2s,DMMR02,蓝牙规格,Bluetooth 5.3,,Protocole Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+201,mic-mini-2s,DMMR02,蓝牙 EIRP,< 20 dBm,,Puissance de transmission Bluetooth (EIRP),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+202,mic-mini-2s,DMMR02,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+203,mic-mini-2s,DMMR02,充电温度,5–45 °C,,Température en charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+204,mic-mini-2s,DMMR02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+205,mic-mini-2s,DMMCS2,型号,DMMCS2,,Modèle,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+206,mic-mini-2s,DMMCS2,三维尺寸,78.80 × 33.07 × 44.70 mm,,Dimensions,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+207,mic-mini-2s,DMMCS2,质量,约 71.0 g,仅充电盒,Poids,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+208,mic-mini-2s,DMMCS2,电池种类,Li-ion,,Type de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+209,mic-mini-2s,DMMCS2,电芯容量,275 mAh,,Capacité de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+210,mic-mini-2s,DMMCS2,能量,1.07 Wh,,Énergie de la batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+211,mic-mini-2s,DMMCS2,标称电压,3.87 V,,Tension de batterie,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+212,mic-mini-2s,DMMCS2,充电输入,"5 V 上限, 3 A",,Spécifications de la charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+213,mic-mini-2s,DMMCS2,充电温度,5–40 °C,,Température en charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+214,mic-mini-2s,DMMCS2,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+215,mic-mini-2s,DMMCS2,充电时长,约 60 min,,Temps de charge,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+216,mic-mini-2s,DMMCS2,单 TX 回充,约 1.5 次,单 TX,Cycles de recharge pour TX,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+217,mic-mini-2s,整机,指向性,全指向,,Diagramme polaire,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+218,mic-mini-2s,整机,频响,低切关 20 Hz–20 kHz / 开 100 Hz–20 kHz,,Réponse en fréquence,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+219,mic-mini-2s,整机,最大声压级,126 dB SPL @ 1% THD / 130 dB SPL @ 10% THD,,Niveau de pression acoustique max. (NPA),specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+220,mic-mini-2s,整机,3.5 mm 输入上限,未列值,,"Niveau d’entrée max. (3,5 mm)",specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+221,mic-mini-2s,整机,等效噪声,22 dBA,,Bruit équivalent,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+222,mic-mini-2s,整机,监听输出,"20 mW @ 1 kHz, 32 Ω",手机版接收器,Puissance de sortie de l’interface de monitoring,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+223,mic-mini-2s,整机,标称传输距离,400 m / 300 m / 200 m,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙。依次为套装接收器、手机版绿灯、手机版蓝灯，须按配对组合核对,Distance de transmission max.,specs-mic-mini-2s,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+224,mic,AST01,型号,AST01,,Modèle,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+225,mic,AST01,三维尺寸,47.32 × 30.43 × 20.01 mm,,Dimensions,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+226,mic,AST01,质量,30 g,,Poids,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+227,mic,AST01,无线调制,GFSK 1 Mb/s / 2 Mb/s,,Mode Sans fil,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+228,mic,AST01,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+229,mic,AST01,工作频率,2400–2483.5 MHz,,Fréquence de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+230,mic,AST01,电池种类,LiPo 1S,,Type de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+231,mic,AST01,电芯容量,320 mAh,,Capacité de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+232,mic,AST01,能量,1.23 Wh,,Énergie de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+233,mic,AST01,标称电压,3.85 V,,Tension de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+234,mic,AST01,充电输入,5 V 上限,,Spécifications de la charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+235,mic,AST01,充电温度,5–45 °C,,Température en charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+236,mic,AST01,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+237,mic,AST01,充电时长,约 70 min,,Temps de charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+238,mic,AST01,续航,约 5.5 h,,Durée de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+239,mic,ASR01,型号,ASR01,,Modèle,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+240,mic,ASR01,三维尺寸,47.44 × 32.21 × 17.35 mm,,Dimensions,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+241,mic,ASR01,质量,24.9 g,,Poids,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+242,mic,ASR01,无线调制,GFSK 1 Mb/s / 2 Mb/s,,Mode Sans fil,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+243,mic,ASR01,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+244,mic,ASR01,工作频率,2400–2483.5 MHz,,Fréquence de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+245,mic,ASR01,电池种类,LiPo 1S,,Type de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+246,mic,ASR01,电芯容量,320 mAh,,Capacité de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+247,mic,ASR01,能量,1.23 Wh,,Énergie de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+248,mic,ASR01,标称电压,3.85 V,,Tension de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+249,mic,ASR01,充电输入,5 V 上限,,Spécifications de la charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+250,mic,ASR01,充电温度,5–45 °C,,Température en charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+251,mic,ASR01,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+252,mic,ASR01,充电时长,约 70 min,,Temps de charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+253,mic,ASR01,续航,约 5 h,,Durée de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+254,mic,ASB01,型号,ASB01,,Modèle,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+255,mic,ASB01,三维尺寸,103.06 × 61.87 × 41.50 mm,,Dimensions,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+256,mic,ASB01,质量,162.2 g,,Poids,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+257,mic,ASB01,电池种类,LiPo 1S,,Type de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+258,mic,ASB01,电芯容量,2600 mAh,,Capacité de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+259,mic,ASB01,能量,10 Wh,,Énergie de la batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+260,mic,ASB01,标称电压,3.87 V,,Tension de batterie,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+261,mic,ASB01,充电输入,"5 V 上限, 3.5 A",,Spécifications de la charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+262,mic,ASB01,充电温度,5–45 °C,,Température en charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+263,mic,ASB01,工作温度,5–45 °C,,Température de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+264,mic,ASB01,充电时长,约 160 min,,Temps de charge,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+265,mic,ASB01,续航,约 1.8 次,同时给三台设备充满,Durée de fonctionnement,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+266,mic,整机,指向性,全指向,,Directions du micro,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+267,mic,整机,频响,低切关 50 Hz–20 kHz / 开 150 Hz–20 kHz,,Fréquence de réponse,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+268,mic,整机,最大声压级,114 dB SPL,,Niveau de pression acoustique max. (NPA),specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+269,mic,整机,3.5 mm 输入上限,−17 dBV (THD < 0.1 %),,"Niveau d’entrée max. (3,5 mm)",specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+270,mic,整机,等效噪声,23 dBA,,Bruit équivalent,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+271,mic,整机,监听输出,"22 mW @ 1 kHz, 32 Ω",,Puissance de sortie de l’interface de l’écran,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+272,mic,整机,标称传输距离,250 m（FCC）/ 160 m（CE）,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙,Distance de transmission max.,specs-mic,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+273,mic-2,DMT02,型号,DMT02,,Modèle,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+274,mic-2,DMT02,三维尺寸,46.06 × 30.96 × 21.83 mm,,Dimensions,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+275,mic-2,DMT02,质量,28 g,,Poids,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+276,mic-2,DMT02,无线调制,GFSK 1 Mb/s / 2 Mb/s,,Mode Sans fil,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+277,mic-2,DMT02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+278,mic-2,DMT02,无线频率,2.400–2.4835 GHz,,Fréquence de fonctionnement du mode Sans fil,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+279,mic-2,DMT02,蓝牙规格,BR/EDR,,Protocole Bluetooth,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+280,mic-2,DMT02,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+281,mic-2,DMT02,蓝牙 EIRP,< 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+282,mic-2,DMT02,电池种类,Li-ion,,Type de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+283,mic-2,DMT02,电芯容量,360 mAh,,Capacité de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+284,mic-2,DMT02,能量,1.39 Wh,,Énergie de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+285,mic-2,DMT02,标称电压,3.87 V,,Tension de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+286,mic-2,DMT02,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+287,mic-2,DMT02,充电温度,5–45 °C,,Température en charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+288,mic-2,DMT02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+289,mic-2,DMT02,充电时长,约 70 min,,Temps de charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+290,mic-2,DMT02,续航,约 6 h,2 TX + 1 RX，关闭内录等功能,Durée de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+291,mic-2,DMR02,型号,DMR02,,Modèle,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+292,mic-2,DMR02,三维尺寸,54.20 × 28.36 × 22.49 mm,,Dimensions,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+293,mic-2,DMR02,质量,28 g,,Poids,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+294,mic-2,DMR02,无线调制,GFSK 1 Mb/s / 2 Mb/s,,Mode Sans fil,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+295,mic-2,DMR02,无线 EIRP,< 20 dBm,,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+296,mic-2,DMR02,工作频率,2.400–2.4835 GHz,,Fréquence de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+297,mic-2,DMR02,电池种类,Li-ion,,Type de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+298,mic-2,DMR02,电芯容量,360 mAh,,Capacité de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+299,mic-2,DMR02,能量,1.39 Wh,,Énergie de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+300,mic-2,DMR02,标称电压,3.87 V,,Tension de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+301,mic-2,DMR02,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+302,mic-2,DMR02,充电温度,5–45 °C,,Température en charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+303,mic-2,DMR02,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+304,mic-2,DMR02,充电时长,约 70 min,,Temps de charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+305,mic-2,DMR02,续航,约 6 h,2 TX + 1 RX，关闭内录等功能,Durée de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+306,mic-2,DMC02,型号,DMC02,,Modèle,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+307,mic-2,DMC02,三维尺寸,116 × 41.5 × 59.72 mm,,Dimensions,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+308,mic-2,DMC02,质量,200 g,,Poids,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+309,mic-2,DMC02,电池种类,Li-ion 18 650,,Type de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+310,mic-2,DMC02,电芯容量,3250 mAh,,Capacité de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+311,mic-2,DMC02,能量,11.7 Wh,,Énergie de la batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+312,mic-2,DMC02,标称电压,3.6 V,,Tension de batterie,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+313,mic-2,DMC02,充电输入,"5 V 上限, 1.5–3 A",,Spécifications de la charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+314,mic-2,DMC02,充电温度,5–40 °C,,Température en charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+315,mic-2,DMC02,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+316,mic-2,DMC02,充电时长,约 160 min,,Temps de charge,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+317,mic-2,DMC02,套装回充,约 2 次,充电盒满电，同时给 2 TX + 1 RX 充满,Cycles de recharge pour TX et RX,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+318,mic-2,整机,指向性,全指向,,Diagramme polaire,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+319,mic-2,整机,频响,低切关 50 Hz–20 kHz / 开 100 Hz–20 kHz,,Fréquence de réponse,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+320,mic-2,整机,最大声压级,120 dB SPL,,Niveau de pression acoustique max. (NPA),specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+321,mic-2,整机,3.5 mm 输入上限,−6 dBV (THD < 0.1 %),,"Niveau d’entrée max. (3,5 mm)",specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+322,mic-2,整机,等效噪声,21 dBA,,Bruit équivalent,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+323,mic-2,整机,监听输出,"12 mW @ 1 kHz, 32 Ω",,Puissance de sortie de l’interface de l’écran,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+324,mic-2,整机,标称传输距离,250 m（FCC）/ 160 m（CE）,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙,Distance de transmission max.,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+325,mic-2,其他,更新保障至,12-31-26,本次地区页面原字段，日期格式原样保留,Mises à jour logicielles garanties jusqu’au,specs-mic-2,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+326,mic-3,DMT03,型号,DMT03,,Modèle,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+327,mic-3,DMT03,三维尺寸,28.77 × 28.34 × 16.35 mm,,Dimensions,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+328,mic-3,DMT03,质量,16 g,含磁铁,Poids,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+329,mic-3,DMT03,无线调制,Wi-Fi 802.11 a/b/g/n/ac/ax / SDR,,Mode Sans fil,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+330,mic-3,DMT03,无线 EIRP,"Wi-Fi 2.400–2.4835 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.725–5.850 GHz < 20 dBm (FCC/SRRC), < 14 dBm (CE) / SDR 2.400–2.4835 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.150–5.250 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.250–5.350 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.470–5.725 GHz < 20 dBm (FCC/CE/MIC) 5.725–5.850 GHz < 20 dBm (FCC/SRRC), < 14 dBm (CE)",适用频段和限值取决于当地法规,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+331,mic-3,DMT03,无线频率,Wi-Fi 2.400–2.4835 GHz 5.725–5.850 GHz / SDR 2.400–2.4835 GHz 5.150–5.250 GHz 5.250–5.350 GHz 5.470–5.725 GHz 5.725–5.850 GHz,适用频段和限值取决于当地法规,Fréquence de fonctionnement du mode Sans fil,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+332,mic-3,DMT03,蓝牙规格,Bluetooth 5.4,,Protocole Bluetooth,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+333,mic-3,DMT03,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+334,mic-3,DMT03,蓝牙 EIRP,BLE < 10 dBm / BR/EDR < 20 dBm,,Puissance de l’émetteur Bluetooth (EIRP),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+335,mic-3,DMT03,电池种类,Li-ion,,Type de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+336,mic-3,DMT03,电芯容量,137 mAh,,Capacité de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+337,mic-3,DMT03,能量,0.531 Wh,,Énergie de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+338,mic-3,DMT03,标称电压,3.87 V,,Tension de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+339,mic-3,DMT03,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+340,mic-3,DMT03,充电温度,5–45 °C,,Température en charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+341,mic-3,DMT03,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+342,mic-3,DMT03,充电时长,约 50 min,,Temps de recharge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+343,mic-3,DMT03,续航,约 8 h,2 TX + 1 RX，近距离、无干扰，关闭降噪和内录等功能，接相机,Durée de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+344,mic-3,DMT03,内录时长,24 bit 单/双文件 57.3 / 28.6 h，32 bit float 单/双文件 43.0 / 21.5 h,,Durée d’enregistrement interne disponible,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+345,mic-3,DMR03,型号,DMR03,,Modèle,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+346,mic-3,DMR03,三维尺寸,53.85 × 28.69 × 22.00 mm,,Dimensions,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+347,mic-3,DMR03,质量,25.1 g,,Poids,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+348,mic-3,DMR03,无线调制,Wi-Fi 802.11 a/b/g/n/ac/ax / SDR,,Mode Sans fil,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+349,mic-3,DMR03,无线 EIRP,"Wi-Fi 2.400–2.4835 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.725–5.850 GHz < 20 dBm (FCC/SRRC), < 14 dBm (CE) / SDR 2.400–2.4835 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.150–5.250 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.250–5.350 GHz < 20 dBm (FCC/CE/SRRC/MIC) 5.470–5.725 GHz < 20 dBm (FCC/CE/MIC) 5.725–5.850 GHz < 20 dBm (FCC/SRRC), < 14 dBm (CE)",适用频段和限值取决于当地法规,Puissance isotrope rayonnée équivalente (EIRP),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+350,mic-3,DMR03,无线频率,Wi-Fi 2.400–2.4835 GHz 5.725–5.850 GHz / SDR 2.400–2.4835 GHz 5.150–5.250 GHz 5.250–5.350 GHz 5.470–5.725 GHz 5.725–5.850 GHz,适用频段和限值取决于当地法规,Fréquences de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+351,mic-3,DMR03,蓝牙规格,Bluetooth 5.4,,Protocole Bluetooth,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+352,mic-3,DMR03,蓝牙频率,2.400–2.4835 GHz,,Fréquence de fonctionnement Bluetooth,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+353,mic-3,DMR03,蓝牙 EIRP,BLE < 10 dBm,,Puissance de transmission Bluetooth (EIRP),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+354,mic-3,DMR03,电池种类,Li-ion,,Type de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+355,mic-3,DMR03,电芯容量,275 mAh,,Capacité de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+356,mic-3,DMR03,能量,1.065 Wh,,Énergie de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+357,mic-3,DMR03,标称电压,3.87 V,,Tension de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+358,mic-3,DMR03,充电输入,5 V 上限,,Spécifications de la charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+359,mic-3,DMR03,充电温度,5–45 °C,,Température en charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+360,mic-3,DMR03,工作温度,−10–45 °C,,Température de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+361,mic-3,DMR03,充电时长,约 50 min,,Temps de recharge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+362,mic-3,DMR03,续航,约 10 h,2 TX + 1 RX，近距离、无干扰，关闭降噪和内录等功能，接相机,Durée de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+363,mic-3,DMC03,型号,DMC03,,Modèle,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+364,mic-3,DMC03,三维尺寸,106.30 × 42.50 × 59.20 mm,,Dimensions,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+365,mic-3,DMC03,质量,164.1 g,仅充电盒,Poids,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+366,mic-3,DMC03,电池种类,Li-ion,,Type de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+367,mic-3,DMC03,电芯容量,1950 mAh,,Capacité de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+368,mic-3,DMC03,能量,7.55 Wh,,Énergie de la batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+369,mic-3,DMC03,标称电压,3.87 V,,Tension de batterie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+370,mic-3,DMC03,充电输入,"5 V 上限, 3 A",,Spécifications de la charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+371,mic-3,DMC03,充电温度,5–40 °C,,Température en charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+372,mic-3,DMC03,工作温度,5–45 °C,,Température de fonctionnement,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+373,mic-3,DMC03,充电时长,约 90 min,,Temps de recharge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+374,mic-3,DMC03,套装回充,约 2.4 次,充电盒满电，同时给 2 TX + 1 RX 充满,Cycles de recharge pour TX et RX,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+375,mic-3,整机,指向性,全指向,,Diagramme polaire,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+376,mic-3,整机,频响,低切关 20 Hz–20 kHz / 开 100 Hz–20 kHz,编码模式。无损模式两种上限均为 24 kHz,Fréquence de réponse,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+377,mic-3,整机,灵敏度,"−36 ± 1 dBV @ 1 kHz, 94 dB SPL",,Sensibilité du microphone,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+378,mic-3,整机,信噪比,72 dB,,Rapport signal/bruit (SNR),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+379,mic-3,整机,最大声压级,126 dB SPL @ 1% THD / 130 dB SPL @ 10% THD,,Niveau de pression acoustique max. (NPA),specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+380,mic-3,整机,采样率,48 kHz,,Fréquence d’échantillonnage,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+381,mic-3,整机,位深,32 bit float / 24 bit,,Profondeur de bits,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+382,mic-3,整机,3.5 mm 输入上限,未列值,,"Niveau d’entrée max. (3,5 mm)",specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+383,mic-3,整机,等效噪声,22 dBA,,Bruit équivalent,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+384,mic-3,整机,监听输出,"20 mW @ 1 kHz, 32 Ω",,Puissance de sortie de l’interface de l’écran,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+385,mic-3,整机,标称传输距离,400 m,户外开阔、无遮挡、无干扰。不能套用到电脑蓝牙。无损模式关,Distance de transmission max.,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+386,mic-3,时码,帧率,"23.98F, 24F, 25F, 29.97F, 29.97DF, 30F, 50F, 60F",,Taux de rafraîchissement pris en charge,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+387,mic-3,时码,时码漂移,0.5 ppm，24 h 小于 1 帧,厂商时码声明，不能推导 USB 音频采样时钟容差,Décalage,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+388,mic-3,时码,输入,LTC,,Entrée,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+389,mic-3,时码,输入口,3.5 mm TRS,,Port d’entrée,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+390,mic-3,时码,输入电压,≤ +6 dBu,,Tension d’entrée,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+391,mic-3,时码,输出,"LTC, Audio-TC",,Sortie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+392,mic-3,时码,输出口,"3.5 mm TRS, USB-C",,Port de sortie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+393,mic-3,时码,输出电压,0.5 Vp-p,,Tension de sortie,specs-mic-3,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91

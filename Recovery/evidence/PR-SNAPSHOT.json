@@ -1,0 +1,189 @@
+{
+  "cutoff": "2026-12-31T09:01:52+00:00",
+  "repository": "Misakago/dji-vibe-mic",
+  "main": "19cae4f2bf710b5c840a35df827162d86387ea44",
+  "items": {
+    "5": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/issues/5",
+      "state": "open",
+      "updated_at": "2026-12-31T07:43:56Z",
+      "comments": 7,
+      "last": "https://github.com/Misakago/dji-vibe-mic/issues/5#issuecomment-8247925301"
+    },
+    "6": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/issues/6",
+      "state": "open",
+      "updated_at": "2026-12-31T05:09:58Z",
+      "comments": 7,
+      "last": "https://github.com/Misakago/dji-vibe-mic/issues/6#issuecomment-8244956289"
+    },
+    "7": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/issues/7",
+      "state": "open",
+      "updated_at": "2026-12-31T07:46:43Z",
+      "comments": 3,
+      "last": "https://github.com/Misakago/dji-vibe-mic/issues/7#issuecomment-8247980387"
+    },
+    "19": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/19",
+      "state": "merged",
+      "last_updated": "2026-12-31T06:41:04Z",
+      "merged_at": "2026-12-31T06:41:03Z",
+      "merge_commit": "935de59d1d74a703c86dc911f6a81e5a9e62c9ed",
+      "base": "eb6678d3927eddab79c9fa63a69bf5bbe4826b0b",
+      "head": "4e0b572e44b28693d8662d28b56ff8ef06b29185",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [
+        {
+          "url": "https://github.com/Misakago/dji-vibe-mic/pull/19#pullrequestreview-6571235678",
+          "state": "APPROVED",
+          "commit": "4e0b572e44b28693d8662d28b56ff8ef06b29185",
+          "submitted": "2026-12-31T06:40:59Z"
+        }
+      ],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52917275836",
+        "head": "4e0b572e44b28693d8662d28b56ff8ef06b29185",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T06:39:35Z"
+      }
+    },
+    "20": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/20",
+      "state": "merged",
+      "last_updated": "2026-12-31T06:41:18Z",
+      "merged_at": "2026-12-31T06:41:18Z",
+      "merge_commit": "e389c3723505b6cd27208f2e4934ddcace7080c6",
+      "base": "eb6678d3927eddab79c9fa63a69bf5bbe4826b0b",
+      "head": "45a8e000b99c753fc59910d678a5e0221c79179b",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [
+        {
+          "url": "https://github.com/Misakago/dji-vibe-mic/pull/20#pullrequestreview-6571238119",
+          "state": "APPROVED",
+          "commit": "45a8e000b99c753fc59910d678a5e0221c79179b",
+          "submitted": "2026-12-31T06:41:12Z"
+        }
+      ],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52917045620",
+        "head": "45a8e000b99c753fc59910d678a5e0221c79179b",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T06:37:47Z"
+      }
+    },
+    "21": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/21",
+      "state": "merged",
+      "last_updated": "2026-12-31T07:46:17Z",
+      "merged_at": "2026-12-31T07:46:17Z",
+      "merge_commit": "40b8630570b0dd3230167a35d573516b28e01649",
+      "base": "e389c3723505b6cd27208f2e4934ddcace7080c6",
+      "head": "5fcd1677a6cf197d8f66aa0b3f777c07ffaeafd2",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [
+        {
+          "url": "https://github.com/Misakago/dji-vibe-mic/pull/21#pullrequestreview-6571700691",
+          "state": "APPROVED",
+          "commit": "5fcd1677a6cf197d8f66aa0b3f777c07ffaeafd2",
+          "submitted": "2026-12-31T07:46:13Z"
+        }
+      ],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52920331703",
+        "head": "5fcd1677a6cf197d8f66aa0b3f777c07ffaeafd2",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T07:04:01Z"
+      }
+    },
+    "22": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/22",
+      "state": "merged",
+      "last_updated": "2026-12-31T07:46:30Z",
+      "merged_at": "2026-12-31T07:46:30Z",
+      "merge_commit": "233022dbcd8e488626085a692507edd7a0138a2c",
+      "base": "e389c3723505b6cd27208f2e4934ddcace7080c6",
+      "head": "a94add4318fc61ce5b6d9416bf132aeaa66113e1",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [
+        {
+          "url": "https://github.com/Misakago/dji-vibe-mic/pull/22#pullrequestreview-6571702186",
+          "state": "APPROVED",
+          "commit": "a94add4318fc61ce5b6d9416bf132aeaa66113e1",
+          "submitted": "2026-12-31T07:46:26Z"
+        }
+      ],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52925230448",
+        "head": "a94add4318fc61ce5b6d9416bf132aeaa66113e1",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T07:41:51Z"
+      }
+    },
+    "23": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/23",
+      "state": "merged",
+      "last_updated": "2026-12-31T07:56:43Z",
+      "merged_at": "2026-12-31T07:54:31Z",
+      "merge_commit": "19cae4f2bf710b5c840a35df827162d86387ea44",
+      "base": "233022dbcd8e488626085a692507edd7a0138a2c",
+      "head": "8ed4af913e5de627f432dedb82411a05fb80caef",
+      "comments": 1,
+      "inline_comments": 0,
+      "reviews": [],
+      "last_comment": "https://github.com/Misakago/dji-vibe-mic/pull/23#issuecomment-8248180894",
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52926978643",
+        "head": "19cae4f2bf710b5c840a35df827162d86387ea44",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T07:55:32Z"
+      }
+    },
+    "24": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/24",
+      "state": "open",
+      "last_updated": "2026-12-31T08:03:22Z",
+      "merged_at": null,
+      "merge_commit": null,
+      "base": "19cae4f2bf710b5c840a35df827162d86387ea44",
+      "head": "e74e072913c0b4ca9fcf9f29a3a0fc1eaaa4b1fd",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52928108891",
+        "head": "e74e072913c0b4ca9fcf9f29a3a0fc1eaaa4b1fd",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T08:04:29Z"
+      }
+    },
+    "25": {
+      "url": "https://github.com/Misakago/dji-vibe-mic/pull/25",
+      "state": "open",
+      "last_updated": "2026-12-31T08:10:17Z",
+      "merged_at": null,
+      "merge_commit": null,
+      "base": "19cae4f2bf710b5c840a35df827162d86387ea44",
+      "head": "6b27db72fb6f99d4d6967d6d0a43d53d026afc40",
+      "comments": 0,
+      "inline_comments": 0,
+      "reviews": [],
+      "last_comment": null,
+      "ci": {
+        "url": "https://github.com/Misakago/dji-vibe-mic/actions/runs/52929027583",
+        "head": "6b27db72fb6f99d4d6967d6d0a43d53d026afc40",
+        "conclusion": "success",
+        "updated_at": "2026-12-31T08:11:33Z"
+      }
+    }
+  }
+}

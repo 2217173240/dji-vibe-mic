@@ -1,0 +1,21 @@
+﻿model,kit,mAh,V,calc_Wh,published_Wh,diff_mWh,nominal_h,equivalent_mW,equivalent_mA,conditions,url,sha256
+DMMT01,mic-mini,114,3.87,0.44118,0.44,1.18,11.5,38.260869565,9.9130434783,1 TX + 1 RX，近距离、无干扰、降噪关，接相机,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+DMMR01,mic-mini,170,3.87,0.6579,0.66,-2.1,10.5,62.857142857,16.19047619,1 TX + 1 RX，近距离、无干扰、降噪关，接相机,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+DMMC01,mic-mini,1950,3.87,7.5465,7.55,-3.5,,,,,https://www.dji.com/mic-mini/specs,3a763c53016c9e488fd7554fd3743b7ee90e036e04abcf3349eb7c63be42ea32
+DMMT02,mic-mini-2,114,3.87,0.44118,0.45,-8.82,11.5,39.130434783,9.9130434783,2 TX + 1 RX，近距离、无干扰、降噪关，接相机,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+DMMR01,mic-mini-2,170,3.87,0.6579,0.66,-2.1,10.5,62.857142857,16.19047619,2 TX + 1 RX，近距离、无干扰、降噪关，接相机,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+DMMC02,mic-mini-2,1950,3.87,7.5465,7.55,-3.5,,,,,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+DMMCS2,mic-mini-2,275,3.87,1.06425,1.07,-5.75,,,,,https://www.dji.com/mic-mini-2/specs,4805dd4af2b952be68013efe7aeca1af0fb9c61b6a6f9c4086290020d01d34b8
+DMMT03,mic-mini-2s,124,3.91,0.48484,0.484,0.84,11,44,11.272727273,2 TX + 1 RX，近距离、无干扰，接相机，降噪和内录关,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+DMMR03,mic-mini-2s,185,3.91,0.72335,0.723,0.35,10,72.3,18.5,2 TX + 1 RX，近距离、无干扰，接相机,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+DMMC03,mic-mini-2s,1950,3.87,7.5465,7.55,-3.5,,,,,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+DMMCS2,mic-mini-2s,275,3.87,1.06425,1.07,-5.75,,,,,https://www.dji.com/mic-mini-2s/specs,7961a58bd67ff0b894d727175831a4cebdc8d7f4097fbcf8670493f20fef4e4e
+AST01,mic,320,3.85,1.232,1.23,2,5.5,223.63636364,58.181818182,,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+ASR01,mic,320,3.85,1.232,1.23,2,5,246,64,,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+ASB01,mic,2600,3.87,10.062,10,62,,,,,https://www.dji.com/mic/specs,2dd9ecccdff66fde351eea136fd3f83174969eee4b015f500cd638becc4dbfc8
+DMT02,mic-2,360,3.87,1.3932,1.39,3.2,6,231.66666667,60,2 TX + 1 RX，关闭内录等功能,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+DMR02,mic-2,360,3.87,1.3932,1.39,3.2,6,231.66666667,60,2 TX + 1 RX，关闭内录等功能,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+DMC02,mic-2,3250,3.6,11.7,11.7,0,,,,,https://www.dji.com/mic-2/specs,53263d6cd81987c63657c685971e64cc849338aa28cdd87c7a6d7df3976df03c
+DMT03,mic-3,137,3.87,0.53019,0.531,-0.81,8,66.375,17.125,2 TX + 1 RX，近距离、无干扰，关闭降噪和内录等功能，接相机,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+DMR03,mic-3,275,3.87,1.06425,1.065,-0.75,10,106.5,27.5,2 TX + 1 RX，近距离、无干扰，关闭降噪和内录等功能，接相机,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
+DMC03,mic-3,1950,3.87,7.5465,7.55,-3.5,,,,,https://www.dji.com/mic-3/specs,5c615b040abb87023ff5d9b9a5f3ab70b0cff6979712aaa727fded03a550ff91
