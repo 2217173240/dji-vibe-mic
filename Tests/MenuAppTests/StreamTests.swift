@@ -44,9 +44,9 @@ private func prepare(_ bits: String) async -> Data {
     }
     let worker = StreamWorker { event in
         switch event {
-        case let .signal(signal, arrived):
+        case let .signal(signal, arrived, buttonAt):
             reports += 1
-            control.receive(signal, arrived: arrived)
+            control.receive(signal, arrived: arrived, buttonAt: buttonAt)
         case .stalled, .audioError: Issue.record("Unexpected stream interruption")
         }
     }
@@ -121,7 +121,7 @@ private func prepare(_ bits: String) async -> Data {
         creations.withLock { $0 += 1 }
         return VoiceDecoder()
     }) { event in
-        if case .signal(let signal, _) = event {
+        if case .signal(let signal, _, _) = event {
             if case .discontinuity = signal { Issue.record("Radio lost synchronization") }
             events += 1
             if let action = clicks.consume(signal) { results.append(action) }

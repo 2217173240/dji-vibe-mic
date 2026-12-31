@@ -748,7 +748,7 @@ final class Hub {
         bluetooth.received = { [weak self] event in
             guard let self, self.link == .bluetooth else { return }
             switch event {
-            case .signal(let signal, let arrived):
+            case .signal(let signal, let arrived, let buttonAt):
                 guard !self.dictation.active && !self.reloadingAudio else { return }
                 if case .discontinuity = signal { self.interruptedReports &+= 1 }
                 if let calibration = self.calibration {
@@ -758,7 +758,7 @@ final class Hub {
                     }
                     calibration.receive(signal, arrived: arrived)
                 } else {
-                    self.input.receive(signal, arrived: arrived)
+                    self.input.receive(signal, arrived: arrived, buttonAt: buttonAt)
                 }
             case .audioError(let code):
                 if self.stream?.source == .bluetooth { self.audioFailed(code) }

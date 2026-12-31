@@ -20,7 +20,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
     private let makeDecoder: @Sendable () -> VoiceDecoder?
     private let deliver: @MainActor @Sendable (Event) -> Void
     enum Event: Sendable {
-        case signal(Radio.Signal, arrived: Int)
+        case signal(Radio.Signal, arrived: Int, buttonAt: Int?)
         case audioError(Int32)
         case stalled
     }
@@ -79,7 +79,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
             lastPacket = time
             guard !late else { return }
             radio.ingest(
-                data,
+                data, arrived: time,
                 audio: { sequence, payload in
                     guard let output = feed else { return }
                     if codec == nil {
@@ -90,8 +90,8 @@ nonisolated final class StreamWorker: @unchecked Sendable {
                         pending.decode(codec, sequence: sequence, payload: payload, stamp: stamp, emit: output)
                     }
                 },
-                signal: { signal in
-                    publish(.signal(signal, arrived: time))
+                signal: { signal, buttonAt in
+                    publish(.signal(signal, arrived: time, buttonAt: buttonAt))
                 })
             if let feed { pending.finishRead(emit: feed) }
         }

@@ -205,17 +205,24 @@ final class Interaction {
         focus = nil
     }
 
-    func receive(_ event: Radio.Signal, arrived: Int) {
+    func receive(_ event: Radio.Signal, arrived: Int, buttonAt: Int? = nil) {
         // Idle telemetry must not cancel clicks on the on-screen test button.
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.bluetooth)
-        // Idle reports can prime the radio across Practice entry. A press
-        // must have started strictly afterwards to verify the button.
-        if case .button(true, _) = event, arrived <= practiceStartedAt {
-            reset(pace, changedDevice: true)
-            return
+        // A press can span Practice entry even when validation finishes
+        // afterwards. An idle report has no press to backdate. Keep its
+        // freshness check and the calibrated beat on report completion.
+        let observed: Int
+        if case .button(true, _) = event {
+            observed = buttonAt ?? arrived
+            if observed <= practiceStartedAt {
+                reset(pace, changedDevice: true)
+                return
+            }
+        } else {
+            observed = arrived
         }
-        guard arrived > modeChangedAt, abs(now() - arrived) < 170 else {
+        guard observed > modeChangedAt, observed <= arrived, abs(now() - observed) < 170 else {
             reset(pace, changedDevice: true)
             return
         }
@@ -269,7 +276,7 @@ final class Interaction {
             if practicing, wasDown, !radio.clicks.isDown, radio.clicks.start != nil {
                 onPhysicalPracticePress(.bluetooth)
             }
-            progress(radio.clicks, first: first, arrived: arrived)
+            progress(radio.clicks, first: first, arrived: observed)
         }
         if radio.clicks.deadline == nil { radioStart = nil }
     }
