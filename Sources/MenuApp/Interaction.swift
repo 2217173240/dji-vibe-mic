@@ -28,6 +28,7 @@ final class Interaction {
     private var lastSource: Source?
     private var pace = Pace.normal
     private var interruptedUntil = 0
+    private var modeChangedAt = -1
     private var warmup: RadioWarmup?
     private var radioStart: (host: Int, device: Int)?
     var isPending: Bool { timed.deadline != nil || radio.clicks.deadline != nil }
@@ -35,7 +36,7 @@ final class Interaction {
     enum Source { case bluetooth, usb, preview }
     // Entering or leaving Practice discards any in-flight selection.
     var practicing = false {
-        didSet { reset(pace) }
+        didSet { reset(pace, changedMode: oldValue && !practicing) }
     }
     // Capture the choice at the first edge. A change of state can cancel
     // a direct press, never reinterpret it as a menu confirmation.
@@ -81,7 +82,7 @@ final class Interaction {
         warmup = RadioWarmup(quiet: quiet)
     }
 
-    func reset(_ pace: Pace, changedDevice: Bool = false) {
+    func reset(_ pace: Pace, changedDevice: Bool = false, changedMode: Bool = false) {
         // A new receiver or a wake-up may expose only an old confirmation press.
         // Wait out one quiet interval before arming a physical source.
         // A cancel followed by a slower preset must also extend the guard.
@@ -89,10 +90,16 @@ final class Interaction {
         // Gaps, ambiguous levels and HID bounce clear the deadline before
         // reset. Rebuilding must not discard their remaining quiet interval.
         let time = now()
+        // A queued press must not leave Practice or acquire a new meaning
+        // when switching between the selector and direct dictation.
+        if changedMode { modeChangedAt = time }
         let rejected = radio.isBlocked || (lastSource == .usb && timed.isBlocked(at: time))
         if changedDevice || isPending || rejected || (warmup != nil && self.pace != pace) {
             quarantine(at: time, pace: pace)
         }
+        // The previous guard can expire on the processing clock while an
+        // older HID event is queued. Preserve the cutoff across the rebuild.
+        if lastSource == .usb { interruptedUntil = max(interruptedUntil, time) }
         self.pace = pace
         pending?.cancel()
         direct = nil
@@ -180,7 +187,7 @@ final class Interaction {
         // Idle telemetry must not cancel clicks on the on-screen test button.
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.bluetooth)
-        guard abs(now() - arrived) < 170 else {
+        guard arrived > modeChangedAt, abs(now() - arrived) < 170 else {
             reset(pace, changedDevice: true)
             return
         }
@@ -225,6 +232,11 @@ final class Interaction {
         let wasDown = radio.clicks.isDown
         if let result = radio.consume(event, directDictation: direct != nil) {
             finish(result)
+        } else if !radio.ready || (radioStart != nil && radio.isBlocked) {
+            // A discontinuity, ambiguous high or rejected gesture starts a
+            // fresh quiet interval on both clocks. Queued reports can advance
+            // the radio clock alone. Preserve normal post-action debounce.
+            reset(pace, changedDevice: true)
         } else {
             if practicing, wasDown, !radio.clicks.isDown, radio.clicks.start != nil {
                 onPhysicalPracticePress(.bluetooth)
@@ -237,8 +249,10 @@ final class Interaction {
     func usb(_ pressed: Bool, at time: Int) {
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.usb)
-        if time <= interruptedUntil {
-            if pressed { quarantine(at: time, pace: pace) }
+        if time <= interruptedUntil || time <= modeChangedAt {
+            // An out-of-order report must also invalidate a newer selection.
+            if isPending { cancel() }
+            else if pressed { quarantine(at: time, pace: pace) }
             return
         }
         guard abs(now() - time) < 170 else { reset(pace, changedDevice: true); return }
