@@ -128,11 +128,31 @@ static void checkRepeatedReads(void) {
         assert(fabs(a[0] - ramp[i * 512]) < .001);
     }
     assert(!sendData(NULL, 0));
-    assert(!(*driver)->DoIOOperation(driver, device, stream, 2, kAudioServerPlugInIOOperationReadInput, 512,
-                                     &cycle, b, NULL));
-    for (int i = 0; i < 512; ++i)
-        assert(b[i] == 0);
+    // Prime a new source before the other client repeats the old cycle.
+    // Distinct ingress stamps leave enough lead to render immediately.
+    for (int i = 0; i < 2880; ++i) ramp[i] = -.25f - (float)i / 4096;
+    for (int i = 0; i < 3; ++i) assert(!sendData(ramp + i * 960, 960 * sizeof(float)));
+    const UInt32 repeats[] = {512, 512, 128, 512};
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 512; ++j) b[j] = 1;
+        assert(!(*driver)->DoIOOperation(driver, device, stream, 2, kAudioServerPlugInIOOperationReadInput,
+                                         repeats[i], &cycle, b, NULL));
+        for (UInt32 j = 0; j < repeats[i]; ++j) assert(b[j] == 0);
+    }
+    cycle.mInputTime.mSampleTime += 512;
+    assert(!(*driver)->DoIOOperation(driver, device, stream, 1, kAudioServerPlugInIOOperationReadInput, 512,
+                                     &cycle, a, NULL));
+    for (int i = 0; i < 512; ++i) assert(fabsf(a[i] - ramp[i]) < .001f);
     assert(!(*driver)->StopIO(driver, device, 2));
+    assert(!(*driver)->StopIO(driver, device, 1));
+
+    // A fresh StartIO can legitimately reuse the final timestamp.
+    assert(!(*driver)->StartIO(driver, device, 1));
+    for (int i = 0; i < 960; ++i) ramp[i] = .5f;
+    for (int i = 0; i < 3; ++i) assert(!sendData(ramp, 960 * sizeof(float)));
+    assert(!(*driver)->DoIOOperation(driver, device, stream, 1, kAudioServerPlugInIOOperationReadInput, 512,
+                                     &cycle, b, NULL));
+    for (int i = 0; i < 512; ++i) assert(b[i] == .5f);
     assert(!(*driver)->StopIO(driver, device, 1));
 }
 

@@ -129,7 +129,7 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `swift Scripts/inspect-input.swift 2.1.2` | 只读检查系统加载版本、格式和可见性 |
+| `swift Scripts/inspect-input.swift 2.1.3` | 只读检查系统加载版本、格式和可见性 |
 | `swift Tests/Audio/WatchInput.swift 60` | 只记录虚拟设备占用与相对时间 |
 | `./Scripts/check-defaults.sh 60` | 观察三项默认设备 ID 和变更事件 |
 | `swift Tests/Audio/WatchIdentity.swift 60` | 跨服务重载比较设备 UID，不打印或写盘 |

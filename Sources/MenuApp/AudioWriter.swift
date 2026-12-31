@@ -19,7 +19,10 @@ nonisolated final class AudioWriter: @unchecked Sendable {
     private let slots = DispatchSemaphore(value: 4)
     private let state = OSAllocatedUnfairLock(initialState: (generation: UInt64(0), meter: false))
     private let submit: @Sendable (UInt32, UInt64, [Float]) -> Int32
-    private var lastMeter = 0  // accessed only on queue
+    // Only the serial writer touches these. A failed flush must survive
+    // open(nil) and temporary switches to a different virtual device.
+    private var unflushed = Set<UInt32>()
+    private var lastMeter = 0
     @MainActor private var destination: UInt32?
 
     init(submit: @escaping @Sendable (UInt32, UInt64, [Float]) -> Int32 = { VMDeliver($0, $1, $2, $2.count) }) {
@@ -36,7 +39,7 @@ nonisolated final class AudioWriter: @unchecked Sendable {
             return state.generation
         }
         let boundary = mach_absolute_time()
-        if let old = destination { queue.async { [submit] in _ = submit(old, boundary, []) } }
+        if let old = destination { queue.async { [self] in _ = flush(old, at: boundary) } }
         destination = device
         guard let device else { return nil }
         return { [weak self] samples, stamp in
@@ -45,11 +48,19 @@ nonisolated final class AudioWriter: @unchecked Sendable {
             else { return }
             self.queue.async { [self] in
                 defer { slots.signal() }
-                let now = mach_absolute_time()
-                guard current(token), stamp <= now, AudioConvertHostTimeToNanos(now - stamp) < 120_000_000 else {
-                    return
+                var result: Int32 = 0
+                if unflushed.contains(device) {
+                    guard current(token) else { return }
+                    result = flush(device, at: boundary)
                 }
-                let result = submit(device, stamp, samples)
+                if result == 0 {
+                    // A retry can block in HAL while the source changes or PCM ages.
+                    let now = mach_absolute_time()
+                    guard current(token), stamp <= now, AudioConvertHostTimeToNanos(now - stamp) < 120_000_000 else {
+                        return
+                    }
+                    result = submit(device, stamp, samples)
+                }
                 let feedback: Event
                 if result != 0 {
                     feedback = .error(result)
@@ -63,6 +74,16 @@ nonisolated final class AudioWriter: @unchecked Sendable {
                 DispatchQueue.main.async { [self] in if current(token) { event(feedback) } }
             }
         }
+    }
+
+    private func flush(_ device: UInt32, at boundary: UInt64) -> Int32 {
+        let result = submit(device, boundary, [])
+        if result == 0 {
+            unflushed.remove(device)
+        } else {
+            unflushed.insert(device)
+        }
+        return result
     }
 
     private func current(_ token: UInt64) -> Bool { state.withLock { $0.generation == token } }

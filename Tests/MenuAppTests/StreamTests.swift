@@ -210,3 +210,82 @@ private func prepare(_ bits: String) async -> Data {
     try await awaitDelivery { writes.withLock { $0.count == 4 } }
     #expect(writes.withLock { $0 } == [0.1, 0, 0.4, 0])
 }
+
+@MainActor @Test(arguments: [false, true])
+func failedFlushRetriesBeforeTheFirstNewPacket(closeFirst: Bool) async throws {
+    let calls = OSAllocatedUnfairLock(initialState: [Float]())
+    let writer = AudioWriter { _, _, samples in
+        calls.withLock { log in
+            log.append(samples.first ?? 0)
+            return samples.isEmpty && log.count == 2 ? -91 : 0
+        }
+    }
+    let old = try #require(writer.open(71))
+    old([0.1], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.count == 1 } }
+    if closeFirst { _ = writer.open(nil) }
+    let new = try #require(writer.open(71))
+    new([0.2], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.last == 0.2 } }
+    #expect(calls.withLock { $0 } == [0.1, 0, 0, 0.2])
+}
+
+@MainActor @Test func failedFlushBlocksOnlyItsDestinationAndRemainsRetryable() async throws {
+    let calls = OSAllocatedUnfairLock(initialState: (attempts: 0, pcm: [Float]()))
+    let writer = AudioWriter { id, _, samples in
+        calls.withLock { log in
+            if let first = samples.first {
+                log.pcm.append(first)
+            } else if id == 71 {
+                log.attempts += 1
+                if log.attempts <= 3 { return -92 }
+            }
+            return 0
+        }
+    }
+    let old = try #require(writer.open(71))
+    old([0.1], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.pcm.count == 1 } }
+    var failure: Int32?
+    let blocked = try #require(writer.open(71) { event in
+        if case .error(let code) = event { failure = code }
+    })
+    blocked([0.2], mach_absolute_time())
+    try await awaitDelivery { failure == -92 }
+    // Retiring 71 fails again. A valid write to 72 cannot clear that failure.
+    let other = try #require(writer.open(72))
+    other([0.3], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.pcm.last == 0.3 } }
+    let retry = try #require(writer.open(71))
+    retry([0.4], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.pcm.last == 0.4 } }
+    let result = calls.withLock { $0 }
+    #expect(result.attempts == 4)
+    #expect(result.pcm == [0.1, 0.3, 0.4])
+}
+
+@MainActor @Test func switchingDuringAFlushRetryDropsTheRetiredPacket() async throws {
+    let calls = OSAllocatedUnfairLock(initialState: [Float]())
+    let resume = DispatchSemaphore(value: 0)
+    defer { resume.signal() }
+    let writer = AudioWriter { _, _, samples in
+        let index = calls.withLock { log in
+            log.append(samples.first ?? 0)
+            return log.count
+        }
+        if samples.isEmpty && index == 2 { return -93 }
+        if samples.isEmpty && index == 3 { _ = resume.wait(timeout: .now() + 2) }
+        return 0
+    }
+    let old = try #require(writer.open(71))
+    old([0.1], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.count == 1 } }
+    let retiring = try #require(writer.open(71))
+    retiring([0.2], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.count == 3 } }
+    let fresh = try #require(writer.open(71))
+    resume.signal()
+    fresh([0.3], mach_absolute_time())
+    try await awaitDelivery { calls.withLock { $0.last == 0.3 } }
+    #expect(calls.withLock { $0 } == [0.1, 0, 0, 0, 0.3])
+}

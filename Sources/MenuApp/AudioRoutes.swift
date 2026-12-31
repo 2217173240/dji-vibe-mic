@@ -7,6 +7,9 @@ import RemoteCore
 nonisolated struct Receiver: Equatable, Sendable {
     let uid: String
     let name: String
+    // A replug can reuse the Core Audio UID and USB port. Capture can
+    // stay active even when HID has no permission to report the change.
+    var instance: UInt64 = 0
 
     static func matches(_ name: String) -> Bool {
         MicModel.receiverCandidate(name)
@@ -164,12 +167,13 @@ final class AudioRoutes {
         }
         let virtual = matches.count == 1 ? matches.first : nil
         let receivers: [(Receiver, AudioHardwareDevice)] = devices.compactMap { device in
-            guard inventory.attached, (try? device.transportType) == kAudioDeviceTransportTypeUSB,
+            guard case .single(_, _, _, let instance) = inventory,
+                (try? device.transportType) == kAudioDeviceTransportTypeUSB,
                 let name = try? device.name, Receiver.matches(name),
                 let uid = try? device.uid, !uid.isEmpty,
                 (try? device.inputStreamConfiguration.isEmpty) == false
             else { return nil }
-            return (Receiver(uid: uid, name: name), device)
+            return (Receiver(uid: uid, name: name, instance: instance), device)
         }
         let headset = devices.filter { OutputProtection.isTransmitter($0) }
         var updated = Snapshot()
