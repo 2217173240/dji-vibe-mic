@@ -496,6 +496,80 @@ func queuedRadioPressCannotCrossAModeChange(leavingPractice: Bool) {
     }
 }
 
+@MainActor @Test func aSplitPressCannotOpenTheSelectorBeforeRadioRecovery() {
+    final class Clock { var time = 5000 }
+    let bytes = packets((0...49).flatMap { tick in
+        var status = report(tick == 23 || tick == 46)
+        if tick == 13 { status[9] ^= 1 }
+        return status
+    }, group: 1)
+    // The corrupt report and the first verified idle arrive at 6540.
+    // Processing the interruption at 6560 starts a 990 ms guard.
+    for pressedAt in [7485, 7529, 7530, 7549, 7550, 7551] {
+        let clock = Clock()
+        let input = Interaction(now: { clock.time })
+        defer { input.cancel() }
+        var checks = 0
+        var actions: [TapAction] = []
+        input.canSend = { checks += 1; return false }
+        input.onResult = { action, _ in actions.append(action) }
+        var radio = Radio()
+        func feed(_ range: Range<Int>, at arrived: Int) {
+            clock.time = max(clock.time, arrived)
+            radio.ingest(bytes[range], arrived: arrived) { event, buttonAt in
+                input.receive(event, arrived: arrived, buttonAt: buttonAt)
+            }
+        }
+        let eligible = pressedAt >= 7550
+        let width = 22 * 132
+        for tick in 0...49 {
+            let start = tick * width
+            if tick == 23 {
+                let split = start + 13 * 132
+                feed(start..<split, at: pressedAt)
+                feed(split..<(start + width), at: 7560)
+                #expect(checks == (eligible ? 1 : 0))
+            } else {
+                if tick == 13 { clock.time = 6560 }
+                feed(start..<(start + width), at: tick == 13 ? 6540 : 5000 + tick * 110)
+            }
+        }
+        #expect(radio.interruptions == 1)
+        #expect(actions == (eligible ? [.send] : []))
+        #expect(checks == 1) // If the first press was early, the second starts a fresh menu.
+    }
+}
+
+@MainActor @Test func radioRecoveryComparesLikeForLikeWhenReportsAreSplit() {
+    final class Clock { var time = 5000 }
+    for pace in Pace.allCases {
+        let ticks = pace.rawValue / Clicks.reportMS + 1
+        for (idleTail, pressTail) in [(0, 1), (45, 46), (45, 45), (45, 44), (0, 0)] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            defer { input.cancel() }
+            input.practicing = true
+            input.reset(pace)
+            input.reset(pace, changedDevice: true)
+            var pulses: [Int] = []
+            input.canSend = { Issue.record("Practice checked shortcut access"); return false }
+            input.onPhysicalPracticePress = { _ in pulses.append(clock.time) }
+            let early = pressTail > idleTail
+            let fresh = 2 * ticks + 1
+            for tick in 0...(fresh + 1) {
+                let arrived = 5200 + tick * Clicks.reportMS
+                let down = tick == ticks || (early && tick == fresh)
+                clock.time = arrived
+                input.receive(.button(pressed: down, milliseconds: 110 + tick * Clicks.reportMS),
+                              arrived: arrived, buttonAt: arrived - (tick == ticks ? pressTail : idleTail))
+                if tick == ticks { #expect(input.isPending == !early) }
+            }
+            let accepted = early ? fresh : ticks
+            #expect(pulses == [5200 + (accepted + 1) * Clicks.reportMS])
+        }
+    }
+}
+
 @MainActor @Test func rejectedRadioPressCannotUseQueuedIdleReports() {
     for adjacent in [true, false] {
         let replay = Replay()
