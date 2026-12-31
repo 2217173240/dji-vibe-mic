@@ -29,6 +29,7 @@ final class Interaction {
     private var pace = Pace.normal
     private var interruptedUntil = 0
     private var modeChangedAt = -1
+    private var practiceStartedAt = -1
     private var warmup: RadioWarmup?
     private var radioStart: (host: Int, device: Int)?
     var isPending: Bool { timed.deadline != nil || radio.clicks.deadline != nil }
@@ -36,7 +37,10 @@ final class Interaction {
     enum Source { case bluetooth, usb, preview }
     // Entering or leaving Practice discards any in-flight selection.
     var practicing = false {
-        didSet { reset(pace, changedMode: oldValue && !practicing) }
+        didSet {
+            if practicing { practiceStartedAt = now() }
+            reset(pace, changedMode: oldValue && !practicing)
+        }
     }
     // Capture the choice at the first edge. A change of state can cancel
     // a direct press, never reinterpret it as a menu confirmation.
@@ -201,11 +205,24 @@ final class Interaction {
         focus = nil
     }
 
-    func receive(_ event: Radio.Signal, arrived: Int) {
+    func receive(_ event: Radio.Signal, arrived: Int, buttonAt: Int? = nil) {
         // Idle telemetry must not cancel clicks on the on-screen test button.
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.bluetooth)
-        guard arrived > modeChangedAt, abs(now() - arrived) < 170 else {
+        // A press can span Practice entry even when validation finishes
+        // afterwards. An idle report has no press to backdate. Keep its
+        // freshness check and the calibrated beat on report completion.
+        let observed: Int
+        if case .button(true, _) = event {
+            observed = buttonAt ?? arrived
+            if observed <= practiceStartedAt {
+                reset(pace, changedDevice: true)
+                return
+            }
+        } else {
+            observed = arrived
+        }
+        guard observed > modeChangedAt, observed <= arrived, abs(now() - observed) < 170 else {
             reset(pace, changedDevice: true)
             return
         }
@@ -259,7 +276,7 @@ final class Interaction {
             if practicing, wasDown, !radio.clicks.isDown, radio.clicks.start != nil {
                 onPhysicalPracticePress(.bluetooth)
             }
-            progress(radio.clicks, first: first, arrived: arrived)
+            progress(radio.clicks, first: first, arrived: observed)
         }
         if radio.clicks.deadline == nil { radioStart = nil }
     }
@@ -267,7 +284,7 @@ final class Interaction {
     func usb(_ pressed: Bool, at time: Int) {
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.usb)
-        if time <= interruptedUntil || time <= modeChangedAt {
+        if time <= interruptedUntil || time <= modeChangedAt || time <= practiceStartedAt {
             // An out-of-order report must also invalidate a newer selection.
             if isPending { cancel() }
             else if pressed { quarantine(at: time, pace: pace) }

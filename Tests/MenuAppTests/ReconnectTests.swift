@@ -273,6 +273,136 @@ func resetPreservesRadioRejection(before: Pace, after: Pace) {
     }
 }
 
+@MainActor @Test func practiceRequiresANewPhysicalPress() {
+    final class Clock { var time = 5000 }
+    for link in [Link.usb, .bluetooth] {
+        for offset in [-2, -1, 0, 1] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            defer { input.cancel() }
+            var pulses = [Link]()
+            input.onPhysicalPracticePress = { pulses.append($0) }
+            input.canSend = { Issue.record("Practice checked shortcut access"); return false }
+            clock.time = 7000
+            input.practicing = true
+            clock.time += 1
+            let down = 7000 + offset
+            if link == .usb {
+                input.usb(true, at: down)
+                clock.time = max(clock.time, down + 1)
+                input.usb(false, at: down + 1)
+            } else {
+                // A queued idle can establish a baseline, never a press.
+                for tick in -1...1 {
+                    let time = down + tick * Clicks.reportMS
+                    clock.time = max(clock.time, time)
+                    input.receive(.button(pressed: tick == 0, milliseconds: time + 5000), arrived: time)
+                }
+            }
+            #expect(pulses == (offset > 0 ? [link] : []), "\(link), offset \(offset)")
+            #expect(input.isPending == (offset > 0))
+        }
+    }
+}
+
+@MainActor @Test func aSplitReportCannotVerifyAnOldPressInPractice() {
+    final class Clock { var time = 5000 }
+    // With five frames per packet, the pressed byte arrives at 5150,
+    // the checked report at 5200 and its release at 5325.
+    for entry in [5149, 5150, 5151, 5175, 5199, 5200] {
+        let clock = Clock()
+        let input = Interaction(now: { clock.time })
+        defer { input.cancel() }
+        var pulses: [Int] = []
+        input.onPhysicalPracticePress = { _ in pulses.append(clock.time) }
+        input.canSend = { Issue.record("Practice checked shortcut access"); return false }
+        clock.time = entry
+        input.practicing = true
+        var radio = Radio()
+        let stale = entry >= 5150
+        let bytes = packets((0...21).flatMap { report($0 == 1 || (stale && $0 == 20)) })
+        let width = 5 * 125 + 7
+        for start in stride(from: 0, to: bytes.count, by: width) {
+            let arrived = 5000 + start / width * 25
+            clock.time = max(entry, arrived)
+            radio.ingest(bytes[start..<min(start + width, bytes.count)], arrived: arrived) { event, buttonAt in
+                input.receive(event, arrived: arrived, buttonAt: buttonAt)
+            }
+        }
+        // Counting pulses alone can hide a stale press swallowing the fresh one.
+        #expect(pulses == (stale ? [7400] : [5325]), "entry at \(entry)")
+    }
+}
+
+@MainActor @Test func splitButtonAgeDoesNotShiftTheBeat() {
+    final class Clock { var time = 4890 }
+    for age in [169, 170] {
+        let clock = Clock()
+        let input = Interaction(now: { clock.time })
+        defer { input.cancel() }
+        var since: Int?
+        var beat: Beat?
+        input.onBeat = { beat = $0 }
+        input.canSend = { true }
+        input.captureFocus = { time, _ in since = time; return nil }
+        input.receive(.button(pressed: false, milliseconds: 110), arrived: 4890, buttonAt: 4845)
+        clock.time = 4955 + age
+        input.receive(.button(pressed: true, milliseconds: 220), arrived: 5000, buttonAt: 4955)
+        #expect(since == (age < 170 ? 4955 : nil))
+        #expect(beat?.start == (age < 170 ? 5000 : nil))
+    }
+}
+
+@MainActor @Test func delayedIdleTailDoesNotCancelAnInTimeConfirmation() {
+    final class Clock { var time = 5000 }
+    let clock = Clock()
+    let input = Interaction(now: { clock.time })
+    defer { input.cancel() }
+    var actions: [TapAction] = []
+    input.onResult = { action, _ in actions.append(action) }
+    for tick in 0...25 {
+        let time = 5000 + tick * Clicks.reportMS
+        // An idle byte waits 183 ms for validation. The next report is
+        // coalesced into the same callback. The actor takes only 2 ms.
+        let arrived = time + (tick == 14 ? 116 : tick == 15 ? 6 : 0)
+        let buttonAt = tick == 14 ? arrived - 183 : arrived
+        clock.time = arrived + 2
+        let event = Radio.Signal.button(pressed: tick == 1 || tick == 23, milliseconds: time)
+        input.receive(event, arrived: arrived, buttonAt: buttonAt)
+    }
+    #expect(actions == [.send])
+}
+
+@MainActor @Test func delayedUSBReleaseAcrossPracticeExitLeavesTheNextPressUsable() {
+    final class Clock { var time = 5000 }
+    for queuedDown in [false, true] {
+        let clock = Clock()
+        let input = Interaction(now: { clock.time })
+        defer { input.cancel() }
+        input.practicing = true
+        var beat: Beat?
+        var checks = 0
+        input.onBeat = { beat = $0 }
+        input.canSend = { checks += 1; return false }
+        input.onResult = { _, _ in Issue.record("Unexpected action") }
+        clock.time = 5999
+        if !queuedDown { input.usb(true, at: clock.time) }
+        clock.time = 6000
+        input.cancel()
+        input.practicing = false
+        clock.time = 6100
+        if queuedDown { input.usb(true, at: 5999) }
+        input.usb(false, at: 6001)
+        #expect(checks == 0 && beat == nil && !input.isPending)
+        clock.time = 6000 + Pace.normal.rawValue + Clicks.reportMS + 1
+        input.usb(true, at: clock.time)
+        clock.time += 1
+        input.usb(false, at: clock.time)
+        #expect(checks == 1 && input.isPending)
+        #expect(beat?.armed == true && beat?.selection == nil)
+    }
+}
+
 @MainActor @Test func queuedUSBPressCannotEscapePracticeOrABounceGuard() {
     final class Clock { var time = 5000 }
     for (practice, bounce) in [(true, false), (true, true), (false, true)] {

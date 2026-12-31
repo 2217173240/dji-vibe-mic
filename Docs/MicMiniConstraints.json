@@ -30,7 +30,8 @@
     "buttonUsages": [233, 234],
     "frameDurationUs": 5000,
     "framePayloadBytes": 111,
-    "framesPerStatus": 22
+    "framesPerStatus": 22,
+    "buttonByteIndex": 12
   },
   "application": {
     "evidence": "Protocol.md",
@@ -45,6 +46,7 @@
     "samplesPerFrame": 240,
     "payloadBitsPerSecond": 177600,
     "statusIntervalMs": 110,
+    "nominalStatusTailUs": 45000,
     "maxPacketBytesIncludingTimestamp": 15368
   }
 }

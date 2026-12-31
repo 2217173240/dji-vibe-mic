@@ -1,6 +1,7 @@
 import Foundation
 import LC3
 import MicAudio
+import RadioFixtures
 import RemoteCore
 import Testing
 
@@ -19,13 +20,14 @@ private struct Constraints: Decodable {
         let usbVendorID, usbProductID: String
         let consumerPage: UInt32
         let buttonUsages: [UInt32]
-        let frameDurationUs, framePayloadBytes, framesPerStatus: Int
+        let frameDurationUs, framePayloadBytes, framesPerStatus, buttonByteIndex: Int
     }
     struct Policy: Decodable {
         let channels, floatBits, maxInsertedFramesPerGap, maxWriteSamples, maxCaptureSamples, streamGapMs: Int
     }
     struct Derived: Decodable {
-        let samplesPerFrame, payloadBitsPerSecond, statusIntervalMs, maxPacketBytesIncludingTimestamp: Int
+        let samplesPerFrame, payloadBitsPerSecond, statusIntervalMs, nominalStatusTailUs: Int
+        let maxPacketBytesIncludingTimestamp: Int
     }
     let schemaVersion: Int
     let target: Target
@@ -98,6 +100,15 @@ private func constraints() throws -> Constraints {
     #expect(rate * wire.frameDurationUs == derived.samplesPerFrame * 1_000_000)
     #expect(wire.framePayloadBytes * 8 * 1_000_000 == derived.payloadBitsPerSecond * wire.frameDurationUs)
     #expect(wire.framesPerStatus * wire.frameDurationUs == derived.statusIntervalMs * 1000)
+    for version in 0...2 {
+        let up = report(false, version: version)
+        let down = report(true, version: version)
+        try #require(up.count == wire.framesPerStatus && down.count == up.count)
+        try #require(up.indices.contains(wire.buttonByteIndex))
+        #expect(up[wire.buttonByteIndex] == 0 && down[wire.buttonByteIndex] == 1)
+    }
+    let remaining = wire.framesPerStatus - wire.buttonByteIndex - 1
+    #expect(remaining * wire.frameDurationUs == derived.nominalStatusTailUs)
     #expect(derived.samplesPerFrame == Int(VM_SAMPLES))
     #expect(derived.statusIntervalMs == Clicks.reportMS)
     #expect(lc3_frame_samples(Int32(VM_FRAME_US), Int32(VM_RATE)) == derived.samplesPerFrame)

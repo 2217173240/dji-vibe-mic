@@ -22,7 +22,11 @@ public struct Radio: Sendable {
     }
 
     private var input: [UInt8] = []
-    private var status: [UInt8] = []
+    // Only a trailing incomplete packet needs per-byte arrival times.
+    // Its maximum size is 3 + 8 * 125 + 1023 bytes (missing the terminator).
+    private var tailTimes: [Int] = []
+    private typealias Control = (byte: UInt8, arrived: Int)
+    private var status: [Control] = []
     private var priorBytes = 0
     private var previous: UInt8?
     private var lastControl: UInt8?
@@ -46,10 +50,24 @@ public struct Radio: Sendable {
         audio: (_ sequence: UInt8, _ bytes: ArraySlice<UInt8>) -> Void = { _, _ in },
         signal: (Signal) -> Void
     ) {
+        ingest(data, arrived: 0, audio: audio) { event, _ in signal(event) }
+    }
+
+    /// Report the callback that supplied the button byte, even across splits
+    /// in the outer packet. Never publish it before validation. Gaps have no byte.
+    public mutating func ingest(
+        _ data: Data, arrived: Int,
+        audio: (_ sequence: UInt8, _ bytes: ArraySlice<UInt8>) -> Void = { _, _ in },
+        signal: (Signal, _ buttonAt: Int?) -> Void
+    ) {
         input.append(contentsOf: data)
         var cursor = 0
         defer {
             input.removeFirst(cursor)
+            if !tailTimes.isEmpty { tailTimes.removeFirst(min(cursor, tailTimes.count)) }
+            if input.count > tailTimes.count {
+                tailTimes.append(contentsOf: repeatElement(arrived, count: input.count - tailTimes.count))
+            }
             priorBytes = max(0, priorBytes - cursor)
         }
         while cursor < input.count {
@@ -98,49 +116,51 @@ public struct Radio: Sendable {
                 if cursor >= priorBytes {
                     audio(number, input[(base + 13)..<(base + 13 + Int(VM_BYTES))])
                 }
-                collect(input[base + 11], signal)
+                let offset = base + 11
+                let time = offset < tailTimes.count ? tailTimes[offset] : arrived
+                collect((input[offset], time), signal)
             }
             cursor = terminator + 1
         }
     }
 
-    private mutating func invalidate(_ signal: (Signal) -> Void) {
+    private mutating func invalidate(_ signal: (Signal, Int?) -> Void) {
         status.removeAll(keepingCapacity: true)
         guard synchronized else { return }
         synchronized = false
         interruptions += 1
-        signal(.discontinuity(milliseconds: elapsed))
+        signal(.discontinuity(milliseconds: elapsed), nil)
     }
 
-    private mutating func collect(_ byte: UInt8, _ signal: (Signal) -> Void) {
-        if status.isEmpty, byte != 0x55 {
+    private mutating func collect(_ control: Control, _ signal: (Signal, Int?) -> Void) {
+        if status.isEmpty, control.byte != 0x55 {
             // Checked reports are contiguous. A missed header invalidates
             // the in-flight gesture even if the next report has a good CRC.
             invalidate(signal)
             return
         }
-        status.append(byte)
+        status.append(control)
         guard status.count == Int(VM_REPORT_FRAMES) else { return }
-        if status[1] & 0x7f == UInt8(VM_REPORT_FRAMES), status[7] == 1, status[8] == 0x77,
-            status[12] <= 1, status[9] == Self.checksum(status[10...])
+        let button = status[12]
+        if status[1].byte & 0x7f == UInt8(VM_REPORT_FRAMES), status[7].byte == 1, status[8].byte == 0x77,
+            button.byte <= 1, status[9].byte == Self.checksum(status[10...])
         {
-            let pressed = status[12] == 1
             status.removeAll(keepingCapacity: true)
             synchronized = true
             validReports += 1
-            signal(.button(pressed: pressed, milliseconds: elapsed))
+            signal(.button(pressed: button.byte == 1, milliseconds: elapsed), button.arrived)
         } else {
             // A candidate sync byte may itself have been in a payload.
-            let suffix = Array(status.dropFirst().drop(while: { $0 != 0x55 }))
+            let suffix = Array(status.dropFirst().drop(while: { $0.byte != 0x55 }))
             invalidate(signal)
             status = suffix
         }
     }
 
-    private static func checksum(_ payload: ArraySlice<UInt8>) -> UInt8 {
+    private static func checksum(_ payload: ArraySlice<Control>) -> UInt8 {
         var result: UInt8 = 0x77
         for octet in payload {
-            result ^= octet
+            result ^= octet.byte
             for _ in 0..<8 {
                 result = (result >> 1) ^ (result & 1 == 1 ? 0x8c : 0)
             }

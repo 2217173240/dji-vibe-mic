@@ -32,6 +32,31 @@ private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
     }
 }
 
+@Test func buttonTimeSurvivesPartialPacketsAndResynchronization() {
+    for group in 1...8 {
+        // A false header forces resynchronization *after* the real button
+        // byte. Each callback contains just one byte of the outer packet.
+        let data = packets(report(false) + [0x55] + report(true), group: group)
+        func offset(_ frame: Int) -> Int {
+            (frame / group) * (125 * group + 7) + 3 + (frame % group) * 125 + 11
+        }
+        var radio = Radio()
+        var times: [Int?] = []
+        var events: [Radio.Signal] = []
+        for i in data.indices {
+            radio.ingest(data[i...i], arrived: i) { event, buttonAt in
+                events.append(event)
+                times.append(buttonAt)
+            }
+            if i == offset(35) { #expect(events.count == 1) }
+        }
+        #expect(events == [.button(pressed: false, milliseconds: 110),
+                           .discontinuity(milliseconds: 220), .button(pressed: true, milliseconds: 225)])
+        #expect(times == [offset(12), nil, offset(35)])
+        #expect(radio.bufferedBytes == 0)
+    }
+}
+
 @Test func rejectsCorruptOrLostConfirmation() {
     let bits = "01000000000000000000100000"
     for bad in [1, 12, 20] {

@@ -23,11 +23,12 @@ private nonisolated final class ChannelSink: NSObject, IOBluetoothRFCOMMChannelD
 
     func rfcommChannelData(_ channel: IOBluetoothRFCOMMChannel!, data pointer: UnsafeMutableRawPointer!, length: Int)
     {
+        let arrived = uptimeMS()
         guard let pointer, length > 0, length <= StreamWorker.maxPacket else {
-            stream.receive(Data(), at: uptimeMS())
+            stream.receive(Data(), at: arrived)
             return
         }
-        stream.receive(Data(bytes: pointer, count: length), at: uptimeMS())
+        stream.receive(Data(bytes: pointer, count: length), at: arrived)
     }
 }
 
@@ -308,7 +309,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         let worker = StreamWorker { [weak self] event in
             guard let self, self.generation == token else { return }
             switch event {
-            case .signal(.button, let time):
+            case .signal(.button, let time, _):
                 self.failures = 0
                 if uptimeMS() - time < 170 {
                     self.recovery.received()
