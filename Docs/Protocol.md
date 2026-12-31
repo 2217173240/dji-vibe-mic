@@ -9,6 +9,7 @@ Mini 2 的蓝牙名称单独解析，按键、解码和校准仍经过原有校�
 2.0 将原版 Mini 的处理路径开放给其余候选设备。[名称表](../Sources/RemoteCore/MicModel.swift)区分 Mini、Mini 2、Mini 2S、初代 Mic、Mic 2 和 Mic 3。设备名只决定是否尝试连接及默认预览。不能根据名字或预览得出协议兼容结论。手动浏览模型不会切换输入、修改配对或写入偏好。
 
 - [Mic 2 手册](https://dl.djicdn.com/downloads/DJI_Mic_2/UM0131/DJI_Mic_2__User_Manual_V1.0_EN.pdf#page=22)给出了 `DJI-MIC2-XXXXXX` 的示例。[Mic 3](https://dl.djicdn.com/downloads/DJI%20Mic%203/20250828/UM/DJI_Mic_3_User_Manual_EN.pdf#page=20) 和 [Mini 2](https://dl.djicdn.com/downloads/MIC_MINI_2/20260428/micmini2_UM_de.pdf#page=16) 的示意图都使用 `DJI-MICX-XXXX`。遇到这种通用名时可以尝试同一串口，型号保持未知。
+- [一份 Mic 3 真机反馈](https://github.com/Misakago/dji-vibe-mic/issues/5#issuecomment-8247925301)中，macOS 还会显示 `DJI Mic 3 TX-` 加六位字母或数字。这个格式只用于蓝牙候选，不能匹配 USB 接收器。该用户放行名称后，设备虽在 RFCOMM 通道 12 公布了串口服务，仍未收到有效按键报告，音频未测。请分别核对发现、按键与音频。
 - 新型号首次连接若一直收不到有效报告，限制连续尝试次数。设备页区分找不到兼容通道和没有有效上报。重新连接设备或点「重试连接」可再试。曾收到有效报告的连接沿用原来的断线恢复策略。
 - 可在[兼容性跟踪页](https://github.com/Misakago/dji-vibe-mic/issues/5)逐项反馈。文档或合成回放无法证明其他型号使用相同的固件协议。
 
