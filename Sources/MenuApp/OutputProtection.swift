@@ -11,7 +11,7 @@ nonisolated struct OutputHistory {
     private(set) var target: Data?
     private var previous: Selection = .unknown
     private var fallback: Data?
-    private var attemptedWindow: Int?
+    private var attemptedWindows = Set<Int>()
     private var lastWrite: Int?
     private var awaiting: Int?
     private(set) var conflicts = 0
@@ -52,9 +52,12 @@ nonisolated struct OutputHistory {
             if reason == .none { reason = .outsideWindow }
             return false
         }
-        guard attemptedWindow != window else { return false }
+        // A different headset can arrive before the first six-second window
+        // ends. Even a cooldown rejection consumes its own window only.
+        guard !attemptedWindows.contains(window) else { return false }
         guard targetAvailable else { reason = .unavailable; return false }
-        attemptedWindow = window
+        attemptedWindows = attemptedWindows.filter { $0 > now }
+        attemptedWindows.insert(window)
         guard lastWrite.map({ now - $0 >= 3000 }) ?? true else { reason = .cooldown; return false }
         lastWrite = now
         awaiting = now + 350

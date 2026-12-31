@@ -118,3 +118,24 @@ private extension OutputHistory {
     #expect(h.event(.other(display), at: 1000) == false)
     #expect(h.target == display)
 }
+
+@Test func overlappingArrivalsCannotRearmAnEarlierOutput() {
+    var arrivals = PlaybackArrivals()
+    var history = OutputHistory()
+    #expect(history.event(.other(headphones), at: 0) == false)
+
+    arrivals.update([5], now: 100)
+    #expect(history.event(.headset, at: 100, window: arrivals.window(5, now: 100)) == true)
+    #expect(history.event(.other(headphones), at: 150) == false)
+    arrivals.update([5, 7], now: 200)
+    #expect(history.event(.headset, at: 200, window: arrivals.window(7, now: 200)) == false)
+    #expect(history.reason == .cooldown)
+
+    // Both windows remain open when the write cooldown expires.
+    #expect(history.event(.headset, at: 3100, window: arrivals.window(5, now: 3100)) == false)
+    #expect(history.event(.headset, at: 3200, window: arrivals.window(7, now: 3200)) == false)
+
+    arrivals.update([7], now: 6500)
+    arrivals.update([5, 7], now: 6600)
+    #expect(history.event(.headset, at: 6600, window: arrivals.window(5, now: 6600)) == true)
+}
