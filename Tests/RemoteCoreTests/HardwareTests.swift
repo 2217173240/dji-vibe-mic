@@ -20,7 +20,7 @@ private struct Constraints: Decodable {
         let usbVendorID, usbProductID: String
         let consumerPage: UInt32
         let buttonUsages: [UInt32]
-        let frameDurationUs, framePayloadBytes, framesPerStatus, buttonByteIndex: Int
+        let frameDurationUs, frameBytes, audioByteIndex, framePayloadBytes, framesPerStatus, buttonByteIndex: Int
     }
     struct Policy: Decodable {
         let channels, floatBits, maxInsertedFramesPerGap, maxWriteSamples, maxCaptureSamples, streamGapMs: Int
@@ -121,4 +121,35 @@ private func constraints() throws -> Constraints {
     #expect(policy.streamGapMs * rate > policy.maxCaptureSamples * 1000)
     let bytes = policy.maxWriteSamples * MemoryLayout<Float>.size + MemoryLayout<UInt64>.size
     #expect(bytes == derived.maxPacketBytesIncludingTimestamp)
+}
+
+@Test func audioTimeFollowsEachPayloadAcrossPartialReads() throws {
+    let wire = try constraints().observedTransport
+    let frameBytes = wire.frameBytes
+    // This fixture adds a 3-byte header, 3 extra bytes and a terminator.
+    try #require(frameBytes == wire.audioByteIndex + wire.framePayloadBytes + 1)
+    for group in 1...8 {
+        let data = packets(report(false) + report(true), group: group)
+        for width in [1, 73, 132, 997, data.count] {
+            var radio = Radio()
+            var stamps: [UInt64] = []
+            for start in stride(from: 0, to: data.count, by: width) {
+                let part = data[start..<min(start + width, data.count)]
+                let stamp = UInt64(start)
+                radio.ingest(
+                    part, arrived: 0, hostTime: stamp,
+                    audio: { _, _, first in
+                        stamps.append(first)
+                    }
+                ) { _, _ in }
+            }
+            let expected = (0..<44).map { frame -> UInt64 in
+                let packet = (frame / group) * (frameBytes * group + 7)
+                let firstByte = packet + 3 + (frame % group) * frameBytes + wire.audioByteIndex
+                return UInt64(firstByte / width * width)
+            }
+            #expect(stamps == expected)
+            #expect(radio.validReports == 2)
+        }
+    }
 }

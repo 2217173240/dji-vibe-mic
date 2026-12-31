@@ -266,6 +266,32 @@ private func replay(_ data: Data, chunk: Int) -> (Radio, [TapAction]) {
     #expect(decoder.concealed == 4)
 }
 
+@Test func anExpiredFirstFrameDoesNotDiscardNewerStagedAudio() throws {
+    let decoder = try #require(VoiceDecoder())
+    var batch = VoiceBatch()
+    let payload = ArraySlice(repeating: UInt8(0), count: 111)
+    var writes: [Int] = []
+    var stamps: [UInt64] = []
+    func emit(_ samples: [Float], _ stamp: UInt64) {
+        writes.append(samples.count)
+        stamps.append(stamp)
+    }
+    let reads: [(ms: UInt64, frames: Int, expired: Int)] = [(0, 1, 0), (105, 2, 0), (120, 3, 1)]
+    var sequence: UInt8 = 0
+    for read in reads {
+        let count = batch.discardStaleFrames { read.ms < $0 + 120 }
+        #expect(count == read.expired)
+        for _ in 0..<read.frames {
+            batch.decode(decoder, sequence: sequence, payload: payload, stamp: read.ms, emit: emit)
+            sequence += 1
+        }
+        batch.finishRead(emit: emit)
+    }
+    #expect(writes == [5 * 240])
+    #expect(stamps == [105])
+    #expect(batch.buffered == 0)
+}
+
 @Test func unknownFrameHeadersNeverReachTheAudioDecoderOrButtonParser() {
     for offset in [6, 10] {
         var packet = packets(report(true), group: 1)

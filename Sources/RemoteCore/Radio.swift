@@ -24,7 +24,8 @@ public struct Radio: Sendable {
     private var input: [UInt8] = []
     // Only a trailing incomplete packet needs per-byte arrival times.
     // Its maximum size is 3 + 8 * 125 + 1023 bytes (missing the terminator).
-    private var tailTimes: [Int] = []
+    private typealias Arrival = (buttonMS: Int, hostTime: UInt64)
+    private var tailTimes: [Arrival] = []
     private typealias Control = (byte: UInt8, arrived: Int)
     private var status: [Control] = []
     private var priorBytes = 0
@@ -60,13 +61,24 @@ public struct Radio: Sendable {
         audio: (_ sequence: UInt8, _ bytes: ArraySlice<UInt8>) -> Void = { _, _ in },
         signal: (Signal, _ buttonAt: Int?) -> Void
     ) {
+        ingest(data, arrived: arrived, hostTime: 0, audio: { n, bytes, _ in audio(n, bytes) }, signal: signal)
+    }
+
+    /// Retain the first compressed byte's host timestamp independently of
+    /// the button byte, even when an envelope spans several reads.
+    public mutating func ingest(
+        _ data: Data, arrived: Int, hostTime: UInt64,
+        audio: (_ sequence: UInt8, _ bytes: ArraySlice<UInt8>, _ stamp: UInt64) -> Void,
+        signal: (Signal, _ buttonAt: Int?) -> Void
+    ) {
+        let arrival: Arrival = (arrived, hostTime)
         input.append(contentsOf: data)
         var cursor = 0
         defer {
             input.removeFirst(cursor)
             if !tailTimes.isEmpty { tailTimes.removeFirst(min(cursor, tailTimes.count)) }
             if input.count > tailTimes.count {
-                tailTimes.append(contentsOf: repeatElement(arrived, count: input.count - tailTimes.count))
+                tailTimes.append(contentsOf: repeatElement(arrival, count: input.count - tailTimes.count))
             }
             priorBytes = max(0, priorBytes - cursor)
         }
@@ -114,10 +126,12 @@ public struct Radio: Sendable {
                     continue
                 }
                 if cursor >= priorBytes {
-                    audio(number, input[(base + 13)..<(base + 13 + Int(VM_BYTES))])
+                    let start = base + 13
+                    let stamp = start < tailTimes.count ? tailTimes[start].hostTime : hostTime
+                    audio(number, input[start..<(start + Int(VM_BYTES))], stamp)
                 }
                 let offset = base + 11
-                let time = offset < tailTimes.count ? tailTimes[offset] : arrived
+                let time = offset < tailTimes.count ? tailTimes[offset].buttonMS : arrived
                 collect((input[offset], time), signal)
             }
             cursor = terminator + 1

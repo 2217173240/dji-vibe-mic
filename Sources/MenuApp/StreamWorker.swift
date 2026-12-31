@@ -17,6 +17,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
     private var feed: PCMFeed?
     private var lastPacket: Int?
     private var pending = VoiceBatch()
+    private let hostTime: @Sendable () -> UInt64
     private let makeDecoder: @Sendable () -> VoiceDecoder?
     private let deliver: @MainActor @Sendable (Event) -> Void
     enum Event: Sendable {
@@ -26,9 +27,11 @@ nonisolated final class StreamWorker: @unchecked Sendable {
     }
 
     init(
+        hostTime: @escaping @Sendable () -> UInt64 = { mach_absolute_time() },
         makeDecoder: @escaping @Sendable () -> VoiceDecoder? = { VoiceDecoder() },
         deliver: @escaping @MainActor @Sendable (Event) -> Void
     ) {
+        self.hostTime = hostTime
         self.makeDecoder = makeDecoder
         self.deliver = deliver
     }
@@ -46,8 +49,7 @@ nonisolated final class StreamWorker: @unchecked Sendable {
         }
     }
 
-    func receive(_ data: Data, at time: Int) {
-        let stamp = mach_absolute_time()
+    func receive(_ data: Data, at time: Int, stamp: UInt64 = mach_absolute_time()) {
         guard !data.isEmpty, data.count <= Self.maxPacket, capacity.wait(timeout: .now()) == .success else {
             // One discontinuity replaces an unbounded backlog. Retire all
             // already queued audio and buttons until the worker catches up.
@@ -78,16 +80,26 @@ nonisolated final class StreamWorker: @unchecked Sendable {
             }
             lastPacket = time
             guard !late else { return }
+            let now = hostTime()
+            let dropped = pending.discardStaleFrames { AudioWriter.fresh($0, at: now) }
+            if dropped > 0 && pending.buffered == 0 { codec = nil }
             radio.ingest(
-                data, arrived: time,
-                audio: { sequence, payload in
+                data, arrived: time, hostTime: stamp,
+                audio: { sequence, payload, first in
                     guard let output = feed else { return }
+                    // A delayed terminator must not renew old audio or let
+                    // the decoder conceal it into the next fresh packet.
+                    guard AudioWriter.fresh(first, at: now) else {
+                        pending = VoiceBatch()
+                        codec = nil
+                        return
+                    }
                     if codec == nil {
                         codec = makeDecoder()
                         if codec == nil { feed = nil; publish(.audioError(-1)); return }
                     }
                     if let codec {
-                        pending.decode(codec, sequence: sequence, payload: payload, stamp: stamp, emit: output)
+                        pending.decode(codec, sequence: sequence, payload: payload, stamp: first, emit: output)
                     }
                 },
                 signal: { signal, buttonAt in

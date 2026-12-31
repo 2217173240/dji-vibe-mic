@@ -29,6 +29,10 @@ nonisolated final class AudioWriter: @unchecked Sendable {
         self.submit = submit
     }
 
+    static func fresh(_ stamp: UInt64, at now: UInt64) -> Bool {
+        stamp <= now && AudioConvertHostTimeToNanos(now - stamp) < 120_000_000
+    }
+
     func showMeter(_ enabled: Bool) { state.withLock { $0.meter = enabled } }
 
     @MainActor func open(_ device: UInt32?, event: @escaping @MainActor @Sendable (Event) -> Void = { _ in })
@@ -56,7 +60,7 @@ nonisolated final class AudioWriter: @unchecked Sendable {
                 if result == 0 {
                     // A retry can block in HAL while the source changes or PCM ages.
                     let now = mach_absolute_time()
-                    guard current(token), stamp <= now, AudioConvertHostTimeToNanos(now - stamp) < 120_000_000 else {
+                    guard current(token), Self.fresh(stamp, at: now) else {
                         return
                     }
                     result = submit(device, stamp, samples)
