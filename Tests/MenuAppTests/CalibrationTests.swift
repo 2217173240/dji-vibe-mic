@@ -18,9 +18,9 @@ import RemoteCore
         self.order = order
     }
 
-    func report(_ pressed: Bool = false, late: Int = 0) {
+    func report(_ pressed: Bool = false, late: Int = 0, buttonAt: Int? = nil) {
         let previous = session.beat?.selection
-        session.receive(.button(pressed: pressed, milliseconds: device), arrived: time - late)
+        session.receive(.button(pressed: pressed, milliseconds: device), arrived: time - late, buttonAt: buttonAt)
         if let action = session.beat?.selection, action != previous { displayedActions.append(action) }
         time += 110
         device += 110
@@ -36,6 +36,34 @@ import RemoteCore
         idle((gap + 55) / 110 - 1)
         report(true)
         idle(2)
+    }
+}
+
+@MainActor @Test func calibrationChecksThePressByteEvenWhenTheReportIsFresh() {
+    for age in [-1, 169, 170] {
+        let run = CalibrationRun()
+        run.idle(19)
+        run.report(late: 65)
+        run.report(true, buttonAt: run.time - age)
+        #expect(run.session.phase == (age == 169 ? .active : .failed))
+    }
+}
+
+@MainActor @Test func calibrationCannotUseAConfirmationBeforeItsTargetLitUp() {
+    for offset in [-1, 0, 1] {
+        let run = CalibrationRun()
+        run.idle(20)
+        run.report(true)
+        run.idle(4)
+        run.report(late: 10)
+        // The raw report at 660 ms fits exactly at the 110 ms margin
+        // for a zero delay. Its button byte must still be at or after 550.
+        run.report(true, buttonAt: run.time - 110 + offset)
+        run.idle(2)
+        run.select(.send, delay: 0)
+        run.select(.undo, delay: 0)
+        #expect(run.session.phase == (offset < 0 ? .failed : .resting))
+        #expect(run.session.approvedDelay == nil)
     }
 }
 

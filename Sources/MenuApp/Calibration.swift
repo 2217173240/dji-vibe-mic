@@ -63,12 +63,15 @@ final class Calibration {
 
     private struct Sample {
         let window: Range<Int>
-        let device, arrived, processed: Int
+        let device, arrived, processed, button: Int
         var offset: Int { arrived - window.lowerBound - window.count / 2 }
         func fits(_ delay: Int) -> Bool {
             let margin = Clicks.reportMS
             let safe = (window.lowerBound + margin)..<(window.upperBound - margin)
-            return [device, arrived, processed].allSatisfy { safe.contains($0 - delay) }
+            // Check the raw byte against the visible start only. The three
+            // calibrated clocks must still meet the full reporting margin.
+            return button >= window.lowerBound
+                && [device, arrived, processed].allSatisfy { safe.contains($0 - delay) }
         }
     }
 
@@ -107,10 +110,12 @@ final class Calibration {
         phase = .failed
     }
 
-    func receive(_ signal: Radio.Signal, arrived: Int) {
+    func receive(_ signal: Radio.Signal, arrived: Int, buttonAt: Int? = nil) {
         guard phase != .failed, phase != .complete else { return }
         let time = now()
-        guard windowVisible(), case .button(let down, let device) = signal, abs(time - arrived) < Clicks.reportMS else {
+        let observed = buttonAt ?? arrived
+        guard windowVisible(), case .button(let down, let device) = signal, abs(time - arrived) < Clicks.reportMS,
+              !down || (observed <= arrived && abs(time - observed) < 170) else {
             stop()
             return
         }
@@ -130,14 +135,14 @@ final class Calibration {
                 return
             }
             // Preserve the continuous radio baseline between validation rounds.
-            if !sampling { verifier.receive(signal, arrived: arrived) }
+            if !sampling { verifier.receive(signal, arrived: arrived, buttonAt: buttonAt) }
             if quietSince == nil { quietSince = report }
             let required = round == 0 ? pace.rawValue + Clicks.reportMS : 2000
             guard let quietSince, min(arrived - quietSince.host, device - quietSince.device) >= required else { return }
             phase = .ready
             recognized = nil
         } else if !sampling {
-            verifier.receive(signal, arrived: arrived)
+            verifier.receive(signal, arrived: arrived, buttonAt: buttonAt)
         }
         guard let start = wake else {
             guard down else { return }
@@ -156,7 +161,7 @@ final class Calibration {
             guard let target, confirmation == nil, visible(), elapsed >= Clicks.minimumSpacing,
                   host >= Clicks.minimumSpacing, max(elapsed, host) < end else { stop(); return }
             confirmation = Sample(window: timing.window(target), device: elapsed, arrived: host,
-                                  processed: time - start.host)
+                                  processed: time - start.host, button: observed - start.host)
             // Raw sampling must not force a guess about which action was pressed.
             if sampling { beat = nil }
         } else if let confirmation {

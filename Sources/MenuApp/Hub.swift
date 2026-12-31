@@ -756,7 +756,7 @@ final class Hub {
                         self.cancelCalibration()
                         return
                     }
-                    calibration.receive(signal, arrived: arrived)
+                    calibration.receive(signal, arrived: arrived, buttonAt: buttonAt)
                 } else {
                     self.input.receive(signal, arrived: arrived, buttonAt: buttonAt)
                 }
