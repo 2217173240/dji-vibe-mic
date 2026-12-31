@@ -29,6 +29,7 @@ final class Interaction {
     private var pace = Pace.normal
     private var interruptedUntil = 0
     private var modeChangedAt = -1
+    private var practiceStartedAt = -1
     private var warmup: RadioWarmup?
     private var radioStart: (host: Int, device: Int)?
     var isPending: Bool { timed.deadline != nil || radio.clicks.deadline != nil }
@@ -36,7 +37,10 @@ final class Interaction {
     enum Source { case bluetooth, usb, preview }
     // Entering or leaving Practice discards any in-flight selection.
     var practicing = false {
-        didSet { reset(pace, changedMode: oldValue && !practicing) }
+        didSet {
+            if practicing { practiceStartedAt = now() }
+            reset(pace, changedMode: oldValue && !practicing)
+        }
     }
     // Capture the choice at the first edge. A change of state can cancel
     // a direct press, never reinterpret it as a menu confirmation.
@@ -205,6 +209,12 @@ final class Interaction {
         // Idle telemetry must not cancel clicks on the on-screen test button.
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.bluetooth)
+        // Idle reports can prime the radio across Practice entry. A press
+        // must have started strictly afterwards to verify the button.
+        if case .button(true, _) = event, arrived <= practiceStartedAt {
+            reset(pace, changedDevice: true)
+            return
+        }
         guard arrived > modeChangedAt, abs(now() - arrived) < 170 else {
             reset(pace, changedDevice: true)
             return
@@ -267,7 +277,7 @@ final class Interaction {
     func usb(_ pressed: Bool, at time: Int) {
         if lastSource == .preview && timed.deadline != nil { return }
         begin(.usb)
-        if time <= interruptedUntil || time <= modeChangedAt {
+        if time <= interruptedUntil || time <= modeChangedAt || time <= practiceStartedAt {
             // An out-of-order report must also invalidate a newer selection.
             if isPending { cancel() }
             else if pressed { quarantine(at: time, pace: pace) }

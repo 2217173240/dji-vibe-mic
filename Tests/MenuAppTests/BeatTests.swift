@@ -242,7 +242,7 @@ import Testing
 }
 
 @MainActor @Test func practiceDelayDoesNotAffectUSBOrScreenTaps() {
-    final class Clock { var value = 5000 }
+    final class Clock { var value = 4999 } // Enter Practice before the first press.
     for screen in [true, false] {
         let clock = Clock()
         let input = Interaction(now: { clock.value })
@@ -404,7 +404,7 @@ import Testing
 
 @MainActor @Test(arguments: BeatOrder.choices)
 func visualAndPhysicalSlotsFollowOrder(order: BeatOrder) {
-    final class Clock { var time = 1000 }
+    final class Clock { var time = 889 } // The first idle report arrives at 890.
     for (slot, action) in order.actions.enumerated() {
         for source in [Interaction.Source.preview, .usb, .bluetooth] {
             let clock = Clock()

@@ -273,6 +273,68 @@ func resetPreservesRadioRejection(before: Pace, after: Pace) {
     }
 }
 
+@MainActor @Test func practiceRequiresANewPhysicalPress() {
+    final class Clock { var time = 5000 }
+    for link in [Link.usb, .bluetooth] {
+        for offset in [-2, -1, 0, 1] {
+            let clock = Clock()
+            let input = Interaction(now: { clock.time })
+            defer { input.cancel() }
+            var pulses = [Link]()
+            input.onPhysicalPracticePress = { pulses.append($0) }
+            input.canSend = { Issue.record("Practice checked shortcut access"); return false }
+            clock.time = 7000
+            input.practicing = true
+            clock.time += 1
+            let down = 7000 + offset
+            if link == .usb {
+                input.usb(true, at: down)
+                clock.time = max(clock.time, down + 1)
+                input.usb(false, at: down + 1)
+            } else {
+                // A queued idle can establish a baseline, never a press.
+                for tick in -1...1 {
+                    let time = down + tick * Clicks.reportMS
+                    clock.time = max(clock.time, time)
+                    input.receive(.button(pressed: tick == 0, milliseconds: time + 5000), arrived: time)
+                }
+            }
+            #expect(pulses == (offset > 0 ? [link] : []), "\(link), offset \(offset)")
+            #expect(input.isPending == (offset > 0))
+        }
+    }
+}
+
+@MainActor @Test func delayedUSBReleaseAcrossPracticeExitLeavesTheNextPressUsable() {
+    final class Clock { var time = 5000 }
+    for queuedDown in [false, true] {
+        let clock = Clock()
+        let input = Interaction(now: { clock.time })
+        defer { input.cancel() }
+        input.practicing = true
+        var beat: Beat?
+        var checks = 0
+        input.onBeat = { beat = $0 }
+        input.canSend = { checks += 1; return false }
+        input.onResult = { _, _ in Issue.record("Unexpected action") }
+        clock.time = 5999
+        if !queuedDown { input.usb(true, at: clock.time) }
+        clock.time = 6000
+        input.cancel()
+        input.practicing = false
+        clock.time = 6100
+        if queuedDown { input.usb(true, at: 5999) }
+        input.usb(false, at: 6001)
+        #expect(checks == 0 && beat == nil && !input.isPending)
+        clock.time = 6000 + Pace.normal.rawValue + Clicks.reportMS + 1
+        input.usb(true, at: clock.time)
+        clock.time += 1
+        input.usb(false, at: clock.time)
+        #expect(checks == 1 && input.isPending)
+        #expect(beat?.armed == true && beat?.selection == nil)
+    }
+}
+
 @MainActor @Test func queuedUSBPressCannotEscapePracticeOrABounceGuard() {
     final class Clock { var time = 5000 }
     for (practice, bounce) in [(true, false), (true, true), (false, true)] {
